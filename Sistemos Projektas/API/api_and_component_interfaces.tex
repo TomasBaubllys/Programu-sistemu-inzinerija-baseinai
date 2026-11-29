@@ -1,3 +1,18 @@
+% --- Šio skyriaus komandos ---
+\providecommand{\Sx}{\textsuperscript{[S]}}
+\providecommand{\Src}{\textsuperscript{[Š]}}
+\providecommand{\codeus}{\textunderscore\allowbreak}
+\providecommand{\code}[1]{{\ttfamily\let\_\codeus #1}}
+\def\op#1#2#3#4{\par\bigskip\noindent
+  \ifdefined\colorlet
+    \colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\texttt{\textbf{#1}~#2}}}%
+  \else
+    \fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\texttt{\textbf{#1}~#2}}}%
+  \fi
+  \par\nopagebreak
+  \noindent{\small\textit{Teisės:} #3.\quad\textit{Šaltiniai:} #4.}\par\nopagebreak\smallskip}
+\providecommand{\oprow}[2]{\noindent\hangindent=1.2em\hangafter=1\textbf{#1:} #2\par}
+
 %======================================================================
 % API ir komponentų sąsajos. Įterpiama į main.tex: \chapter{...} \input{...}
 %======================================================================
@@ -23,13 +38,13 @@ Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, iš
 \subsection{Taisyklių kilmės žymėjimas}
 \begin{itemize}
 \item \Src{} -- \textbf{šaltinio taisyklė}: tiesiogiai išplaukia iš FR, NFR, PA, ER, DFD ar gyvavimo ciklų; nurodomas šaltinis.
-\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (maršrutas, lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame skyriuje \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį skyrių. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
+\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (kelias (maršrutas), lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame skyriuje \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį skyrių. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
 \end{itemize}
-Šis skyrius yra norminis sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis skyrius, o OpenAPI failas taisomas.
+Šis skyrius yra sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis skyrius, o OpenAPI failas taisomas.
 
 \subsection{Ryšys su kitomis projekto dalimis}
 \begin{itemize}
-\item \textbf{Architektūra ir komponentai:} komponentai ir jų sąsajos (\ref{api:komponentai} poskyris) atitinka architektūros ir komponentų skyriuose bei vizijoje numatytą architektūrą; jei bus pasirinktas kitoks diegimas, keičiasi tik adresai, o ne operacijų sutartys.
+\item \textbf{Architektūra ir komponentai:} sąsajos parengtos hibridiniam diegimui: centrinis serveris ir DB -- debesijoje, vietinis grotuvas su turinio kopija -- sporto erdvėje (\ref{api:komponentai} poskyris). Operacijų sutartys nepriklauso nuo to, ar serveris diegiamas kaip vienas monolitas, ar skaidomas į kelias tarnybas: pasikeitus architektūrai keičiasi tik adresai, o ne maršrutai, DTO ar klaidų kodai.
 \item \textbf{Duomenų modelis:} DTO nėra lentelės. DTO laukų atitiktis ER atributams nurodyta \ref{api:dto} poskyryje, o papildomi saugojimo poreikiai, kurių ER neturi, išvardyti \ref{api:derinimas} poskyryje.
 \item \textbf{Naudotojo sąsaja:} kiekvienas ekrano veiksmas kviečia šiame skyriuje aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{api:klaidos} poskyryje.
 \item \textbf{Sistemos elgsena ir atsekamumas:} būsenų perėjimai \ref{api:vykdymas} poskyryje sutampa su gyvavimo ciklų diagramomis; FR ir PA susiejimas su operacijomis (\ref{api:atsekamumas} poskyris) perduodamas į bendrą atsekamumo matricą.
@@ -42,7 +57,7 @@ Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, iš
 \toprule
 \textbf{Komponentas} & \textbf{Atsakomybė ir riba}\\\midrule
 Žiniatinklio klientas & Adaptyvioji „React“ sąsaja telefonui, planšetei ir kompiuteriui (NFR-30) dalyviui, treneriui (įskaitant valdymo pultą) ir administratoriui. Tikrina formas prieš siuntimą, bet galutinė patikra visada serveryje; funkcijų paslėpimas sąsajoje nėra prieigos kontrolė (NFR-46).\\
-Centrinis serveris & „NestJS“ monolitas debesijoje. Vidiniai moduliai: Paskyros (P0), Erdvės ir įranga (P0), Turinys ir programos (P1), Planavimas (P2), Rezervacijos ir lankomumas (P3), Asmeninės programos (P4), Vykdymo variklis (P2 vykdymas, S1), Istorija ir ataskaitos (P7), Pranešimai ir fono darbai. Vykdo autentifikaciją, teises, verslo taisykles, transakcijas, REST ir WebSocket.\\
+Centrinis serveris & „NestJS“ modulinis monolitas debesijoje; kartu su vietiniu grotuvu sporto erdvėje sudaro hibridinį diegimą (debesija + vietinė įranga). Vidiniai moduliai: Paskyros (P0), Erdvės ir įranga (P0), Turinys ir programos (P1), Planavimas (P2), Rezervacijos ir lankomumas (P3), Asmeninės programos (P4), Vykdymo variklis (P2 vykdymas, S1), Istorija ir ataskaitos (P7), Pranešimai ir fono darbai. Vykdo autentifikaciją, teises, verslo taisykles, transakcijas, REST ir WebSocket.\\
 „PostgreSQL“ & Vienintelis patikimas paskyrų, erdvių, įrangos, turinio, programų, užsiėmimų, rezervacijų, lankomumo, asmeninių programų ir žurnalų šaltinis (saugyklos D1--D9).\\
 „Redis“ & Tik laikina informacija: grotuvų prisijungimas ir paskutinis signalas, prisijungimo sesijų veiklos laikas, WebSocket prenumeratos. Iš jo neatkuriamos rezervacijos ar lankomumas.\\
 Vietinis grotuvas (S2) & Atskira „Android“ programa erdvėje (viena erdvė -- vienas grotuvas, NFR-10). Iš anksto atsisiunčia turinį (D10), rodo Full HD vaizdą ir leidžia garso instrukcijas, vykdo komandas, siunčia būseną ir nutrūkus ryšiui užbaigia pradėtą etapą (FR-72--FR-74).\\
@@ -106,7 +121,7 @@ Sistemoje yra trys vaidmenys: \code{participant} (Dalyvis), \code{coach} (Trener
 
 \subsection{Ryšiais pagrįstos sąvokos}\label{api:savokos}
 Šios apibrėžtys naudojamos visose operacijose; jas įgyvendinkite vienoje bendroje teisių tarnyboje.
-\begin{description}[style=nextline]
+\begin{description}
 \item[R1. Užsiėmimas prasidėjo] dabartinis laikas $\ge$ \code{startsAt} \emph{arba} užsiėmimo būsena yra \code{running}, \code{paused}, \code{offline} ar \code{completed} (PA, DFD)\Src.
 \item[R2. Treneris valdo užsiėmimą] užsiėmimo \code{mode = coach} ir \code{coachId} lygus kviečiančiojo trenerio profilio ID, \emph{arba} \code{mode = virtual} (virtualaus trenerio užsiėmimą valdo bet kuris prisijungęs treneris) (PA-11, PA-12, PA-15)\Src.
 \item[R3. Trenerio dalyvis] dalyvis, turintis bet kokios būsenos rezervaciją užsiėmime, kurį treneris valdo (R2). Iš to sudaromas trenerio dalyvių sąrašas (FR-56, PA-11)\Src.
@@ -116,42 +131,68 @@ Sistemoje yra trys vaidmenys: \code{participant} (Dalyvis), \code{coach} (Trener
 \end{description}
 
 \subsection{Teisių matrica}
-Žymėjimas: \textbf{V} -- visi įrašai; \textbf{S} -- tik savi; \textbf{R} -- pagal nurodytą ryšį; \textbf{--} -- draudžiama (\code{403 FORBIDDEN}).
-\begin{longtable}{@{}p{0.42\textwidth}p{0.12\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
+Langeliuose nurodyta, ar vaidmuo gali atlikti veiksmą ir su kuriais įrašais:
+\begin{itemize}
+\item \textbf{Taip} -- veiksmas leidžiamas (jis nesusijęs su kitų naudotojų įrašais);
+\item \textbf{Visi} -- leidžiama su visais įrašais;
+\item \textbf{Savi} -- leidžiama tik su savo įrašais;
+\item \textbf{Ribota} -- leidžiama tik su dalimi įrašų; kokia tai dalis, paaiškinta išnašoje po lentele;
+\item \textbf{Ne} -- draudžiama, serveris grąžina \code{403 FORBIDDEN}.
+\end{itemize}
+Skaičius viršuje rodo papildomą sąlygą, paaiškintą po lentele.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
 \toprule
-\textbf{Sritis / veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Admin.}\\\midrule
+\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Admin.}\\\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Admin.}\\\midrule
 \endhead
-Registracija, prisijungimas, atkūrimas & V & V & V\\
-Savo paskyra ir profilis (\code{/me}) & S & S & S\\
-Naudotojų administravimas & -- & -- & V\\
-Sporto erdvės: skaitymas & -- & V & V\\
-Sporto erdvės ir įranga: keitimas & -- & -- & V\\
-Medija: įkėlimas, keitimas, šalinimas & -- & -- & V\\
-Medija: peržiūra ir turinys & R (savo asm. programos pratimų) & V & V\\
-Pratimai: skaitymas, paieška & -- & V & V\\
-Pratimai: kūrimas, keitimas, šalinimas & -- & -- & V\\
-Užsiėmimų programos: skaitymas & -- & V & V\\
-Užsiėmimų programos: kūrimas, versijos, archyvavimas & -- & V & --\\
-Tvarkaraštis (užsiėmimų sąrašas) & V (būsimi neatšaukti) & V & V\\
-Užsiėmimo planavimas \code{mode=coach} & -- & S (tik sau) & V (pasirenka trenerį)\\
-Užsiėmimo planavimas \code{mode=virtual} & -- & -- & V\\
-Užsiėmimo keitimas ir atšaukimas & -- & S (\code{mode=coach}) & V\\
-Užsiėmimo vykdymas ir komandos & -- & R2 & --\\
-Rezervavimas ir savo rezervacijos atšaukimas & S & -- & --\\
-Dalyvių priskyrimas ir pašalinimas & -- & R2 & V\\
-Užsiėmimo dalyvių sąrašas & -- & R2 & V\\
-Trenerio dalyvių sąrašas, paieška, kortelė & -- & R3 (+R4) & V\\
-Lankomumo žymėjimas ir taisymas & -- & R2 & --\\
-Lankomumo istorija & S & R3 & --\\
-Įvertinimai ir asmeninės programos: kūrimas, keitimas & -- & R5 & --\\
-Asmeninės programos ir namų užduotys: skaitymas & S & S (savo sudarytos) & --\\
-Užsiėmimų istorija ir lankomumo ataskaita & -- & R (vestų ar valdytų) & V\\
-Erdvių ir įrangos užimtumo ataskaita & -- & R (vestų ar valdytų) & V\\
-Vykdymo žurnalai, ryšio sutrikimai, administratoriaus žurnalas & -- & -- & V\\
-Savo duomenų kopija ir ištrynimo prašymas & S & -- & --\\
+Registracija (\code{POST /auth/register}) & Taip & Ne\textsuperscript{1} & Ne\textsuperscript{1}\\
+Prisijungimas, atsijungimas, slaptažodžio atkūrimas & Taip & Taip & Taip\\
+Savo paskyra ir profilis (\code{/me}) & Savi & Savi & Savi\\
+Naudotojų administravimas & Ne & Ne & Visi\\
+Sporto erdvės: skaitymas & Ne & Visi & Visi\\
+Sporto erdvės ir įranga: keitimas & Ne & Ne & Visi\\
+Medija: įkėlimas, keitimas, šalinimas & Ne & Ne & Visi\\
+Medija: peržiūra ir turinys & Savi\textsuperscript{2} & Visi & Visi\\
+Pratimai: skaitymas, paieška & Ne & Visi & Visi\\
+Pratimai: kūrimas, keitimas, šalinimas & Ne & Ne & Visi\\
+Užsiėmimų programos: skaitymas & Ne & Visi & Visi\\
+Užsiėmimų programos: kūrimas, versijos, archyvavimas & Ne & Visi & Ne\\
+Tvarkaraštis (užsiėmimų sąrašas) & Visi\textsuperscript{3} & Visi & Visi\\
+Užsiėmimo su treneriu planavimas & Ne & Savi\textsuperscript{4} & Visi\\
+Virtualaus trenerio užsiėmimo planavimas & Ne & Ne & Visi\\
+Užsiėmimo keitimas ir atšaukimas & Ne & Savi & Visi\\
+Užsiėmimo vykdymas ir komandos & Ne & Ribota\textsuperscript{7} & Ne\\
+Rezervavimas ir rezervacijos atšaukimas & Savi & Ne & Ne\\
+Dalyvių priskyrimas ir pašalinimas & Ne & Ribota\textsuperscript{7} & Visi\\
+Užsiėmimo dalyvių sąrašas & Ne & Ribota\textsuperscript{7} & Visi\\
+Trenerio dalyvių sąrašas, paieška, kortelė & Ne & Ribota\textsuperscript{8} & Visi\\
+Lankomumo žymėjimas ir taisymas & Ne & Ribota\textsuperscript{7} & Ne\\
+Lankomumo istorija & Savi & Ribota\textsuperscript{7} & Ne\\
+Įvertinimai ir asmeninės programos: kūrimas, keitimas & Ne & Ribota\textsuperscript{9} & Ne\\
+Asmeninės programos ir namų užduotys: skaitymas & Savi & Savi\textsuperscript{5} & Ne\\
+Užsiėmimų istorija ir lankomumo ataskaita & Ne & Savi\textsuperscript{6} & Visi\\
+Erdvių ir įrangos užimtumo ataskaita & Ne & Savi\textsuperscript{6} & Visi\\
+Vykdymo žurnalai, ryšio sutrikimai, administratoriaus žurnalas & Ne & Ne & Visi\\
+Savo duomenų kopija ir ištrynimo prašymas & Savi & Ne & Ne\\
 \bottomrule
 \end{longtable}
-„Vestų ar valdytų“ užsiėmimų treneriui reiškia: \code{coachId} = treneris arba vykdymo žurnale yra šio trenerio duota komanda (PA-17, DFD 7)\Src. Kai kreipiamasi į kito naudotojo išteklių be teisės, grąžinama \code{403}; kai ištekliaus nėra -- \code{404}.
+
+{\small
+\textsuperscript{1}~Trenerio ir administratoriaus paskyras kuria administratorius (FR-07).
+\textsuperscript{2}~Tik pratimų, esančių dalyvio asmeninėse programose ar namų užduotyse, demonstracijos.
+\textsuperscript{3}~Tik būsimi neatšaukti užsiėmimai.
+\textsuperscript{4}~Treneris planuoja tik savo užsiėmimus; administratorius pasirenka trenerį.
+\textsuperscript{5}~Tik paties trenerio sudarytos programos.
+\textsuperscript{6}~Tik užsiėmimai, kuriuos treneris vedė (\code{coachId} = treneris) arba valdė (vykdymo žurnale yra jo komanda) (PA-17, DFD 7)\Src.
+\textsuperscript{7}~Tik treneriui priskirti užsiėmimai (jis juos veda) ir visi virtualaus trenerio užsiėmimai -- juos gali valdyti bet kuris treneris (PA-11, PA-12, PA-15). Lankomumą galima žymėti tik prasidėjus užsiėmimui.
+\textsuperscript{8}~Tik dalyviai, turintys rezervaciją 7 išnašoje nurodytuose užsiėmimuose. Plaukimo lygį, tikslus ir pastabas treneriui treneris mato tik tada, kai dalyvis turi aktyvią rezervaciją jo užsiėmime (NFR-09).
+\textsuperscript{9}~Tik dalyviui, kuris turi ar turėjo rezervaciją šio trenerio vestame užsiėmime; virtualaus trenerio užsiėmimai neįskaičiuojami (PA-13).
+\par}
+
+Kai kreipiamasi į kito naudotojo išteklių be teisės, grąžinama \code{403}; kai ištekliaus nėra -- \code{404}.
 
 %======================================================================
 \section{Reikšmių sąrašai}\label{api:enum}
@@ -1096,6 +1137,7 @@ Tos pačios taisyklės ir užraktas taikomi \code{POST /sessions/\{id\}/particip
 \end{enumerate}
 
 \subsection{Ryšio nutrūkimas vykdant ir atkūrimas (PA-15, PA-16, FR-73)}
+Laikai pavyzdiniai: užsiėmimas 512 prasidėjo 16:00, o laikai parodo tik intervalus tarp įvykių (signalas kas 3~s, nutrūkimas nustatomas po 15~s, pranešimas per $\le$~5~s).
 \begin{enumerate}
 \item 16:20:00 G siunčia paskutinį \code{player.status} (etapas 3, liko 40~s). Tinklas nutrūksta.
 \item G užbaigia 3 etapą iš D10 (iki 16:20:40), kaupia \code{stage\_ended (offline\_completed)}, naujo etapo nepradeda, ekrane rodo laukimo pranešimą.
