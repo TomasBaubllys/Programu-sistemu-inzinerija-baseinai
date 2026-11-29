@@ -1,315 +1,1305 @@
-
 \documentclass[a4paper,11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[provide=*]{babel}
+\babelprovide[main, import]{lithuanian}
 \usepackage{geometry}
 \geometry{margin=2.2cm}
-\usepackage{longtable,booktabs,array,enumitem,hyperref,xurl,listings}
+\usepackage{longtable,booktabs,array,enumitem,xcolor,listings}
+\usepackage{hyperref,xurl}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
 \setlist{nosep}
-\lstdefinestyle{json}{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible}
-\title{API and Component Interface Contract\\\large Individual and Group Session Management System}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
+\lstdefinestyle{json}{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+  frame=single,framerule=0.3pt,rulecolor=\color{gray},
+  literate={ą}{{\k{a}}}1 {č}{{\v{c}}}1 {ę}{{\k{e}}}1 {ė}{{\.{e}}}1 {į}{{\k{i}}}1
+           {š}{{\v{s}}}1 {ų}{{\k{u}}}1 {ū}{{\={u}}}1 {ž}{{\v{z}}}1
+           {Ą}{{\k{A}}}1 {Č}{{\v{C}}}1 {Ę}{{\k{E}}}1 {Ė}{{\.{E}}}1 {Į}{{\k{I}}}1
+           {Š}{{\v{S}}}1 {Ų}{{\k{U}}}1 {Ū}{{\={U}}}1 {Ž}{{\v{Z}}}1 {–}{{--}}1}
+\lstset{style=json}
+\newcommand{\codeus}{\textunderscore\allowbreak}
+\newcommand{\codesl}{/\allowbreak}
+\newcommand{\code}[1]{{\ttfamily\let\_\codeus #1}}
+\sloppy\setlength{\emergencystretch}{3em}
+% Operacijos antraštė: metodas, kelias, teisės, šaltiniai
+\newcommand{\op}[4]{\par\bigskip\noindent\colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\texttt{\textbf{#1}~#2}}}\par\nopagebreak
+  \noindent{\small\textit{Teisės:} #3.\quad\textit{Šaltiniai:} #4.}\par\nopagebreak\smallskip}
+\newcommand{\oprow}[2]{\noindent\hangindent=1.2em\hangafter=1\textbf{#1:} #2\par}
+\newcommand{\Sx}{\textsuperscript{[S]}}
+\newcommand{\Src}{\textsuperscript{[Š]}}
+
+\title{API ir komponentų sąsajų specifikacija\\\large Individualių ir grupinių užsiėmimų valdymo sistema\\\normalsize Sistemos projekto 4 dalis}
 \author{Tomas Baublys}
-\date{English reviewed draft --- 29 November 2026}
+\date{2026 m. lapkričio 29 d.}
+
 \begin{document}
 \maketitle
 \tableofcontents
-\section{Purpose, scope, and authority}
-This document defines the developer-facing interfaces between the responsive web client, central application server, and the local session player used in a sports space. It covers REST operations, DTOs, role-based access, player real-time events, error handling, and requirement traceability.
+\clearpage
 
-The contract is based on the repository's system vision, functional requirements FR-01--FR-78, use cases PA-01--PA-18, and analysis/domain models. The source documents are Lithuanian; this interface document and the accompanying OpenAPI file are in English. Requirement IDs and their intent are retained.
+%======================================================================
+\section{Paskirtis, apimtis ir šaltiniai}\label{sec:paskirtis}
 
-The central system is described in the source vision as a cloud-hosted monolithic application with a web client, a central server, relational data storage, and a separate local player. The proposed technology stack is Node.js/NestJS, React, PostgreSQL, Redis, REST, and WebSockets. The system vision labels parts of the architecture and technology choices as preliminary; the team must confirm them before implementation.
+Šis dokumentas yra sistemos projekto 4 dalis („API ir komponentų sąsajos“). Jis apibrėžia visas programines sąsajas tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestį, išvestį, duomenų perdavimo objektus (DTO), prieigos teises, klaidas, realaus laiko pranešimus ir jų eiliškumą. HTTP API dalis papildomai pateikiama „OpenAPI“ formatu (\code{openapi.yaml}).
 
-\subsection{Normative versus proposed decisions}
-\begin{itemize}
-\item \textbf{Source requirement:} a behavior explicitly stated in FR or PA, or in the system vision/domain model.
-\item \textbf{Contract decision:} a concrete route, JSON field name, status code, token lifetime, or event name introduced to make implementation possible. Treat these as proposed until the team approves them.
-\item \textbf{Open issue:} a behavior not uniquely determined by the source. Do not silently implement different interpretations in different components.
-\end{itemize}
-The OpenAPI file is the machine-readable REST contract. This document is authoritative for the player WebSocket protocol and domain rules not expressible in OpenAPI. Keep both files synchronized.
+\textbf{Baigtumo kriterijus.} Programuotojas, nerengęs šio dokumento, pagal jį gali suskaidyti kiekvieną scenarijų į programavimo užduotis ir nustatyti laukiamą rezultatą sėkmės ir klaidų atvejais, neklausdamas autoriaus apie maršrutus, laukų pavadinimus, tipus, ribas, teises, būsenas ar klaidų kodus. Jei kuriant paaiškėja trūkstamas sprendimas, jis įrašomas į šį dokumentą (\ref{sec:neatitikimai} skyrius), o ne priimamas tik kode.
 
-\section{Components and responsibilities}
-\begin{longtable}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+\subsection{Šaltiniai}
+Dokumentas grindžiamas ankstesniais projekto dokumentais; jų identifikatoriai ir terminai išlaikomi nepakeisti.
+\begin{longtable}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
 \toprule
-\textbf{Component} & \textbf{Responsibility / boundary}\\\midrule
-Web client & Responsive participant, coach, and administrator UI; form validation; REST and WebSocket clients. UI hiding is not authorization.\\
-Central server & Authentication, authorization, business rules, transactional reservation logic, DTO validation, REST controllers, event routing, notifications, and reporting.\\
-PostgreSQL & Authoritative persistence for accounts, programs, sessions, reservations, attendance, personal programs, and execution history.\\
-Redis (proposed) & Ephemeral session/player presence and real-time coordination only; not the source of truth for reservations or attendance.\\
-Local player & Registered space device; receives approved session commands, renders Full HD media and instructions, reports state, and continues the current stage from local cache during connection loss.\\
-Display and audio equipment & Player-controlled output devices. They do not call the REST API or access the database directly.\\
+\textbf{Dokumentas} & \textbf{Kas iš jo naudojama}\\\midrule
+Užsakovo poreikių aprašas & Bazinės versijos poreikiai 1--13 ir plėtiniai 14--20 (reklama, mobilioji programėlė, NFC ir kt. į sąsajas neįtraukiami).\\
+Sistemos vizija & Vaidmenys, scenarijai, architektūra (monolitinis serveris debesijoje, „React“, „NestJS“, „PostgreSQL“, „Redis“, REST ir WebSocket), Full HD riba, atskiras „Android“ grotuvas, sistemos dalys P0--P7 ir S2.\\
+Reikalavimų specifikacija & Funkciniai reikalavimai FR-01--FR-78, nefunkciniai NFR-01--NFR-55 (laiko ribos, saugumas, saugojimo terminai).\\
+Analizės modelis & Panaudojimo atvejai PA-01--PA-18, ER diagrama ir būsenų reikšmės, analizės klasių diagrama, duomenų srautų diagramos (procesai 1--7, 4.1--4.7, 6.1--6.6, sprendimų lentelė 4.2), esybių gyvavimo ciklai.\\
+Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, išvestis, DTO, teisės, klaidos, OpenAPI) ir baigtumo kriterijus.\\
 \bottomrule
 \end{longtable}
 
-\section{REST conventions}
+\subsection{Taisyklių kilmės žymėjimas}
 \begin{itemize}
-\item Base path: \texttt{/api/v1}; route paths in this document omit that prefix.
-\item JSON uses UTF-8 and \texttt{application/json}, except media upload.
-\item IDs are UUID strings unless the implementation repository defines a different canonical type.
-\item Timestamps use ISO 8601 UTC strings ending in \texttt{Z}. Convert to the relevant sports-space time zone for display.
-\item List endpoints use \texttt{page} (1-based, default 1), \texttt{pageSize} (default 20, maximum 100), optional \texttt{sort}, and documented filters. Proposed list response: \texttt{\{items, page, pageSize, total\}}.
-\item Create operations normally return \texttt{201 Created}; reads and updates return \texttt{200 OK}; successful no-body actions return \texttt{204 No Content}. The exact status for each operation is listed in OpenAPI.
-\item The server is authoritative for reservation availability, session state, and execution time. Clients must not infer a successful booking or state transition from a local UI update.
+\item \Src{} -- \textbf{šaltinio taisyklė}: tiesiogiai išplaukia iš FR, NFR, PA, ER, DFD ar gyvavimo ciklų; nurodomas šaltinis.
+\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (maršrutas, lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame dokumente \emph{priimtas} ir galioja; jo keitimas daromas tik keičiant šį dokumentą. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{sec:neatitikimai} skyriuje.
+\end{itemize}
+Šis dokumentas yra norminis. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis dokumentas, o OpenAPI failas taisomas. Ankstesnė angliška sąsajų versija ir jos \code{openapi.yaml} šiuo dokumentu pakeičiamos.
+
+\subsection{Ryšys su kitomis projekto dalimis}
+\begin{itemize}
+\item \textbf{Architektūra ir diegimas (1 dalis):} komponentai ir jų diegimas (\ref{sec:komponentai} skyrius) atitinka vizijoje numatytą architektūrą; jei 1 dalyje bus pasirinktas kitoks diegimas, keičiasi tik adresai, o ne operacijų sutartys.
+\item \textbf{Duomenų bazė (2 dalis):} DTO nėra lentelės. DTO laukų atitiktis ER atributams nurodyta \ref{sec:dto} skyriuje, o papildomi saugojimo poreikiai, kurių ER neturi, išvardyti \ref{sec:derinimas} poskyryje.
+\item \textbf{Naudotojo sąsaja (3 dalis):} kiekvienas ekrano veiksmas kviečia šiame dokumente aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{sec:klaidos} skyriuje.
+\item \textbf{Verslo logika ir atsekamumas (5 dalis):} būsenų perėjimai \ref{sec:vykdymas} skyriuje sutampa su gyvavimo ciklų diagramomis; FR ir PA susiejimas su operacijomis (\ref{sec:atsekamumas} skyrius) perduodamas į bendrą atsekamumo matricą.
 \end{itemize}
 
-\section{Authentication and session contract}
-Authenticated REST requests use:
-\begin{lstlisting}[style=json]
-Authorization: Bearer <accessToken>
-\end{lstlisting}
-Public endpoints are registration, login, and password-reset initiation/confirmation.
+%======================================================================
+\section{Komponentai ir sąsajos}\label{sec:komponentai}
 
-Proposed token policy: short-lived access JWT (15 minutes) and rotating refresh token (30 days) in an \texttt{HttpOnly; Secure; SameSite} cookie. These lifetimes and cookie settings are design choices to approve. The token must identify the user and role; the server must check account status and permissions on every protected request. Passwords must never appear in response DTOs and must be stored using a strong one-way password hash.
-
-\begin{longtable}{@{}p{0.34\textwidth}p{0.60\textwidth}@{}}
+\begin{longtable}{@{}p{0.24\textwidth}p{0.70\textwidth}@{}}
 \toprule
-\textbf{Operation} & \textbf{Contract}\\\midrule
-\texttt{POST /auth/register} & Required: email, password, firstName, lastName; phone optional. Creates a Participant account. FR-01.\\
-\texttt{POST /auth/login} & Required: email, password. Returns user and access token; sets refresh cookie. FR-02.\\
-\texttt{POST /auth/refresh} & Requires refresh cookie; rotates refresh token and returns a new access token.\\
-\texttt{POST /auth/logout} & Revokes refresh token and clears cookie.\\
-\texttt{POST /auth/password-reset} & Required email. Return a generic response regardless of account existence to prevent account enumeration. FR-03.\\
-\texttt{POST /auth/password-reset/confirm} & Required one-time token and newPassword. Token is single-use. FR-03.\\
-\texttt{GET /me} & Returns the authenticated account and the caller's role-specific profile. FR-04.\\
-\texttt{PATCH /me} & Updates allowed self-profile/contact fields only; cannot change role or account status. FR-05.\\
-\texttt{PATCH /me/password} & Requires currentPassword and newPassword. FR-05.\\
+\textbf{Komponentas} & \textbf{Atsakomybė ir riba}\\\midrule
+Žiniatinklio klientas & Adaptyvioji „React“ sąsaja telefonui, planšetei ir kompiuteriui (NFR-30) dalyviui, treneriui (įskaitant valdymo pultą) ir administratoriui. Tikrina formas prieš siuntimą, bet galutinė patikra visada serveryje; funkcijų paslėpimas sąsajoje nėra prieigos kontrolė (NFR-46).\\
+Centrinis serveris & „NestJS“ monolitas debesijoje. Vidiniai moduliai: Paskyros (P0), Erdvės ir įranga (P0), Turinys ir programos (P1), Planavimas (P2), Rezervacijos ir lankomumas (P3), Asmeninės programos (P4), Vykdymo variklis (P2 vykdymas, S1), Istorija ir ataskaitos (P7), Pranešimai ir fono darbai. Vykdo autentifikaciją, teises, verslo taisykles, transakcijas, REST ir WebSocket.\\
+„PostgreSQL“ & Vienintelis patikimas paskyrų, erdvių, įrangos, turinio, programų, užsiėmimų, rezervacijų, lankomumo, asmeninių programų ir žurnalų šaltinis (saugyklos D1--D9).\\
+„Redis“ & Tik laikina informacija: grotuvų prisijungimas ir paskutinis signalas, prisijungimo sesijų veiklos laikas, WebSocket prenumeratos. Iš jo neatkuriamos rezervacijos ar lankomumas.\\
+Vietinis grotuvas (S2) & Atskira „Android“ programa erdvėje (viena erdvė -- vienas grotuvas, NFR-10). Iš anksto atsisiunčia turinį (D10), rodo Full HD vaizdą ir leidžia garso instrukcijas, vykdo komandas, siunčia būseną ir nutrūkus ryšiui užbaigia pradėtą etapą (FR-72--FR-74).\\
+Ekranas, garso įranga (S3) & Grotuvo valdomi išvesties įrenginiai (HDMI ir garso išvestis, radijo siųstuvas ar kolonėlės). Su serveriu ir DB tiesiogiai nebendrauja.\\
+Trenerio mikrofonas & Trenerio balsas į radijo siųstuvą patenka tiesiogiai, aplenkdamas sistemą (DFD), ir nėra įrašomas (NFR-40).\\
+El. pašto paslauga & Išorinis laiškų siuntimo tiekėjas, pasiekiamas per serverio pranešimų adapterį.\\
 \bottomrule
 \end{longtable}
 
-\section{DTOs and domain contract}
-DTOs are API transfer objects, not direct ORM entities. Never expose password hashes, refresh tokens, storage credentials, or internal secrets.
-\begin{longtable}{@{}p{0.24\textwidth}p{0.39\textwidth}p{0.31\textwidth}@{}}
+\begin{longtable}{@{}p{0.07\textwidth}p{0.25\textwidth}p{0.27\textwidth}p{0.33\textwidth}@{}}
 \toprule
-\textbf{DTO} & \textbf{Fields (proposed wire names)} & \textbf{Rules}\\\midrule
-UserDto & id, email, firstName, lastName, phone?, role, status, createdAt & role: participant/coach/admin; status: active/inactive.\\
-ParticipantProfileDto & userId, swimmingLevel?, goals? & Private to participant, authorized session coach, and administrator.\\
-CoachProfileDto & userId, bio? & One-to-one with user account.\\
-SpaceDto & id, name, address, capacity, timeZone, status & capacity positive; timeZone is IANA.\\
-DeviceDto & id, spaceId, deviceType, name, status, softwareVersion?, lastSeenAt? & Device is assigned to a sports space. Confirm status enum against ER model.\\
-MediaDto & id, title, mediaType, mimeType, durationSeconds?, fileSizeBytes, resolution?, status, createdAt & mediaType video/audio; Full HD maximum (1920x1080) per system vision.\\
-ExerciseDto & id, name, description, muscleGroup?, mediaIds[], status & Cannot delete while referenced by a program; reject or archive.\\
-ProgramDto & id, name, description?, currentVersionId, status, createdBy & Archive rather than destructive removal when in use.\\
-ProgramVersionDto & id, programId, versionNumber, status, stages[], createdAt & Version history records author; published version should be immutable. Confirm immutability rule.\\
-ProgramStageDto & id, order, durationSeconds, instruction?, exerciseIds[], audioMediaId? & order unique within version; duration positive.\\
-SessionDto & id, name, mode, coachId?, spaceId, programVersionId, startsAt, durationMinutes, capacity, status, settings & mode group/individual/virtual; individual capacity=1. Virtual coachId may be null; confirm exact virtual-session subtype.\\
-ReservationDto & id, sessionId, participantId, status, reservedAt, createdBy, cancelledAt? & active/cancelled/removed/completed. No duplicate active reservation for same participant/session.\\
-AttendanceDto & reservationId, attendance?, markedBy?, markedAt?, updatedAt? & attendance attended/absent. Unmarked is not absent.\\
-PersonalProgramDto & id, participantId, coachId, status, recommendations?, exercises[], homeTasks[] & status valid/completed/archived. Participant sees own program only.\\
-HomeTaskDto & id, exerciseId, description, dueDate?, status & Belongs to a participant's personal program.\\
-ExecutionLogDto & id, sessionId, eventType, occurredAt, coachId?, deviceId?, details? & System/device events may have no coach actor.\\
+\textbf{ID} & \textbf{Tarp} & \textbf{Protokolas} & \textbf{Paskirtis, skyrius}\\\midrule
+IF-1 & Klientas $\to$ serveris & HTTPS REST, \code{/api/v1}, JWT & Visos naudotojų operacijos (\ref{sec:rest} sk.).\\
+IF-2 & Serveris $\leftrightarrow$ klientas & WSS, \code{/ws/client}, JWT & Valdymo pulto būsena realiuoju laiku, perspėjimai administratoriui (\ref{sec:wsclient} sk.).\\
+IF-3 & Grotuvas $\to$ serveris & HTTPS REST, \code{/api/v1/player}, įrenginio raktas & Tvarkaraštis, turinio paketai, medija, turinio parengtumas (\ref{sec:grotuvas} sk.).\\
+IF-4 & Serveris $\leftrightarrow$ grotuvas & WSS, \code{/ws/player}, įrenginio raktas & Komandos, patvirtinimai, būsenos signalas kas 3~s (\ref{sec:grotuvas} sk.).\\
+IF-5 & Grotuvas $\to$ ekranas, garso įranga & HDMI, garso išvestis & Vietinis signalas, ne programinė sąsaja (NFR-33).\\
+IF-6 & Serveris $\to$ el. pašto paslauga & Tiekėjo API per adapterį & Laiškai (\ref{sec:fono} sk.).\\
 \bottomrule
 \end{longtable}
+Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); HTTP užklausos nukreipiamos į HTTPS (atsakymas \code{308}).
 
-\section{REST operation catalogue}
-The complete operation definitions, parameters, request bodies, response codes, and reusable schemas are in \texttt{openapi.yaml}. The route catalogue below groups operations by domain and cites source requirements. Role names are Participant, Coach, and Administrator unless a row says otherwise.
-
-\subsection{Accounts, spaces, and equipment (P0)}
-\begin{longtable}{@{}p{0.32\textwidth}p{0.56\textwidth}p{0.08\textwidth}@{}}
-\toprule
-\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
-\texttt{/admin/users} GET, POST & List/filter users; administrator creates account and assigns role. & 07,10\\
-\texttt{/admin/users/\{userId\}} GET, PATCH & Read account card; update account fields/role/status. Admin only. Deactivation rules must be enforced. & 08,09,11\\
-\texttt{/spaces} GET, POST & List spaces; administrator creates. & 12,14\\
-\texttt{/spaces/\{spaceId\}} GET, PATCH, DELETE & Read/update/delete space. Reject deletion when scheduled sessions or dependent devices exist. & 13--15\\
-\texttt{/spaces/\{spaceId\}/devices} GET, POST & List and assign/register equipment in a space. & 16,18\\
-\texttt{/devices/\{deviceId\}} GET, PATCH, DELETE & Read/configure/remove equipment. Admin only. & 17--19\\
-\texttt{/devices/\{deviceId\}/settings} PATCH & Change video/audio output settings. Validate supported device capabilities. & 17\\
-\bottomrule
-\end{longtable}
-
-\subsection{Media, exercise catalogue, and session programs (P1)}
-\begin{longtable}{@{}p{0.36\textwidth}p{0.51\textwidth}p{0.09\textwidth}@{}}
-\toprule
-\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
-\texttt{/media} GET, POST & List media; administrator uploads media with metadata using multipart form data. & 20,21\\
-\texttt{/media/\{mediaId\}} GET, PATCH, DELETE & Read/update metadata; reject deletion if media is used by an exercise. & 21--23\\
-\texttt{/media/\{mediaId\}/content} GET & Authorized media stream or short-lived signed URL. & 21,72\\
-\texttt{/exercises} GET, POST & Search/list exercises; create exercise from catalogue media. & 24,27\\
-\texttt{/exercises/\{exerciseId\}} GET, PATCH, DELETE & Read/update; reject deletion when referenced by a program. & 25,26\\
-\texttt{/programs} GET, POST & Coach lists and creates session programs. & 28,29\\
-\texttt{/programs/\{programId\}} GET, PATCH & Read and edit program stages, duration, instructions, exercise/media assignment, and order. & 29--32\\
-\texttt{/programs/\{programId\}/versions} POST & Create and list a new version/history as specified in OpenAPI; record author. & 33,34\\
-\texttt{/programs/\{programId\}/archive} POST & Archive unused program. & 35\\
-\bottomrule
-\end{longtable}
-
-\subsection{Scheduling, execution, and reservations (P2--P3)}
-\begin{longtable}{@{}p{0.38\textwidth}p{0.49\textwidth}p{0.09\textwidth}@{}}
-\toprule
-\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
-\texttt{/sessions} GET, POST & Schedule group or individual session; browse schedule and availability. Coach/admin create. & 36,37,50\\
-\texttt{/admin/virtual-sessions} POST & Administrator schedules virtual coach session. & 38\\
-\texttt{/sessions/\{sessionId\}} GET, PATCH & Read/update scheduled session fields. Validate space/time/capacity conflicts transactionally. & 39,48,50\\
-\texttt{/sessions/\{sessionId\}/cancel} POST & Cancel session, cancel all active reservations, notify affected participants. & 40,41\\
-\texttt{/sessions/\{sessionId\}/start} POST & Start scheduled session; player receives start command. & 42,49\\
-\texttt{/sessions/\{sessionId\}/pause} POST; \texttt{/resume} POST & Pause/resume execution. & 44,45\\
-\texttt{/sessions/\{sessionId\}/skip-stage} POST; \texttt{/next-stage} POST & Skip current stage or advance to selected/next stage. Define exact selection payload before implementation. & 46\\
-\texttt{/sessions/\{sessionId\}/execution} GET & Current execution state, current/next stage, remaining time, occupancy/status. & 48,72,76\\
-\texttt{/me/reservations} GET & Participant's active and past reservations. & 53\\
-\texttt{/sessions/\{sessionId\}/reservations} GET, POST & List reservations and book a place. Server must enforce capacity and no duplicate active booking atomically. & 50,51,53\\
-\texttt{/reservations/\{reservationId\}} DELETE & Participant cancels own future reservation before session start. & 52\\
-\texttt{/sessions/\{sessionId\}/participants} GET, POST & Coach/admin manually adds participant; individual session allows one participant. & 54,56,57\\
-\texttt{/sessions/\{sessionId\}/participants/\{participantId\}} DELETE & Remove participant from session roster. & 55\\
-\texttt{/participants/\{participantId\}/card} GET & Coach reads participant card only within an authorized session relationship; admin access as approved. & 58\\
-\texttt{/reservations/\{reservationId\}/attendance} PUT & Coach marks/corrects attended/absent for a reservation. & 59\\
-\texttt{/me/attendance}; \texttt{/coach/attendance} GET & Participant reads own attendance; coach reads attendance for own clients/sessions. & 60\\
-\bottomrule
-\end{longtable}
-
-\subsection{Personal programs, history, and reports (P4--P7)}
-\begin{longtable}{@{}p{0.41\textwidth}p{0.46\textwidth}p{0.09\textwidth}@{}}
-\toprule
-\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
-\texttt{/participants/\{participantId\}/personal-programs} POST & Coach records assessment and creates participant-specific program/recommendations. & 62--64\\
-\texttt{/me/personal-program} GET & Participant lists/reads own personal programs. & 70,71\\
-\texttt{/personal-programs/\{programId\}} GET, PATCH & Read/update program remotely; complete/archive. & 66,68,71\\
-\texttt{/personal-programs/\{programId\}/home-tasks} POST & Assign home exercise/task from catalogue. & 65\\
-\texttt{/home-tasks/\{taskId\}} PATCH; \texttt{/me/home-tasks} GET & Coach updates/removes tasks; participant lists own tasks. & 65,67,69,70\\
-\texttt{/me/history}; \texttt{/coach/history} GET & Participant reads own session history; coach reads authorized execution history. & 76\\
-\texttt{/admin/reports} GET & Generate attendance and space/equipment utilization reports for date range. & 77,78\\
-\texttt{/admin/execution-logs} GET; \texttt{/\{logId\}} GET & Read execution logs and details; admin only. & 76\\
-\bottomrule
-\end{longtable}
-
-\section{Role-based access control}
-The functional requirements define three primary roles: Participant, Coach, and Administrator. Enforce authorization server-side for every REST operation and WebSocket command.
+%======================================================================
+\section{Bendrosios REST taisyklės}\label{sec:bendros}
 \begin{itemize}
-\item Participant: own account/profile, schedule and availability, own reservations, own attendance/history, own personal program and home tasks.
-\item Coach: own programs and sessions; roster and participant card only for sessions the coach is authorized to lead; attendance for own sessions; personal programs/home tasks for participants under the source-defined relationship.
-\item Administrator: user/role administration, spaces/equipment, media management, session scheduling including virtual sessions, system reports and execution logs.
-\end{itemize}
-\textbf{Source conflict:} the system vision mentions a Marketing user as an extension, while FR-06 explicitly defines three roles. Marketing permissions are not included in this base API. Confirm whether the extension is in scope before adding a fourth role.
-
-\section{Local player WebSocket contract}
-WebSocket is used for live session execution and player synchronization. The player is a registered system device, not an anonymous external client. The exact authentication/credential lifecycle must be specified before implementation; do not reuse a participant's bearer token as a device credential.
-
-\subsection{Proposed message envelope}
-\begin{lstlisting}[style=json]
-{
-  "event": "player.command",
-  "messageId": "uuid",
-  "sessionId": "uuid",
-  "deviceId": "uuid",
-  "stateVersion": 12,
-  "sentAt": "2026-11-29T14:00:00Z",
-  "payload": {
-    "command": "start",
-    "programVersionId": "uuid"
-  }
-}
-\end{lstlisting}
-Player-to-server acknowledgement:
-\begin{lstlisting}[style=json]
-{
-  "event": "player.ack",
-  "messageId": "uuid",
-  "sessionId": "uuid",
-  "deviceId": "uuid",
-  "stateVersion": 12,
-  "sentAt": "2026-11-29T14:00:01Z",
-  "payload": {
-    "result": "accepted",
-    "playerState": "playing"
-  }
-}
-\end{lstlisting}
-These event names and fields are proposed wire-level decisions. Use the same \texttt{stateVersion} field in commands, acknowledgements, and state updates. Server commands must be idempotent by \texttt{messageId}; stale state versions must be rejected or reconciled, not applied silently.
-
-\subsection{Required player behaviors}
-\begin{itemize}
-\item On start, player loads the approved program version and reports the resulting state.
-\item Player reports stage start/end, remaining time, playback state, device health, and command acknowledgements.
-\item The player renders Full HD media and audio instructions (FR-72, FR-74). Coach voice transmission with background audio ducking (FR-75) requires a separately agreed audio transport and device capability contract; WebSocket should carry control/signaling, not raw audio.
-\item On server connection loss, player completes the already-started stage from local cache, must not start a new stage, and alerts the responsible staff member (FR-73). Reconnection must report the last completed stage and state version before accepting further commands.
-\item Virtual coach execution must proceed autonomously after launch (FR-49), subject to the offline rule above.
+\item \textbf{Adresas:} \code{https://<serveris>/api/v1}. Toliau keliai rašomi be šio prefikso.
+\item \textbf{Formatas:} JSON, UTF-8, \code{Content-Type: application/json}; išimtis -- medijos įkėlimas (\code{multipart/form-data}) ir medijos turinys (dvejetainis). Laukų pavadinimai -- \code{camelCase} anglų kalba\Sx; jų atitiktis ER atributams pateikta DTO lentelėse.
+\item \textbf{Identifikatoriai:} sveikieji skaičiai (\code{integer}, int64), atitinkantys ER pirminius raktus\Src. Pranešimų ir komandų identifikatoriai WebSocket kanaluose -- UUID eilutės.
+\item \textbf{Paskyra ir profilis:} \code{userId} -- naudotojo paskyros ID; \code{participantId} -- dalyvio profilio ID; \code{coachId} -- trenerio profilio ID (ER: Rezervacija.\code{dalyvis\_id} ir Užsiėmimas.\code{treneris\_id} rodo į profilius)\Src.
+\item \textbf{Laikas:} \code{datetime} -- ISO 8601 su poslinkiu; serveris grąžina UTC (\code{2026-12-01T16:00:00Z}), priima bet kokį poslinkį. \code{date} -- \code{YYYY-MM-DD}. Visos kalendorinės taisyklės (rytdiena, 9:00 priminimai, ataskaitų laikotarpiai, laikas rodomas naudotojui) skaičiuojamos laiko juostoje \code{Europe/Vilnius}, teisingai per laiko perėjimą (NFR-55)\Src. Laikotarpio parametrai \code{from} ir \code{to} yra \code{date}, abu imtinai.
+\item \textbf{Sąrašai:} \code{page} (nuo 1, numatyta 1), \code{pageSize} (1--100, numatyta 20), \code{sort} (lauko pavadinimas, minusas -- mažėjimo tvarka; leidžiami laukai nurodyti prie operacijos). Atsakymas: \code{\{ "items": [...], "page": 1, "pageSize": 20, "total": 57 \}}\Sx.
+\item \textbf{PATCH semantika:} nenurodytas laukas nekeičiamas; \code{null} išvalo tik neprivalomą lauką; privalomam laukui \code{null} -- \code{VALIDATION\_ERROR}.
+\item \textbf{Tekstas:} kraštiniai tarpai pašalinami; tuščia eilutė privalomame lauke -- klaida; ilgio ribos nurodytos DTO lentelėse. Paieška nejautri raidžių dydžiui ir teisingai veikia su raidėmis ąčęėįšųūž (NFR-54).
+\item \textbf{Būsenos kodai:} \code{200} -- skaitymas ar veiksmas su atsakymu; \code{201} -- sukurta (su \code{Location} antrašte); \code{202} -- priimta, rezultatas nepriklauso nuo paskyros egzistavimo; \code{204} -- sėkmė be turinio. Klaidos -- \ref{sec:klaidos} skyrius.
+\item \textbf{Užklausos ID:} kiekvienas atsakymas turi antraštę \code{X-Request-Id}; ta pati reikšmė yra klaidos lauke \code{requestId} ir serverio žurnale.
+\item \textbf{Serveris lemia rezultatą:} klientas negali laikyti veiksmo sėkmingu, kol negavo sėkmės atsakymo; gavęs \code{409}, klientas iš naujo nuskaito įrašą ir parodo faktinę būseną (PA-09 6a).
+\item \textbf{Užklausų ribojimas}\Sx: 300 užklausų per minutę vienai prisijungimo sesijai; \code{POST /auth/login} ir \code{POST /auth/password-reset} -- 10 per minutę vienam IP adresui. Viršijus -- \code{429 RATE\_LIMITED} su \code{Retry-After}.
+\item \textbf{Našumo ribos} (taikomos esant iki 100 vienalaikių naudotojų, NFR-44): tvarkaraštis $<$~2~s (NFR-19), rezervavimo veiksmai $<$~1~s (NFR-20), sąrašai $<$~2~s ir paieška $<$~1~s iki 1000 įrašų (NFR-21), ataskaita $\le$~10~s (NFR-41), 95~\% užklausų.
 \end{itemize}
 
-\section{Error response and validation}
-All API errors use a consistent envelope:
-\begin{lstlisting}[style=json]
-{
-  "error": {
-    "code": "RESERVATION_FULL",
-    "message": "No places are available for this session.",
-    "details": [],
-    "requestId": "uuid"
-  }
-}
-\end{lstlisting}
-The \texttt{ErrorResponse} schema is defined in OpenAPI. \texttt{message} is safe for display; \texttt{details} may contain field-level validation errors but must not expose stack traces or private data.
-
-Common status codes:
+%======================================================================
+\section{Autentifikacija, sesija ir saugumas}\label{sec:auth}
 \begin{itemize}
-\item 400 -- malformed request or validation failure;
-\item 401 -- missing, invalid, expired, or revoked authentication;
-\item 403 -- authenticated caller lacks permission;
-\item 404 -- resource not found or intentionally hidden from unauthorized caller;
-\item 409 -- state conflict, duplicate booking, full session, deletion of referenced resource, or invalid transition;
-\item 413 -- media upload exceeds configured size;
-\item 415 -- unsupported media type;
-\item 429 -- rate limit exceeded;
-\item 500 -- unexpected server error with requestId only.
+\item \textbf{Prisijungimas} (\code{POST /auth/login}) grąžina prieigos žetoną (JWT) ir nustato atnaujinimo slapuką.
+  \begin{itemize}
+  \item Prieigos žetonas\Sx: galioja 15~min; teiginiai \code{sub} (userId), \code{role}, \code{sid} (prisijungimo sesijos ID). Siunčiamas antrašte \code{Authorization: Bearer <accessToken>}.
+  \item Atnaujinimo žetonas\Sx: atsitiktinis, slapuke \code{refreshToken}; \code{HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth}. Kiekvienas \code{POST /auth/refresh} išduoda naują ir panaikina senąjį; pakartotinai pateikus panaikintą, visa sesija nutraukiama.
+  \end{itemize}
+\item \textbf{Neveiklumas:} kiekviena autentifikuota REST užklausa ar kliento WebSocket pranešimas atnaujina sesijos \code{lastActivityAt}. Jei nuo jo praėjo daugiau kaip 90~min, sesija baigiama: prieigos ir atnaujinimo žetonai atmetami kodu \code{SESSION\_EXPIRED} (NFR-02)\Src. Absoliutaus sesijos ilgio ribos nėra\Sx.
+\item \textbf{Kiekvienos užklausos patikra:} galiojantis JWT, aktyvi \code{sid}, \emph{aktyvi} paskyra ir vaidmens bei ryšio teisės (\ref{sec:rbac} skyrius). Deaktyvavus paskyrą, visos jos sesijos nutraukiamos iš karto.
+\item \textbf{Spėliojimo apsauga:} po 5 iš eilės nesėkmingų bandymų paskyra užrakinama 15~min; užrakinimo metu net teisingas slaptažodis atmetamas \code{423 ACCOUNT\_LOCKED}. Sėkmingas prisijungimas skaitiklį nunulina (NFR-02)\Src.
+\item \textbf{Slaptažodžiai:} 8--128 simboliai, ne iš dažnų slaptažodžių sąrašo; tikrinama serveryje registruojantis, keičiant slaptažodį, atkuriant ir administratoriui kuriant paskyrą (NFR-03). Saugoma tik „Argon2id“ arba „bcrypt“ maiša; slaptažodis niekada negrąžinamas ir nerašomas į žurnalus (NFR-01)\Src.
+\item \textbf{Slaptažodžio atkūrimas:} 256 bitų atsitiktinis žetonas, saugomas kaip maiša, galioja 1~val. ir tik vieną kartą (NFR-04)\Src. Nuoroda: \code{https://<serveris>/slaptazodis/atkurti?token=<žetonas>}. Pakeitus slaptažodį, visos naudotojo sesijos nutraukiamos\Sx.
+\item \textbf{Grotuvo autentifikacija:} individualus įrenginio raktas (NFR-37), aprašytas \ref{sec:grotuvo-auth} poskyryje. Naudotojo JWT grotuve nenaudojamas.
+\item \textbf{Administratoriaus veiksmų žurnalas:} paskyros kūrimas, duomenų ir vaidmens keitimas, deaktyvavimas, aktyvavimas ir ištrynimas įrašomi su atlikusiu asmeniu, laiku ir veiksmo tipu; saugoma $\ge$~3 metus (NFR-05)\Src.
 \end{itemize}
 
-\section{Domain invariants and concurrency}
+%======================================================================
+\section{Vaidmenys ir prieigos taisyklės}\label{sec:rbac}
+Sistemoje yra trys vaidmenys: \code{participant} (Dalyvis), \code{coach} (Treneris), \code{admin} (Administratorius) (FR-06). Budintis darbuotojas yra administratoriaus vaidmenį atliekantis asmuo (PA analizė). Rinkodaros naudotojas yra plėtinys ir į bazinę API neįtrauktas\Src. Neleistas veiksmas visada atmetamas serveryje (NFR-46).
+
+\subsection{Ryšiais pagrįstos sąvokos}\label{sec:savokos}
+Šios apibrėžtys naudojamos visose operacijose; jas įgyvendinkite vienoje bendroje teisių tarnyboje.
+\begin{description}[style=nextline]
+\item[R1. Užsiėmimas prasidėjo] dabartinis laikas $\ge$ \code{startsAt} \emph{arba} užsiėmimo būsena yra \code{running}, \code{paused}, \code{offline} ar \code{completed} (PA, DFD)\Src.
+\item[R2. Treneris valdo užsiėmimą] užsiėmimo \code{mode = coach} ir \code{coachId} lygus kviečiančiojo trenerio profilio ID, \emph{arba} \code{mode = virtual} (virtualaus trenerio užsiėmimą valdo bet kuris prisijungęs treneris) (PA-11, PA-12, PA-15)\Src.
+\item[R3. Trenerio dalyvis] dalyvis, turintis bet kokios būsenos rezervaciją užsiėmime, kurį treneris valdo (R2). Iš to sudaromas trenerio dalyvių sąrašas (FR-56, PA-11)\Src.
+\item[R4. Jautrių duomenų matomumas] dalyvio laukai \code{swimmingLevel}, \code{goals}, \code{notesForCoach} grąžinami tik pačiam dalyviui, administratoriui ir treneriui, kurio valdomame užsiėmime dalyvis turi \emph{aktyvią} rezervaciją; kitiems šie laukai grąžinami kaip \code{null}, o \code{sensitiveVisible = false} (NFR-09)\Src.
+\item[R5. Asmeninės programos ryšys] treneris gali vertinti dalyvį ir sudaryti jam asmeninę programą tik jei dalyvis turi ar turėjo (bet kokios būsenos) rezervaciją užsiėmime su \code{mode = coach} ir \code{coachId} = šis treneris; virtualaus trenerio užsiėmimai neįskaičiuojami (PA-13, DFD 5)\Src.
+\item[R6. Būsimas trenerio užsiėmimas] užsiėmimas su \code{coachId} = treneris ir būsena \code{scheduled}, \code{running}, \code{paused} ar \code{offline} (FR-09)\Src.
+\end{description}
+
+\subsection{Teisių matrica}
+Žymėjimas: \textbf{V} -- visi įrašai; \textbf{S} -- tik savi; \textbf{R} -- pagal nurodytą ryšį; \textbf{--} -- draudžiama (\code{403 FORBIDDEN}).
+\begin{longtable}{@{}p{0.42\textwidth}p{0.12\textwidth}p{0.17\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{Sritis / veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Admin.}\\\midrule
+\endhead
+Registracija, prisijungimas, atkūrimas & V & V & V\\
+Savo paskyra ir profilis (\code{/me}) & S & S & S\\
+Naudotojų administravimas & -- & -- & V\\
+Sporto erdvės: skaitymas & -- & V & V\\
+Sporto erdvės ir įranga: keitimas & -- & -- & V\\
+Medija: įkėlimas, keitimas, šalinimas & -- & -- & V\\
+Medija: peržiūra ir turinys & R (savo asm. programos pratimų) & V & V\\
+Pratimai: skaitymas, paieška & -- & V & V\\
+Pratimai: kūrimas, keitimas, šalinimas & -- & -- & V\\
+Užsiėmimų programos: skaitymas & -- & V & V\\
+Užsiėmimų programos: kūrimas, versijos, archyvavimas & -- & V & --\\
+Tvarkaraštis (užsiėmimų sąrašas) & V (būsimi neatšaukti) & V & V\\
+Užsiėmimo planavimas \code{mode=coach} & -- & S (tik sau) & V (pasirenka trenerį)\\
+Užsiėmimo planavimas \code{mode=virtual} & -- & -- & V\\
+Užsiėmimo keitimas ir atšaukimas & -- & S (\code{mode=coach}) & V\\
+Užsiėmimo vykdymas ir komandos & -- & R2 & --\\
+Rezervavimas ir savo rezervacijos atšaukimas & S & -- & --\\
+Dalyvių priskyrimas ir pašalinimas & -- & R2 & V\\
+Užsiėmimo dalyvių sąrašas & -- & R2 & V\\
+Trenerio dalyvių sąrašas, paieška, kortelė & -- & R3 (+R4) & V\\
+Lankomumo žymėjimas ir taisymas & -- & R2 & --\\
+Lankomumo istorija & S & R3 & --\\
+Įvertinimai ir asmeninės programos: kūrimas, keitimas & -- & R5 & --\\
+Asmeninės programos ir namų užduotys: skaitymas & S & S (savo sudarytos) & --\\
+Užsiėmimų istorija ir lankomumo ataskaita & -- & R (vestų ar valdytų) & V\\
+Erdvių ir įrangos užimtumo ataskaita & -- & R (vestų ar valdytų) & V\\
+Vykdymo žurnalai, ryšio sutrikimai, administratoriaus žurnalas & -- & -- & V\\
+Savo duomenų kopija ir ištrynimo prašymas & S & -- & --\\
+\bottomrule
+\end{longtable}
+„Vestų ar valdytų“ užsiėmimų treneriui reiškia: \code{coachId} = treneris arba vykdymo žurnale yra šio trenerio duota komanda (PA-17, DFD 7)\Src. Kai kreipiamasi į kito naudotojo išteklių be teisės, grąžinama \code{403}; kai ištekliaus nėra -- \code{404}.
+
+%======================================================================
+\section{Reikšmių sąrašai}\label{sec:enum}
+Perdavimo reikšmės yra angliškos\Sx; jų atitiktis ER ir gyvavimo ciklų terminams yra vienareikšmė.
+\begin{longtable}{@{}p{0.25\textwidth}p{0.30\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\textbf{Sąrašas} & \textbf{Perdavimo reikšmė} & \textbf{Terminas šaltiniuose}\\\midrule
+\endhead
+\code{UserRole} & \code{participant}, \code{coach}, \code{admin} & dalyvis, treneris, administratorius\\
+\code{AccountStatus} & \code{active}, \code{inactive} & aktyvi, neaktyvi\\
+\code{DeviceType}\Sx & \code{player}, \code{display}, \code{audio\_transmitter}, \code{speaker} & grotuvas, ekranas, garso siųstuvas, kolonėlė (FR-16)\\
+\code{DeviceStatus} & \code{in\_use}, \code{in\_repair}, \code{returned} & naudojamas, taisomas, grąžintas\\
+\code{MediaType} & \code{video}, \code{audio} & vaizdas, garsas\\
+\code{VideoResolution}\Sx & \code{1920x1080}, \code{1280x720} & raiška ne didesnė kaip Full HD (NFR-13)\\
+\code{AudioResolution}\Sx & \code{stereo}, \code{mono} & garso raiška (ER)\\
+\code{AudioOutput}\Sx & \code{hdmi}, \code{analog}, \code{bluetooth}, \code{radio} & garso išėjimas (ER)\\
+\code{ProgramVersionStatus} & \code{current}, \code{previous} & aktuali, ankstesnė\\
+\code{SessionType} & \code{individual}, \code{group} & individualus, grupinis\\
+\code{SessionMode} & \code{coach}, \code{virtual} & su treneriu, virtualaus trenerio\\
+\code{SessionStatus} & \code{scheduled}, \code{running}, \code{paused}, \code{offline}, \code{completed}, \code{cancelled}, \code{not\_held} & suplanuotas, vykdomas, pristabdytas, vykdomas be ryšio, užbaigtas, atšauktas, neįvykęs. „Laukiama tęsinio“ = \code{offline} ir \code{connectionRestored = true} (ER)\\
+\code{ReservationStatus} & \code{active}, \code{cancelled}, \code{removed}, \code{completed} & aktyvi, atšaukta, pašalinta, užbaigta\\
+Lankomumas & \code{attended}: \code{true}, \code{false}, \code{null} & dalyvavo, nedalyvavo, nepažymėta (žymos nėra -- ne „nedalyvavo“)\\
+\code{PersonalProgramStatus} & \code{valid}, \code{completed}, \code{archived} & galiojanti, užbaigta, archyvuota\\
+\code{SessionCommand} & \code{start}, \code{pause}, \code{resume}, \code{skip\_stage}, \code{go\_to\_stage}, \code{adjust\_duration}, \code{set\_volume}, \code{mute\_instructions}, \code{unmute\_instructions}, \code{end} & pradėti, pristabdyti, tęsti, praleisti etapą, pereiti prie etapo, keisti trukmę, keisti garsumą, nutildyti ir įjungti instrukcijas, užbaigti (DFD I2.6)\\
+\code{ExecutionEvent}\Sx & žr. \ref{sec:zurnalas} poskyrį & vykdymo žurnalo įvykis\\
+\bottomrule
+\end{longtable}
+%======================================================================
+\section{Duomenų perdavimo objektai (DTO)}\label{sec:dto}
+DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas.
+
+\subsection{Paskyros}
+\textbf{UserDto} (Naudotojo paskyra)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & Paskyros ID.\\
+\code{email} (el\_paštas) & string & T & El. pašto formatas, $\le$~254, unikalus nepriklausomai nuo raidžių dydžio, saugomas mažosiomis.\\
+\code{role} (vaidmuo) & UserRole & T & \\
+\code{status} (būsena) & AccountStatus & S & Keičiama tik deaktyvavimo ir aktyvavimo operacijomis.\\
+\code{createdAt} (sukurta) & datetime & S & \\
+\code{participant} & ParticipantProfileDto & N & Tik \code{role = participant}.\\
+\code{coach} & CoachProfileDto & N & Tik \code{role = coach}. Administratorius profilio neturi (ER).\\
+\bottomrule\end{longtable}
+
+\textbf{ParticipantProfileDto} (Dalyvio profilis)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{participantId} & integer & S & Dalyvio profilio ID.\\
+\code{firstName} (vardas) & string & T & 1--100.\\
+\code{lastName} (pavardė) & string & T & 1--100.\\
+\code{phone} (telefonas) & string & N & $\le$~20, skaitmenys, tarpai ir pradžioje \code{+}.\\
+\code{birthDate} (gimimo\_data) & date & N & Praeityje.\\
+\code{swimmingLevel} (plaukimo\_lygis) & string & N & $\le$~100. Jautrus (R4).\\
+\code{goals} (tikslai) & string & N & $\le$~2000. Jautrus (R4).\\
+\code{notesForCoach} (pastabos\_treneriui) & string & N & $\le$~2000. Jautrus (R4).\\
+\bottomrule\end{longtable}
+
+\textbf{CoachProfileDto} (Trenerio profilis): \code{coachId} (S), \code{firstName} (T, 1--100), \code{lastName} (T, 1--100), \code{bio} (N, $\le$~2000; ER \code{aprašymas}).
+
+\textbf{PersonRef} (trumpa nuoroda): \code{\{ id, firstName, lastName \}}, kur \code{id} yra \code{participantId} arba \code{coachId} pagal kontekstą.
+
+\textbf{AuditLogDto} (NFR-05): \code{id}, \code{occurredAt}, \code{actorUserId}, \code{action} (\code{user\_created}, \code{user\_updated}, \code{role\_changed}, \code{user\_deactivated}, \code{user\_activated}, \code{user\_erased}), \code{targetUserId} (\code{null} po anonimizavimo), \code{details} (objektas su pakeistais laukais be slaptažodžių).
+
+\subsection{Erdvės ir įranga}
+\textbf{SpaceDto} (Sporto erdvė + Erdvės vaizdo ir garso profilis)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{name} (pavadinimas) & string & T & 1--100, unikalus.\\
+\code{address} (adresas) & string & T & 1--200.\\
+\code{capacity} (vietų\_skaičius) & integer & T & 1--500.\\
+\code{avProfile.} \code{videoResolution} (vaizdo\_raiška) & VideoResolution & T & Numatytoji užsiėmimų vaizdo nuostata.\\
+\code{avProfile.} \code{audioResolution} (garso\_raiška) & AudioResolution & T & Numatytoji užsiėmimų garso nuostata.\\
+\code{deviceCount} & integer & S & Priskirtų įrenginių skaičius.\\
+\bottomrule\end{longtable}
+
+\textbf{DeviceDto} (Įrenginys + konfigūracijos pasas + nustatymai)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{spaceId} (erdvė\_id) & integer & S & Nustatomas pagal kūrimo kelią; nekeičiamas.\\
+\code{type} (tipas) & DeviceType & T & Nekeičiamas. Erdvėje gali būti ne daugiau kaip vienas \code{player} (NFR-10).\\
+\code{name} (pavadinimas) & string & T & 1--100.\\
+\code{status} (būsena) & DeviceStatus & S/N & Kuriant visada \code{in\_use}; keičiama PATCH.\\
+\code{softwareVersion} & string & N & $\le$~50. Grotuvas atnaujina automatiškai per \code{player.hello}.\\
+\code{ipAddress} (ip\_adresas) & string & N & IPv4 arba IPv6. Grotuvas atnaujina per \code{player.hello}.\\
+\code{videoSettings} & objektas & N & \code{\{ resolution: VideoResolution, brightness: 0--100 \}}; tik \code{player}, \code{display}.\\
+\code{audioSettings} & objektas & N & \code{\{ volume: 0--100, output: AudioOutput \}}; tik \code{player}, \code{audio\_transmitter}, \code{speaker}.\\
+\code{connected} & boolean & S & Tik \code{player}: ar yra atvira \code{/ws/player} jungtis.\\
+\code{lastSeenAt} & datetime & S/N & Tik \code{player}: paskutinis gautas pranešimas.\\
+\bottomrule\end{longtable}
+
+\subsection{Turinys ir programos}
+\textbf{MediaDto} (Mokomoji medžiaga)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{title} (pavadinimas) & string & T & 1--150.\\
+\code{type} (tipas) & MediaType & T & \\
+\code{source} & string & T & 1--300; šaltinis arba licencija (NFR-12).\\
+\code{mimeType} & string & S & \code{video/mp4} (H.264) arba \code{audio/mpeg}, \code{audio/mp4}\Sx.\\
+\code{durationSeconds} (trukmė\_s) & integer & S & Nustatoma iš failo.\\
+\code{width}, \code{height} & integer & S/N & Tik vaizdui; $\le$~1920$\times$1080.\\
+\code{fileSizeBytes} & integer & S & $\le$~2~GiB\Sx.\\
+\code{sha256} & string & S & Failo maiša (grotuvo vientisumo patikrai).\\
+\code{createdAt} & datetime & S & \\
+\code{usage} & objektas & S & \code{\{ exercises: n, programStages: n \}} -- kiek kartų naudojama.\\
+\bottomrule\end{longtable}
+
+\textbf{ExerciseDto} (Pratimas): \code{id} (S); \code{name} (T, 1--150); \code{description} (T, 1--4000); \code{muscleGroup} (N, $\le$~100); \code{mediaId} (T, egzistuojanti \code{type = video} medija -- demonstracija, ER \code{medžiaga\_id} privalomas); \code{media} (S, \code{\{ id, title, durationSeconds \}}).
+
+\textbf{StageInput} / \textbf{ProgramStageDto} (Programos etapas + Etapo pratimas)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & Tik išvestyje; kiekviena versija turi savo etapų ID.\\
+\code{order} (eilės\_nr) & integer & T & Versijos etapų numeriai yra 1, 2, \ldots, n be pasikartojimų ir tarpų (DFD 2).\\
+\code{durationSeconds} (trukmė\_s) & integer & T & 1--7200 (teigiama, DFD 2).\\
+\code{instruction} (instrukcija) & string & N & $\le$~2000.\\
+\code{exercises} & array & T & \code{[\{ exerciseId, order \}]}, gali būti tuščias; \code{order} 1..m; pratimai turi egzistuoti. Išvestyje papildomai \code{name}, \code{mediaId}.\\
+\code{audioInstructionMediaId} (garso\_instrukcija\_id) & integer & N & Egzistuojanti \code{type = audio} medija.\\
+\bottomrule\end{longtable}
+
+\textbf{ProgramDto} (Užsiėmimo programa): \code{id} (S); \code{name} (T, 1--150); \code{description} (N, $\le$~4000); \code{archived} (S, ER \code{archyvuota}); \code{currentVersion} (S, \code{\{ id, versionNumber, createdAt, createdBy: PersonRef \}}); \code{stageCount} (S); \code{totalDurationSeconds} (S, etapų trukmių suma); \code{usedInSessions} (S, boolean). \textbf{ProgramDetailDto} = ProgramDto + \code{stages: ProgramStageDto[]} (aktualios versijos).
+
+\textbf{ProgramVersionDto} (Programos versija): \code{id}, \code{programId}, \code{versionNumber} (1, 2, \ldots), \code{status} (ProgramVersionStatus), \code{createdAt}, \code{createdBy} (PersonRef -- versiją sukūręs treneris, FR-34), \code{stages} (ProgramStageDto[]; sąraše be etapų). Visi laukai S; versija nekeičiama.
+
+\subsection{Užsiėmimai}
+\textbf{SessionDto} (Užsiėmimas + Užsiėmimo nustatymai)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{title} (pavadinimas) & string & T & 1--150.\\
+\code{type} (tipas) & SessionType & T & Nekeičiamas po sukūrimo.\\
+\code{mode} (režimas) & SessionMode & T & Nekeičiamas po sukūrimo.\\
+\code{coach} (treneris\_id) & PersonRef & N & \code{mode = coach} -- privalomas; \code{virtual} -- visada \code{null} (ER).\\
+\code{space} (erdvė\_id) & objektas & T & \code{\{ id, name \}}; įvestyje \code{spaceId}.\\
+\code{program} & objektas & T & \code{\{ id, name \}}; įvestyje \code{programId} (neturi būti archyvuota).\\
+\code{programVersionId} (versija\_id) & integer & S & Planuojant -- aktuali versija; rengiant turinį -- tuo metu aktuali; po pradžios nekeičiama.\\
+\code{startsAt} (pradžia) & datetime & T & Kuriant -- ateityje.\\
+\code{durationMinutes} (trukmė\_min) & integer & T & 5--480.\\
+\code{endsAt} & datetime & S & \code{startsAt} + \code{durationMinutes} (suplanuota pabaiga).\\
+\code{capacity} (vietų\_skaičius) & integer & T/S & \code{individual} -- visada 1 (įvestis ignoruojama); \code{group} -- 1..erdvės \code{capacity}\Sx.\\
+\code{activeReservations} & integer & S & Rezervacijų su \code{status = active} skaičius.\\
+\code{freeSeats} & integer & S & \code{capacity} $-$ \code{activeReservations} (DFD 3, 4.1).\\
+\code{status} (būsena) & SessionStatus & S & \\
+\code{contentReady} (turinys\_parengtas) & boolean & S & \\
+\code{connectionRestored} (ryšys\_atkurtas) & boolean & S & Prasminga tik \code{status = offline}.\\
+\code{settings.} \code{videoResolution} (vaizdo\_nustatymai) & VideoResolution & N & Nenurodžius -- iš erdvės profilio.\\
+\code{settings.} \code{audioResolution} (garso\_nustatymai) & AudioResolution & N & Nenurodžius -- iš erdvės profilio.\\
+\code{myReservationId} & integer & S/N & Tik dalyviui: jo aktyvios rezervacijos ID arba \code{null}.\\
+\bottomrule\end{longtable}
+
+\subsection{Rezervacijos ir lankomumas}
+\textbf{ReservationDto} (Rezervacija + Lankomumo įrašas)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{session} & objektas & S & \code{\{ id, title, type, mode, startsAt, endsAt, status, space: \{id,name\}, coach: PersonRef|null \}}.\\
+\code{participant} (dalyvis\_id) & PersonRef & S & \\
+\code{status} (būsena) & ReservationStatus & S & \\
+\code{createdAt} (sukurta) & datetime & S & \\
+\code{createdBy} (užregistravo\_id) & objektas & S & \code{\{ userId, role \}} -- dalyvis, treneris ar administratorius.\\
+\code{cancelledAt} (atšaukta) & datetime & N & Atšaukimo arba pašalinimo laikas.\\
+\code{cancelledBy} (atšaukė\_id) & objektas & N & \code{\{ userId, role \}}; automatinio atšaukimo atveju -- veiksmą inicijavęs naudotojas.\\
+\code{reminderSent} (priminimas\_išsiųstas) & boolean & S & \\
+\code{attendance} & AttendanceDto & N & \code{null} -- lankomumas nepažymėtas.\\
+\bottomrule\end{longtable}
+
+\textbf{AttendanceDto} (Lankomumo įrašas): \code{attended} (boolean; ER \code{dalyvavo}), \code{markedBy} (PersonRef -- treneris; ER \code{pažymėjo\_id}), \code{markedAt} (ER \code{pažymėta}), \code{correctedAt} (N; ER \code{pataisyta}).
+
+\textbf{SessionParticipantDto} (užsiėmimo dalyvių sąrašo eilutė, DFD O4.4): \code{reservationId}, \code{participant} (PersonRef), \code{phone} (N), \code{reservationStatus}, \code{reservedAt}, \code{createdBy}, \code{attended} (\code{true}/\code{false}/\code{null}).
+
+\textbf{ParticipantCardDto} (FR-58): \code{participantId}, \code{firstName}, \code{lastName}, \code{email}, \code{phone}, \code{birthDate}, \code{sensitiveVisible} (boolean, R4), \code{swimmingLevel}, \code{goals}, \code{notesForCoach} (\code{null}, jei \code{sensitiveVisible = false}), \code{reservations} (žiūrinčiojo valdomų užsiėmimų rezervacijos: \code{[\{ reservationId, sessionId, title, startsAt, status, attended \}]}; administratoriui -- visos).
+
+\subsection{Asmeninės programos}
+\textbf{AssessmentDto} (Įvertinimas): \code{id} (S), \code{participantId} (S), \code{coach} (S, PersonRef), \code{date} (T, ne vėlesnė nei šiandien), \code{conclusions} (N, $\le$~4000; ER \code{išvados}), \code{personalProgramId} (S, N -- programa, kurios pagrindas yra šis įvertinimas). Įvertinimas nekeičiamas (gyvavimo ciklai).
+
+\textbf{PersonalProgramDto} (Asmeninė programa + Programos pratimas + Pasiruošimo rekomendacija + Namų užduotis)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{id} & integer & S & \\
+\code{participant} & PersonRef & S & Įvestyje \code{participantId}.\\
+\code{coach} & PersonRef & S & Kviečiantis treneris.\\
+\code{assessmentId} (įvertinimas\_id) & integer & T & To paties dalyvio ir trenerio įvertinimas, dar nesusietas su programa (DFD 5).\\
+\code{title} (pavadinimas) & string & T & 1--150.\\
+\code{description} & string & N & $\le$~4000 (klasių diagrama).\\
+\code{status} (būsena) & PersonalProgramStatus & S & Kuriant \code{valid}.\\
+\code{exercises} & array & T & \code{[\{ exerciseId, order, sets?, reps? \}]}, ne mažiau kaip 1; \code{order} 1..n; \code{sets} 1--100, \code{reps} 1--1000. Išvestyje papildomai \code{name}, \code{mediaId}.\\
+\code{recommendations} & array & N & \code{[\{ id(S), text \}]}, \code{text} 1--2000.\\
+\code{homeTasks} & HomeTaskDto[] & N & \\
+\code{createdAt}, \code{updatedAt}, \code{closedAt} & datetime & S & \code{closedAt} -- užbaigimo ar archyvavimo laikas.\\
+\bottomrule\end{longtable}
+
+\textbf{HomeTaskDto} (Namų užduotis): \code{id} (S), \code{personalProgramId} (S), \code{exerciseId} (T), \code{exercise} (S, \code{\{ name, mediaId \}}), \code{dueDate} (T, \code{date}, ne ankstesnė nei šiandien kuriant; ER \code{terminas}).
+
+\subsection{Vykdymas, istorija ir ataskaitos}
+\textbf{ExecutionStateDto} (valdymo pulto būsena, FR-48)
+\begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
+\toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
+\code{sessionId}, \code{status}, \code{connectionRestored}, \code{contentReady} & & T & Kaip SessionDto.\\
+\code{stateVersion} & integer & T & Didėja 1 po kiekvienos grotuvo priimtos komandos (\ref{sec:versijos} poskyris).\\
+\code{programVersionId} & integer & T & \\
+\code{stageCount} & integer & T & \\
+\code{currentStage} & objektas & N & \code{\{ id, order, durationSeconds, instruction, exercises: [\{exerciseId, name\}] \}}; \code{null} prieš pradžią.\\
+\code{nextStage} & objektas & N & \code{\{ id, order, instruction \}}; \code{null}, jei dabartinis paskutinis.\\
+\code{remainingSeconds} & integer & N & Likęs dabartinio etapo laikas pagal paskutinę grotuvo būseną.\\
+\code{volume}, \code{instructionsMuted} & integer, boolean & T & 0--100.\\
+\code{playerConnected}, \code{lastPlayerStatusAt} & boolean, datetime & T/N & \\
+\code{activeReservations}, \code{capacity} & integer & T & Užimtumas (FR-48).\\
+\code{startedAt} & datetime & N & Faktinė pradžia.\\
+\code{allowedCommands} & SessionCommand[] & T & Pagal \ref{tab:komandos} lentelę ir kviečiančiojo teises.\\
+\bottomrule\end{longtable}
+
+\textbf{ExecutionLogDto} (Vykdymo žurnalas): \code{id}, \code{sessionId}, \code{occurredAt} (ER \code{laikas}), \code{event} (ER \code{įvykis}, \ref{sec:zurnalas} poskyris), \code{stageId}, \code{stageOrder} (N; ER \code{etapas\_id}), \code{coach} (N, PersonRef; \code{null} -- sistemos ar grotuvo įvykis, pvz., ryšio sutrikimas), \code{details} (N, objektas).
+
+\textbf{IncidentDto} (ryšio sutrikimas, PA-16, DFD O5): \code{logId}, \code{sessionId}, \code{sessionTitle}, \code{space} (\code{\{id,name\}}), \code{deviceId}, \code{occurredAt}, \code{stageOrder} (vykdyto etapo numeris), \code{restoredAt} (N), \code{sessionStatus}, \code{device} (\code{\{ softwareVersion, ipAddress, lastSeenAt, connected \}}).
+
+\textbf{SessionHistoryDto} (FR-76): SessionDto laukai + \code{programVersionNumber}, \code{actualStartedAt}, \code{actualEndedAt}, \code{actualDurationSeconds}, \code{stages} (\code{[\{ stageId, order, plannedDurationSeconds, startedAt, endedAt, endReason \}]}, \code{endReason} -- \code{elapsed}, \code{skipped}, \code{jumped}, \code{ended}, \code{offline\_completed}), \code{registered}, \code{attended}, \code{unmarked}; detalėje papildomai \code{log: ExecutionLogDto[]}.
+
+\textbf{AttendanceReportDto} (FR-77): \code{from}, \code{to}, \code{rows} (\code{[\{ sessionId, title, startsAt, status, mode, coach, space, registered, attended, notAttended, unmarked, attendanceRate \}]}), \code{totals} (\code{\{ sessions, registered, attended, notAttended, unmarked, attendanceRate \}}). \code{attendanceRate} -- skaičius su 1 skaitmeniu po kablelio arba \code{null} (atšauktas užsiėmimas arba \code{registered = 0}).
+
+\textbf{OccupancyReportDto} (FR-78): \code{from}, \code{to}, \code{rows} (\code{[\{ space, sessions, cancelledSessions, reservations, seats, occupancyRate, devices: [\{id,name,type,status\}] \}]}), \code{totals}.
+
+Skaičiavimo taisyklės\Src{} (DFD 7, PA-17): \emph{užsiregistravę} = užsiėmimo rezervacijos su \code{status} \code{active} arba \code{completed} ir rezervacijos \code{removed}, kurių \code{cancelledAt} $\ge$ užsiėmimo pradžios momentas ($\min$(\code{startsAt}, \code{actualStartedAt})); \emph{dalyvavę} = \code{attended = true}; \emph{nedalyvavę} = \code{attended = false}; \emph{nepažymėti} = užsiregistravę be žymos; lankomumo procentas = dalyvavę / užsiregistravę $\times$ 100, atšauktiems neskaičiuojamas. Užimtumas erdvei = jos neatšauktų užsiėmimų rezervacijų su \code{status} \code{active} ar \code{completed} suma / tų užsiėmimų \code{capacity} suma $\times$ 100. Įtraukiami ir virtualaus trenerio užsiėmimai.
+%======================================================================
+\section{REST operacijos}\label{sec:rest}
+Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisyklės (tikrinamos nurodyta tvarka) ir klaidos. Visoms autentifikuotoms operacijoms papildomai galimos \code{401 UNAUTHENTICATED}, \code{401 SESSION\_EXPIRED}, \code{403 FORBIDDEN}, \code{429 RATE\_LIMITED}, \code{500 INTERNAL\_ERROR}; operacijoms su ID kelyje -- \code{404 NOT\_FOUND}; operacijoms su įvestimi -- \code{400 VALIDATION\_ERROR}. Šios klaidos prie operacijų nekartojamos.
+
+%----------------------------------------------------------------------
+\subsection{Autentifikacija ir savo paskyra (P0)}
+
+\op{POST}{/auth/register}{vieša}{FR-01, PA-01, NFR-03}
+\oprow{Užklausa}{\code{\{ email, password, firstName, lastName, phone?, birthDate?, swimmingLevel?, goals?, notesForCoach? \}}.}
+\oprow{Atsakymas}{\code{201} -- \code{\{ user: UserDto, accessToken \}}; nustatomas atnaujinimo slapukas (naudotojas iškart prisijungęs\Sx).}
+\oprow{Taisyklės}{Kuriama aktyvi \code{participant} paskyra ir dalyvio profilis vienoje transakcijoje.}
+\oprow{Klaidos}{\code{400 WEAK\_PASSWORD}; \code{409 EMAIL\_TAKEN}.}
+
+\op{POST}{/auth/login}{vieša}{FR-02, PA-01, NFR-02}
+\oprow{Užklausa}{\code{\{ email, password \}}.}
+\oprow{Atsakymas}{\code{200} -- \code{\{ user: UserDto, accessToken, expiresIn: 900 \}}; nustatomas slapukas. Klientas nukreipia į vaidmens pradinį puslapį.}
+\oprow{Taisyklės}{1)~užrakinta $\to$ \code{423}; 2)~nėra paskyros arba blogas slaptažodis $\to$ \code{401 INVALID\_CREDENTIALS}, skaitiklis +1; 3)~slaptažodis teisingas, bet paskyra \code{inactive} $\to$ \code{403 ACCOUNT\_INACTIVE}.}
+\oprow{Klaidos}{\code{401 INVALID\_CREDENTIALS}, \code{403 ACCOUNT\_INACTIVE}, \code{423 ACCOUNT\_LOCKED}.}
+
+\op{POST}{/auth/refresh}{atnaujinimo slapukas}{NFR-02}
+\oprow{Atsakymas}{\code{200} -- \code{\{ accessToken, expiresIn: 900 \}}; slapukas pakeičiamas nauju.}
+\oprow{Klaidos}{\code{401 UNAUTHENTICATED} (nėra, panaikintas ar pakartotinai panaudotas slapukas), \code{401 SESSION\_EXPIRED} (neveiklumas $>$ 90~min), \code{403 ACCOUNT\_INACTIVE}.}
+
+\op{POST}{/auth/logout}{prisijungęs}{NFR-02}
+\oprow{Atsakymas}{\code{204}; sesija nutraukiama, slapukas išvalomas.}
+
+\op{POST}{/auth/password-reset}{vieša}{FR-03, PA-01, NFR-04}
+\oprow{Užklausa}{\code{\{ email \}}.}
+\oprow{Atsakymas}{Visada \code{202} -- \code{\{ message: "Jei paskyra yra, išsiuntėme atkūrimo nuorodą." \}} (neatskleidžiama, ar paskyra yra).}
+\oprow{Taisyklės}{Jei aktyvi paskyra yra -- sukuriamas 1~val. galiojantis vienkartinis žetonas (ankstesni to naudotojo žetonai panaikinami) ir išsiunčiamas laiškas L-1 (\ref{sec:fono} sk.).}
+
+\op{POST}{/auth/password-reset/confirm}{vieša}{FR-03, NFR-03, NFR-04}
+\oprow{Užklausa}{\code{\{ token, newPassword \}}.}
+\oprow{Atsakymas}{\code{204}; žetonas pažymimas panaudotu, visos sesijos nutraukiamos.}
+\oprow{Klaidos}{\code{400 RESET\_TOKEN\_INVALID} (nėra, pasibaigęs ar panaudotas), \code{400 WEAK\_PASSWORD}.}
+
+\op{GET}{/me}{prisijungęs}{FR-04, PA-01}
+\oprow{Atsakymas}{\code{200} -- UserDto su savo profiliu (visi laukai, įskaitant jautrius).}
+
+\op{PATCH}{/me}{prisijungęs}{FR-05, PA-01}
+\oprow{Užklausa}{Dalyvis: \code{firstName}, \code{lastName}, \code{phone}, \code{birthDate}, \code{swimmingLevel}, \code{goals}, \code{notesForCoach}; treneris: \code{firstName}, \code{lastName}, \code{bio}; visi: \code{email}.}
+\oprow{Atsakymas}{\code{200} -- UserDto.}
+\oprow{Taisyklės}{\code{role}, \code{status} ir kiti laukai -- \code{400 VALIDATION\_ERROR} (nežinomas laukas).}
+\oprow{Klaidos}{\code{409 EMAIL\_TAKEN}.}
+
+\op{PUT}{/me/password}{prisijungęs}{FR-05, NFR-03}
+\oprow{Užklausa}{\code{\{ currentPassword, newPassword \}}.}
+\oprow{Atsakymas}{\code{204}; kitos naudotojo sesijos nutraukiamos, dabartinė lieka.}
+\oprow{Klaidos}{\code{400 WRONG\_CURRENT\_PASSWORD}, \code{400 WEAK\_PASSWORD}.}
+
+\op{GET}{/me/data-export}{dalyvis}{NFR-08}
+\oprow{Atsakymas}{\code{200} -- JSON su paskyra, profiliu, rezervacijomis, lankomumu, įvertinimais ir asmeninėmis programomis; antraštė \code{Content-Disposition: attachment; filename="mano-duomenys.json"}.}
+
+\op{POST}{/me/erasure-request}{dalyvis}{NFR-08}
+\oprow{Atsakymas}{\code{202} -- \code{\{ requestedAt \}}. Prašymas įrašomas; administratorius jį vykdo per 14 dienų (\code{POST /admin/users/\{userId\}/erase}).}
+\oprow{Klaidos}{\code{409 ERASURE\_ALREADY\_REQUESTED}.}
+
+%----------------------------------------------------------------------
+\subsection{Naudotojų administravimas (P0)}
+
+\op{GET}{/admin/users}{administratorius}{FR-10, PA-02}
+\oprow{Užklausa}{Filtrai: \code{role}, \code{status}, \code{q} (el. paštas, vardas ar pavardė), \code{erasureRequested} (boolean); \code{sort}: \code{email}, \code{createdAt}, \code{lastName} (numatyta \code{lastName}).}
+\oprow{Atsakymas}{\code{200} -- puslapis UserDto.}
+
+\op{POST}{/admin/users}{administratorius}{FR-07, PA-02, NFR-03, NFR-05}
+\oprow{Užklausa}{\code{\{ email, password, role, firstName?, lastName?, phone?, bio? \}}; \code{firstName}, \code{lastName} privalomi, kai \code{role} yra \code{participant} arba \code{coach}.}
+\oprow{Atsakymas}{\code{201} -- UserDto. Paskyra aktyvi ir gali iškart prisijungti (FR-07).}
+\oprow{Klaidos}{\code{400 WEAK\_PASSWORD}, \code{409 EMAIL\_TAKEN}.}
+
+\op{GET}{/admin/users/\{userId\}}{administratorius}{FR-11, PA-02}
+\oprow{Atsakymas}{\code{200} -- UserDto su visu profiliu ir papildomai \code{\{ futureSessions, activeReservations, erasureRequestedAt \}}.}
+
+\op{PATCH}{/admin/users/\{userId\}}{administratorius}{FR-08, PA-02, NFR-05}
+\oprow{Užklausa}{\code{email}, \code{role}, profilio laukai (kaip \code{PATCH /me}).}
+\oprow{Atsakymas}{\code{200} -- UserDto.}
+\oprow{Taisyklės}{Keičiant vaidmenį\Sx: jei esamas vaidmuo \code{coach} ir yra R6 užsiėmimų, arba \code{participant} su aktyviomis neprasidėjusių užsiėmimų rezervacijomis $\to$ \code{409 ROLE\_CHANGE\_BLOCKED}. Kitaip sukuriamas naujo vaidmens profilis (vardas ir pavardė perkeliami), senasis lieka istorijai. Savo paties vaidmens administratorius keisti negali (\code{409 ROLE\_CHANGE\_BLOCKED}). Įrašas į administratoriaus žurnalą.}
+\oprow{Klaidos}{\code{409 EMAIL\_TAKEN}, \code{409 ROLE\_CHANGE\_BLOCKED}.}
+
+\op{POST}{/admin/users/\{userId\}/deactivate}{administratorius}{FR-09, PA-02, NFR-05}
+\oprow{Atsakymas}{\code{200} -- UserDto ir \code{\{ cancelledReservations: n \}}.}
+\oprow{Taisyklės}{1)~jau \code{inactive} $\to$ \code{200} be pakeitimų; 2)~treneris su R6 užsiėmimais $\to$ \code{409 COACH\_HAS\_FUTURE\_SESSIONS} (\code{details.sessionIds}); 3)~vienoje transakcijoje: \code{status = inactive}, dalyvio aktyvios neprasidėjusių užsiėmimų rezervacijos $\to$ \code{cancelled} (\code{cancelledBy} = administratorius), sesijos nutraukiamos, istorija netrinama. Savęs deaktyvuoti negalima (\code{409 SELF\_ACTION\_FORBIDDEN}).}
+
+\op{POST}{/admin/users/\{userId\}/activate}{administratorius}{PA-02, gyvavimo ciklai}
+\oprow{Atsakymas}{\code{200} -- UserDto. Atšauktos rezervacijos neatkuriamos.}
+
+\op{POST}{/admin/users/\{userId\}/erase}{administratorius}{NFR-07, NFR-08}
+\oprow{Atsakymas}{\code{204}.}
+\oprow{Taisyklės}{Aktyvi paskyra pirmiausia deaktyvuojama pagal \code{deactivate} taisykles (gali grąžinti \code{409 COACH\_HAS\_FUTURE\_SESSIONS}); tada ištrinami paskyra ir profilis, išliekančios rezervacijos, lankomumas ir žurnalų įrašai anonimizuojami, ataskaitų skaičiai nesikeičia. Veiksmas negrįžtamas.}
+
+\op{GET}{/admin/audit-log}{administratorius}{NFR-05}
+\oprow{Užklausa}{\code{from}, \code{to}, \code{actorUserId}, \code{targetUserId}, \code{action}; rikiuojama \code{-occurredAt}.}
+\oprow{Atsakymas}{\code{200} -- puslapis AuditLogDto.}
+
+%----------------------------------------------------------------------
+\subsection{Sporto erdvės ir įranga (P0)}
+
+\op{GET}{/spaces}{treneris, administratorius}{FR-14, PA-03}
+\oprow{Atsakymas}{\code{200} -- puslapis SpaceDto; \code{sort}: \code{name}.}
+
+\op{POST}{/spaces}{administratorius}{FR-12, PA-03}
+\oprow{Užklausa}{\code{\{ name, address, capacity, avProfile: \{ videoResolution, audioResolution \} \}}.}
+\oprow{Atsakymas}{\code{201} -- SpaceDto.}
+\oprow{Klaidos}{\code{409 NAME\_TAKEN}.}
+
+\op{GET}{/spaces/\{spaceId\}}{treneris, administratorius}{FR-14}
+\oprow{Atsakymas}{\code{200} -- SpaceDto.}
+
+\op{PATCH}{/spaces/\{spaceId\}}{administratorius}{FR-13, PA-03}
+\oprow{Užklausa}{Bet kuris SpaceDto įvesties laukas.}
+\oprow{Atsakymas}{\code{200} -- SpaceDto.}
+\oprow{Taisyklės}{\code{capacity} negali būti mažesnis už bet kurio šios erdvės \code{scheduled} užsiėmimo \code{capacity} $\to$ \code{409 CAPACITY\_BELOW\_SESSIONS}\Sx. Profilio pakeitimas taikomas tik vėliau kuriamiems užsiėmimams.}
+
+\op{DELETE}{/spaces/\{spaceId\}}{administratorius}{FR-15, PA-03, DFD 1}
+\oprow{Atsakymas}{\code{204}.}
+\oprow{Taisyklės}{Jei erdvėje yra \emph{bet koks} užsiėmimas (ir praėjęs ar atšauktas) arba priskirtas įrenginys $\to$ \code{409 SPACE\_HAS\_DEPENDENCIES} su \code{details: \{ sessions: n, devices: n \}}.}
+
+\op{GET}{/spaces/\{spaceId\}/devices}{administratorius}{FR-16, FR-18, PA-03}
+\oprow{Atsakymas}{\code{200} -- DeviceDto[] (ne puslapis).}
+
+\op{POST}{/spaces/\{spaceId\}/devices}{administratorius}{FR-16, PA-03, NFR-37}
+\oprow{Užklausa}{\code{\{ type, name, softwareVersion?, ipAddress?, videoSettings?, audioSettings? \}}.}
+\oprow{Atsakymas}{\code{201} -- DeviceDto; jei \code{type = player}, papildomai \code{deviceKey} (rodomas tik šį kartą; serveryje saugoma tik maiša).}
+\oprow{Taisyklės}{Antras \code{player} toje pačioje erdvėje $\to$ \code{409 PLAYER\_ALREADY\_ASSIGNED}. Nenurodyti nustatymai: \code{videoSettings = \{ resolution: erdvės videoResolution, brightness: 80 \}}, \code{audioSettings = \{ volume: 70, output: hdmi \}} (tik tinkamiems tipams)\Sx.}
+
+\op{GET}{/devices/\{deviceId\}}{administratorius}{FR-18}
+\oprow{Atsakymas}{\code{200} -- DeviceDto.}
+
+\op{PATCH}{/devices/\{deviceId\}}{administratorius}{FR-17, PA-03, gyvavimo ciklai}
+\oprow{Užklausa}{\code{name}, \code{status} (\code{in\_use} $\leftrightarrow$ \code{in\_repair}, \code{in\_use} $\leftrightarrow$ \code{returned}), \code{softwareVersion}, \code{ipAddress}.}
+\oprow{Atsakymas}{\code{200} -- DeviceDto.}
+\oprow{Klaidos}{\code{409 INVALID\_STATUS\_TRANSITION} (pvz., \code{in\_repair} $\to$ \code{returned}).}
+
+\op{PUT}{/devices/\{deviceId\}/settings}{administratorius}{FR-17, FR-18, PA-03}
+\oprow{Užklausa}{\code{\{ videoSettings?, audioSettings? \}} -- visas objektas pakeičiamas.}
+\oprow{Atsakymas}{\code{200} -- DeviceDto.}
+\oprow{Taisyklės}{Tipui netinkamas objektas $\to$ \code{400 VALIDATION\_ERROR}. Jei tai prisijungęs grotuvas, išsiunčiamas \code{server.device\_settings} (\ref{sec:grotuvas} sk.).}
+
+\op{POST}{/devices/\{deviceId\}/key}{administratorius}{NFR-37}
+\oprow{Atsakymas}{\code{200} -- \code{\{ deviceKey \}}. Senasis raktas panaikinamas, atvira grotuvo jungtis uždaroma (kodas 4401).}
+\oprow{Klaidos}{\code{409 NOT\_A\_PLAYER}.}
+
+\op{DELETE}{/devices/\{deviceId\}}{administratorius}{FR-19, PA-03}
+\oprow{Atsakymas}{\code{204}; raktas panaikinamas. Jei erdvės grotuvas pašalinamas, \code{scheduled} užsiėmimų \code{contentReady} tampa \code{false}.}
+
+%----------------------------------------------------------------------
+\subsection{Mokomoji medžiaga ir pratimai (P1)}
+
+\op{GET}{/media}{treneris, administratorius}{FR-21, PA-04}
+\oprow{Užklausa}{\code{type}, \code{q} (pavadinimas); \code{sort}: \code{title}, \code{createdAt}.}
+\oprow{Atsakymas}{\code{200} -- puslapis MediaDto.}
+
+\op{POST}{/media}{administratorius}{FR-20, PA-04, NFR-12, NFR-13}
+\oprow{Užklausa}{\code{multipart/form-data}: \code{file} (dvejetainis), \code{title}, \code{type}, \code{source}.}
+\oprow{Atsakymas}{\code{201} -- MediaDto.}
+\oprow{Taisyklės}{Serveris pats nustato MIME tipą, trukmę, raišką ir \code{sha256}; \code{type} turi atitikti failą. Vaizdas $>$ 1920$\times$1080 atmetamas su priežastimi (NFR-13).}
+\oprow{Klaidos}{\code{400 MEDIA\_RESOLUTION\_TOO\_HIGH}, \code{400 MEDIA\_TYPE\_MISMATCH}, \code{400 MEDIA\_SOURCE\_REQUIRED}, \code{413 MEDIA\_TOO\_LARGE}, \code{415 MEDIA\_UNSUPPORTED\_FORMAT}.}
+
+\op{GET}{/media/\{mediaId\}}{treneris, administratorius}{FR-21}
+\oprow{Atsakymas}{\code{200} -- MediaDto.}
+
+\op{GET}{/media/\{mediaId\}/content}{dalyvis (R: pratimas jo asmeninėje programoje ar namų užduotyje), treneris, administratorius}{FR-21, FR-27, PA-14, NFR-11}
+\oprow{Atsakymas}{\code{200} arba \code{206} (palaikoma \code{Range}) -- failo turinys su tikru \code{Content-Type}. Klientas naudoja šį adresą \code{<video>}/\code{<audio>} elementuose.}
+
+\op{PATCH}{/media/\{mediaId\}}{administratorius}{FR-22, PA-04}
+\oprow{Užklausa}{\code{title}, \code{source}. Failas nekeičiamas (keičiant failą įkeliama nauja medija).}
+\oprow{Atsakymas}{\code{200} -- MediaDto.}
+
+\op{DELETE}{/media/\{mediaId\}}{administratorius}{FR-23, PA-04, DFD 2}
+\oprow{Atsakymas}{\code{204}.}
+\oprow{Taisyklės}{Jei medija naudojama pratime arba bet kurios programos versijos etape (garso instrukcija) $\to$ \code{409 MEDIA\_IN\_USE} su \code{details: \{ exerciseIds, programIds \}}.}
+
+\op{GET}{/exercises}{treneris, administratorius}{FR-27, FR-29, PA-04, PA-05}
+\oprow{Užklausa}{\code{q} (pavadinimas, aprašymas), \code{muscleGroup}; \code{sort}: \code{name}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ExerciseDto. Demonstracija -- \code{GET /media/\{mediaId\}/content}.}
+
+\op{POST}{/exercises}{administratorius}{FR-24, PA-04}
+\oprow{Užklausa}{\code{\{ name, description, muscleGroup?, mediaId \}}.}
+\oprow{Atsakymas}{\code{201} -- ExerciseDto.}
+\oprow{Klaidos}{\code{400 MEDIA\_TYPE\_MISMATCH} (\code{mediaId} ne vaizdas), \code{404 NOT\_FOUND} (medija).}
+
+\op{GET}{/exercises/\{exerciseId\}}{treneris, administratorius}{FR-27}
+\oprow{Atsakymas}{\code{200} -- ExerciseDto.}
+
+\op{PATCH}{/exercises/\{exerciseId\}}{administratorius}{FR-25, PA-04}
+\oprow{Užklausa}{Bet kuris ExerciseDto įvesties laukas.}
+\oprow{Atsakymas}{\code{200} -- ExerciseDto. Pakeitimas matomas visose jį naudojančiose programose; \code{scheduled} užsiėmimų su šiuo pratimu \code{contentReady} tampa \code{false}.}
+
+\op{DELETE}{/exercises/\{exerciseId\}}{administratorius}{FR-26, PA-04, DFD 2}
+\oprow{Atsakymas}{\code{204}.}
+\oprow{Taisyklės}{Jei pratimas naudojamas bet kurios programos versijos etape, asmeninėje programoje ar namų užduotyje $\to$ \code{409 EXERCISE\_IN\_USE} su \code{details: \{ programIds, personalProgramIds \}}.}
+
+%----------------------------------------------------------------------
+\subsection{Užsiėmimų programos (P1)}
+
+\op{GET}{/programs}{treneris, administratorius}{FR-29, PA-05}
+\oprow{Užklausa}{\code{archived} (numatyta \code{false}), \code{q}; \code{sort}: \code{name}, \code{updatedAt}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ProgramDto. Archyvuotos numatytai nerodomos (FR-35).}
+
+\op{POST}{/programs}{treneris}{FR-28, FR-30, PA-05, DFD 2}
+\oprow{Užklausa}{\code{\{ name, description?, stages: StageInput[] \}}, \code{stages} -- ne mažiau kaip 1.}
+\oprow{Atsakymas}{\code{201} -- ProgramDetailDto; sukurta 1 versija su \code{status = current} ir \code{createdBy} = treneris.}
+\oprow{Klaidos}{\code{400 STAGE\_ORDER\_INVALID}, \code{400 MEDIA\_TYPE\_MISMATCH}, \code{404 NOT\_FOUND} (pratimas ar medija; \code{details.field}).}
+
+\op{GET}{/programs/\{programId\}}{treneris, administratorius}{FR-29}
+\oprow{Atsakymas}{\code{200} -- ProgramDetailDto.}
+
+\op{PATCH}{/programs/\{programId\}}{treneris}{FR-29}
+\oprow{Užklausa}{\code{name}, \code{description}. Šie programos laukai nėra versijos dalis, todėl nauja versija nekuriama\Sx.}
+\oprow{Atsakymas}{\code{200} -- ProgramDto.}
+\oprow{Klaidos}{\code{409 PROGRAM\_ARCHIVED}.}
+
+\op{POST}{/programs/\{programId\}/versions}{treneris}{FR-30--FR-33, PA-05, DFD 2, 6.1}
+\oprow{Užklausa}{\code{\{ stages: StageInput[] \}} -- visa nauja etapų struktūra (etapų pridėjimas, keitimas, eiliškumo keitimas ir šalinimas klientas atlieka redaktoriuje ir išsaugo vienu kartu).}
+\oprow{Atsakymas}{\code{201} -- ProgramVersionDto.}
+\oprow{Taisyklės}{Vienoje transakcijoje: buvusi aktuali versija $\to$ \code{previous}, nauja (\code{versionNumber} = didžiausias + 1, \code{createdBy} = treneris) $\to$ \code{current}. Visiems šios programos \code{scheduled} užsiėmimams: \code{programVersionId} = nauja versija, \code{contentReady = false}, grotuvui \code{server.content\_invalidated}. Pradėtiems užsiėmimams versija nekeičiama.}
+\oprow{Klaidos}{\code{409 PROGRAM\_ARCHIVED} ir kaip \code{POST /programs}.}
+
+\op{GET}{/programs/\{programId\}/versions}{treneris, administratorius}{FR-34, PA-05}
+\oprow{Atsakymas}{\code{200} -- ProgramVersionDto[] be etapų, rikiuota \code{-versionNumber}.}
+
+\op{GET}{/programs/\{programId\}/versions/\{versionNumber\}}{treneris, administratorius}{FR-34}
+\oprow{Atsakymas}{\code{200} -- ProgramVersionDto su etapais.}
+
+\op{POST}{/programs/\{programId\}/archive}{treneris}{FR-35, PA-05}
+\oprow{Atsakymas}{\code{200} -- ProgramDto (\code{archived = true}). Archyvuota programa nebeparenkama naujiems užsiėmimams; jau suplanuoti užsiėmimai ją vykdo. Pakartotinis archyvavimas -- \code{200}.}
+
+\op{DELETE}{/programs/\{programId\}}{treneris}{PA-05, DFD 2, gyvavimo ciklai}
+\oprow{Atsakymas}{\code{200} -- \code{\{ result: "deleted" \}} arba \code{\{ result: "archived" \}}.}
+\oprow{Taisyklės}{Jei bet kuri versija priskirta bet kuriam užsiėmimui -- programa archyvuojama; kitaip ištrinama kartu su versijomis.}
+
+%----------------------------------------------------------------------
+\subsection{Užsiėmimų planavimas ir tvarkaraštis (P2)}
+
+\op{GET}{/sessions}{visi prisijungę}{FR-50, PA-09, DFD 3, 4.1, NFR-19}
+\oprow{Užklausa}{\code{from}, \code{to} (numatyta šiandien--šiandien+7~d.), \code{spaceId}, \code{type}, \code{mode}, \code{coachId}, \code{status} (kartojamas), \code{mine} (treneriui: tik R2 užsiėmimai); \code{sort}: \code{startsAt} (numatyta).}
+\oprow{Atsakymas}{\code{200} -- puslapis SessionDto.}
+\oprow{Taisyklės}{Dalyviui visada taikoma: \code{status = scheduled} ir \code{startsAt} $>$ dabar; kiti filtrai \code{status} ignoruojami. \code{freeSeats} skaičiuojamas užklausos metu.}
+
+\op{POST}{/sessions}{treneris (\code{mode=coach}, tik sau), administratorius}{FR-36--FR-38, PA-06, PA-07, DFD 3}
+\oprow{Užklausa}{\code{\{ title, type, mode, coachId?, spaceId, programId, startsAt, durationMinutes, capacity?, settings? \}}. Treneriui \code{coachId} nenurodomas (imamas jo profilis); administratoriui su \code{mode = coach} -- privalomas; su \code{mode = virtual} -- draudžiamas.}
+\oprow{Atsakymas}{\code{201} -- SessionDto (\code{status = scheduled}, \code{contentReady = false}).}
+\oprow{Taisyklės}{1)~treneris su \code{mode = virtual} $\to$ \code{403} (FR-38); 2)~programa archyvuota $\to$ \code{409 PROGRAM\_ARCHIVED}; 3)~\code{type = individual} $\Rightarrow$ \code{capacity = 1}; \code{group} -- \code{capacity} privalomas ir $\le$ erdvės \code{capacity}; 4)~trenerio laiko sankirta su kitu jo neatšauktu ir ne \code{not\_held} užsiėmimu (intervalai [\code{startsAt}, \code{endsAt}) persidengia) $\to$ \code{409 COACH\_TIME\_CONFLICT} su \code{details.conflictingSessionId}; 5)~tos pačios erdvės sankirta $\to$ \code{409 SPACE\_TIME\_CONFLICT}\Sx (vienas grotuvas erdvėje); 6)~nenurodyti \code{settings} perimami iš erdvės profilio; 7)~\code{programVersionId} = aktuali versija.}
+\oprow{Klaidos}{\code{400 CAPACITY\_EXCEEDS\_SPACE}, \code{400 START\_IN\_PAST}, \code{404 NOT\_FOUND} (treneris, erdvė, programa), \code{409} kaip nurodyta.}
+
+\op{GET}{/sessions/\{sessionId\}}{visi prisijungę (dalyviui -- tik \code{scheduled} arba su jo rezervacija)}{FR-50, PA-09}
+\oprow{Atsakymas}{\code{200} -- SessionDto.}
+
+\op{PATCH}{/sessions/\{sessionId\}}{treneris (savo \code{mode=coach}), administratorius}{FR-39, FR-40, PA-08, DFD 3}
+\oprow{Užklausa}{\code{title}, \code{startsAt}, \code{durationMinutes}, \code{spaceId}, \code{programId}, \code{capacity} (tik \code{group}), \code{settings}, \code{coachId} (tik administratorius, \code{mode = coach}).}
+\oprow{Atsakymas}{\code{200} -- SessionDto.}
+\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~taikomos visos \code{POST /sessions} taisyklės naujoms reikšmėms; 3)~naujas \code{capacity} $<$ \code{activeReservations} $\to$ \code{409 CAPACITY\_BELOW\_RESERVATIONS}; 4)~pakeitus \code{programId} -- susiejama su jos aktualia versija; 5)~po bet kurio pakeitimo \code{contentReady = false} ir grotuvui siunčiamas \code{server.content\_invalidated}; 6)~jei pasikeitė \code{title}, \code{startsAt}, \code{durationMinutes} ar \code{spaceId}, kiekvienam aktyvią rezervaciją turinčiam dalyviui siunčiamas laiškas L-2 (FR-40).}
+
+\op{POST}{/sessions/\{sessionId\}/cancel}{treneris (savo \code{mode=coach}), administratorius}{FR-41, PA-08, DFD 3}
+\oprow{Atsakymas}{\code{200} -- SessionDto (\code{status = cancelled}) ir \code{\{ cancelledReservations: n \}}.}
+\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~vienoje transakcijoje: būsena \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled} (\code{cancelledBy} = kviečiantysis); 3)~po transakcijos kiekvienam tų rezervacijų dalyviui -- laiškas L-3; grotuvui \code{server.schedule\_changed}.}
+
+%----------------------------------------------------------------------
+\subsection{Rezervacijos ir dalyviai (P3)}
+
+\op{POST}{/sessions/\{sessionId\}/reservations}{dalyvis}{FR-51, PA-09, DFD 4.2, NFR-20, NFR-25}
+\oprow{Užklausa}{Be kūno.}
+\oprow{Atsakymas}{\code{201} -- ReservationDto (nauja); \code{200} -- ReservationDto (dalyvis jau turi aktyvią šio užsiėmimo rezervaciją; nauja nekuriama -- sprendimų lentelės R4).}
+\oprow{Taisyklės}{Tikrinama sprendimų lentelės tvarka vienoje transakcijoje su užsiėmimo eilutės užraktu (\ref{sec:seka-vieta} poskyris): S1~paskyra aktyvi, kitaip \code{403 ACCOUNT\_INACTIVE}; S2~\code{status = scheduled} ir R1 netenkinama, kitaip \code{409 SESSION\_STARTED\_OR\_CANCELLED}; S3~nėra aktyvios rezervacijos, kitaip \code{200} su esama; S4~\code{activeReservations < capacity}, kitaip \code{409 NO\_FREE\_SEATS}. Sukuriama \code{status = active}, \code{createdBy} = dalyvis.}
+
+\op{GET}{/me/reservations}{dalyvis}{FR-53, PA-09, PA-10}
+\oprow{Užklausa}{\code{scope}: \code{upcoming} (užsiėmimas neprasidėjęs, numatyta) arba \code{past}; \code{status}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ReservationDto; \code{upcoming} rikiuojama \code{startsAt}, \code{past} -- \code{-startsAt}.}
+
+\op{POST}{/reservations/\{reservationId\}/cancel}{dalyvis (savo)}{FR-52, PA-10, DFD 4.3}
+\oprow{Atsakymas}{\code{200} -- ReservationDto (\code{status = cancelled}, \code{cancelledAt}, \code{cancelledBy}).}
+\oprow{Taisyklės}{1)~ne savo $\to$ \code{404}; 2)~\code{status} $\neq$ \code{active} $\to$ \code{409 RESERVATION\_NOT\_ACTIVE} su \code{details.status}; 3)~R1 tenkinama $\to$ \code{409 CANCEL\_TOO\_LATE}.}
+
+\op{GET}{/sessions/\{sessionId\}/participants}{treneris (R2), administratorius}{FR-56, PA-11, DFD 4.6}
+\oprow{Užklausa}{\code{status} (numatyta \code{active,completed}), \code{q}.}
+\oprow{Atsakymas}{\code{200} -- SessionParticipantDto[] rikiuota \code{lastName}.}
+
+\op{POST}{/sessions/\{sessionId\}/participants}{treneris (R2), administratorius}{FR-54, PA-11, DFD 4.4}
+\oprow{Užklausa}{\code{\{ email \}} -- dalyvio paskyros el. paštas.}
+\oprow{Atsakymas}{\code{201} -- ReservationDto (\code{createdBy} = kviečiantysis).}
+\oprow{Taisyklės}{Viena transakcija su užsiėmimo užraktu: 1)~\code{status} \code{cancelled}, \code{completed} ar \code{not\_held} $\to$ \code{409 SESSION\_CLOSED}; 2)~nėra \code{participant} paskyros su šiuo el. paštu $\to$ \code{404 PARTICIPANT\_NOT\_FOUND}; 3)~paskyra \code{inactive} $\to$ \code{409 ACCOUNT\_INACTIVE}; 4)~jau turi aktyvią rezervaciją $\to$ \code{409 ALREADY\_REGISTERED}; 5)~nėra laisvų vietų (ir individualioje pamokoje) $\to$ \code{409 NO\_FREE\_SEATS}. Leidžiama ir prasidėjus užsiėmimui (dalyvis atėjo be rezervacijos).}
+
+\op{POST}{/reservations/\{reservationId\}/remove}{treneris (R2), administratorius}{FR-55, PA-11, DFD 4.4}
+\oprow{Atsakymas}{\code{200} -- ReservationDto (\code{status = removed}, \code{cancelledAt}, \code{cancelledBy}).}
+\oprow{Taisyklės}{1)~užsiėmimas \code{cancelled}, \code{completed}, \code{not\_held} $\to$ \code{409 SESSION\_CLOSED}; 2)~\code{status} $\neq$ \code{active} $\to$ \code{409 RESERVATION\_NOT\_ACTIVE}. Vieta atlaisvinama.}
+
+\op{GET}{/coach/participants}{treneris}{FR-56, FR-57, PA-11, NFR-24}
+\oprow{Užklausa}{\code{q} -- vardo ar pavardės dalis.}
+\oprow{Atsakymas}{\code{200} -- puslapis \code{\{ participantId, firstName, lastName, lastSessionAt, hasActiveReservation \}}; tik R3 dalyviai.}
+
+\op{GET}{/participants/\{participantId\}/card}{treneris (R3), administratorius}{FR-58, NFR-09, NFR-24}
+\oprow{Atsakymas}{\code{200} -- ParticipantCardDto; jautrūs laukai pagal R4. Ne R3 dalyvis -- \code{403}.}
+
+\op{GET}{/sessions/\{sessionId\}/attendance}{treneris (R2)}{FR-59, PA-12}
+\oprow{Atsakymas}{\code{200} -- SessionParticipantDto[] su užsiregistravusiais (kaip ataskaitose) ir jų \code{attended}.}
+
+\op{PUT}{/sessions/\{sessionId\}/attendance}{treneris (R2)}{FR-59, PA-12, DFD 4.5, NFR-26}
+\oprow{Užklausa}{\code{\{ items: [\{ reservationId, attended: true|false \}] \}}, 1--500 eilučių.}
+\oprow{Atsakymas}{\code{200} -- SessionParticipantDto[] (atnaujintas sąrašas).}
+\oprow{Taisyklės}{Visa operacija atominė: 1)~R1 netenkinama arba užsiėmimas \code{cancelled} $\to$ \code{409 ATTENDANCE\_NOT\_ALLOWED}; 2)~rezervacija ne šio užsiėmimo arba ne užsiregistravusi (atšaukta prieš pradžią) $\to$ \code{409 RESERVATION\_NOT\_MARKABLE} su \code{details.reservationId}; 3)~nesant įrašo sukuriamas (\code{markedBy}, \code{markedAt}); esant ir reikšmei pasikeitus -- atnaujinama reikšmė ir \code{correctedAt}; nepasikeitusi -- nieko. Leidžiama ir \code{not\_held} užsiėmimui.}
+
+\op{GET}{/me/attendance}{dalyvis}{FR-60, PA-12}
+\oprow{Užklausa}{\code{from}, \code{to}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ReservationDto prasidėjusių užsiėmimų; \code{attendance = null} rodomas kaip „nepažymėta“.}
+
+\op{GET}{/coach/attendance}{treneris}{FR-60, PA-12}
+\oprow{Užklausa}{\code{participantId?}, \code{from}, \code{to}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ReservationDto tik R2 užsiėmimų.}
+
+%----------------------------------------------------------------------
+\subsection{Asmeninės programos (P4)}
+
+\op{POST}{/participants/\{participantId\}/assessments}{treneris (R5)}{FR-62, PA-13, DFD 5}
+\oprow{Užklausa}{\code{\{ date, conclusions? \}}.}
+\oprow{Atsakymas}{\code{201} -- AssessmentDto.}
+\oprow{Klaidos}{\code{403 NO\_COACH\_RELATION}.}
+
+\op{GET}{/participants/\{participantId\}/assessments}{treneris (R5)}{FR-62}
+\oprow{Atsakymas}{\code{200} -- AssessmentDto[] -- tik šio trenerio įvertinimai, rikiuota \code{-date}.}
+
+\op{POST}{/personal-programs}{treneris (R5)}{FR-63, FR-64, FR-65, PA-13, DFD 5}
+\oprow{Užklausa}{\code{\{ participantId, assessmentId, title, description?, exercises, recommendations?, homeTasks? \}}.}
+\oprow{Atsakymas}{\code{201} -- PersonalProgramDto (\code{status = valid}). Dalyvis programą mato iškart.}
+\oprow{Taisyklės}{1)~R5 netenkinama $\to$ \code{403 NO\_COACH\_RELATION}; 2)~įvertinimas ne šio dalyvio ar ne šio trenerio $\to$ \code{400 VALIDATION\_ERROR}; 3)~įvertinimas jau yra kitos programos pagrindas $\to$ \code{409 ASSESSMENT\_ALREADY\_USED}.}
+
+\op{GET}{/personal-programs}{treneris}{FR-70, PA-14}
+\oprow{Užklausa}{\code{participantId}, \code{status}.}
+\oprow{Atsakymas}{\code{200} -- puslapis PersonalProgramDto be \code{exercises} ir \code{homeTasks}; tik šio trenerio sudarytos.}
+
+\op{GET}{/me/personal-programs}{dalyvis}{FR-70, PA-14}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto[] (savo), pirmos \code{valid}; užbaigtos ir archyvuotos rodomos kaip istorija.}
+
+\op{GET}{/personal-programs/\{programId\}}{dalyvis (savo), treneris (sudaręs)}{FR-71, PA-14}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto su pratimais, rekomendacijomis ir namų užduotimis.}
+
+\op{PATCH}{/personal-programs/\{programId\}}{treneris (sudaręs)}{FR-64, FR-66, PA-13}
+\oprow{Užklausa}{\code{title}, \code{description}, \code{exercises} (visas sąrašas pakeičiamas), \code{recommendations} (visas sąrašas pakeičiamas).}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto; dalyviui siunčiamas laiškas L-5.}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED} (\code{status} $\neq$ \code{valid}).}
+
+\op{POST}{/personal-programs/\{programId\}/complete}{treneris (sudaręs)}{FR-68, PA-13}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto (\code{status = completed}, \code{closedAt}).}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
+
+\op{POST}{/personal-programs/\{programId\}/archive}{treneris (sudaręs)}{FR-68, PA-13}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto (\code{status = archived}, \code{closedAt}).}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
+
+\op{POST}{/personal-programs/\{programId\}/home-tasks}{treneris (sudaręs)}{FR-65, PA-13}
+\oprow{Užklausa}{\code{\{ exerciseId, dueDate \}}.}
+\oprow{Atsakymas}{\code{201} -- HomeTaskDto; laiškas L-5.}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
+
+\op{PATCH}{/home-tasks/\{taskId\}}{treneris (programą sudaręs)}{FR-67, PA-13}
+\oprow{Užklausa}{\code{exerciseId}, \code{dueDate}.}
+\oprow{Atsakymas}{\code{200} -- HomeTaskDto; laiškas L-5.}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
+
+\op{DELETE}{/home-tasks/\{taskId\}}{treneris (programą sudaręs)}{FR-69, PA-13}
+\oprow{Atsakymas}{\code{204}; laiškas L-5.}
+\oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
+
+\op{GET}{/me/home-tasks}{dalyvis}{FR-70, PA-14}
+\oprow{Atsakymas}{\code{200} -- HomeTaskDto[] iš \code{valid} programų, rikiuota \code{dueDate}.}
+
+%----------------------------------------------------------------------
+\subsection{Užsiėmimo vykdymas (P2, S1)}
+
+\op{GET}{/sessions/\{sessionId\}/execution}{treneris (R2), administratorius (tik skaityti)}{FR-48, PA-15}
+\oprow{Atsakymas}{\code{200} -- ExecutionStateDto. Administratoriui \code{allowedCommands = []}. Po atidarymo klientas prenumeruoja \code{session:<id>} kanalą (\ref{sec:wsclient} sk.).}
+
+\op{POST}{/sessions/\{sessionId\}/commands}{treneris (R2)}{FR-42--FR-47, FR-49, FR-74, FR-75, PA-15, DFD 6.2, NFR-14}
+\oprow{Užklausa}{\code{\{ command: SessionCommand, args?: objektas, baseStateVersion: integer \}}. \code{args}: \code{go\_to\_stage} -- \code{\{ stageOrder \}}; \code{adjust\_duration} -- \code{\{ deltaSeconds \}} ($-$3600..3600, ne 0); \code{set\_volume} -- \code{\{ volume \}} (0--100); kitoms -- nėra.}
+\oprow{Atsakymas}{\code{200} -- ExecutionStateDto po komandos.}
+\oprow{Taisyklės}{Aprašytos \ref{sec:vykdymas} skyriuje (\ref{tab:komandos} lentelė). \code{baseStateVersion} $\neq$ dabartinė $\to$ \code{409 STATE\_VERSION\_CONFLICT} su dabartine būsena \code{details.state} (apsauga nuo dvigubo paspaudimo ir pasenusio pulto).}
+\oprow{Klaidos}{\code{409 COMMAND\_NOT\_ALLOWED}, \code{409 CONTENT\_NOT\_READY}, \code{409 START\_WINDOW\_CLOSED}, \code{409 STATE\_VERSION\_CONFLICT}, \code{409 PROGRAM\_FINISHED}, \code{400 STAGE\_NOT\_FOUND}, \code{400 DURATION\_OUT\_OF\_RANGE}, \code{503 PLAYER\_NO\_RESPONSE}.}
+
+%----------------------------------------------------------------------
+\subsection{Istorija, ataskaitos ir sutrikimai (P7)}
+
+\op{GET}{/history/sessions}{treneris (vesti ar valdyti), administratorius}{FR-76, PA-17, DFD 7}
+\oprow{Užklausa}{\code{from}, \code{to}, \code{spaceId}, \code{mode}, \code{status} (\code{completed}, \code{not\_held}, \code{cancelled}; numatyta visi trys).}
+\oprow{Atsakymas}{\code{200} -- puslapis SessionHistoryDto be \code{log}, rikiuota \code{-startsAt}.}
+
+\op{GET}{/history/sessions/\{sessionId\}}{treneris (vestas ar valdytas), administratorius}{FR-76}
+\oprow{Atsakymas}{\code{200} -- SessionHistoryDto su \code{log}.}
+
+\op{GET}{/reports/attendance}{treneris (vesti ar valdyti), administratorius}{FR-77, PA-17, DFD 7, NFR-41}
+\oprow{Užklausa}{\code{from}, \code{to} (privalomi, intervalas $\le$ 366~d.), \code{spaceId?}, \code{mode?}.}
+\oprow{Atsakymas}{\code{200} -- AttendanceReportDto (užsiėmimai \code{completed}, \code{not\_held}, \code{cancelled}).}
+\oprow{Klaidos}{\code{400 PERIOD\_INVALID}.}
+
+\op{GET}{/reports/occupancy}{treneris (vesti ar valdyti), administratorius}{FR-78, PA-17, DFD 7}
+\oprow{Užklausa}{Kaip lankomumo ataskaitos.}
+\oprow{Atsakymas}{\code{200} -- OccupancyReportDto. Treneriui skaičiuojami tik jo vesti ar valdyti užsiėmimai (\ref{sec:neatitikimai} sk., N-3).}
+
+\op{GET}{/admin/execution-logs}{administratorius}{FR-76, PA-16, PA-17}
+\oprow{Užklausa}{\code{sessionId}, \code{event}, \code{from}, \code{to}; rikiuota \code{-occurredAt}.}
+\oprow{Atsakymas}{\code{200} -- puslapis ExecutionLogDto.}
+
+\op{GET}{/admin/incidents}{administratorius}{FR-73, PA-16, DFD 6.6, O5}
+\oprow{Užklausa}{\code{open} (boolean: \code{true} -- ryšys dar neatkurtas), \code{from}, \code{to}.}
+\oprow{Atsakymas}{\code{200} -- puslapis IncidentDto, rikiuota \code{-occurredAt}. Sutrikimo atskirai uždaryti nereikia: atkūrus ryšį užpildomas \code{restoredAt} (PA-16).}
+%======================================================================
+\section{Užsiėmimo vykdymo būsenos ir komandos}\label{sec:vykdymas}
+Būsenos ir perėjimai atitinka užsiėmimo gyvavimo ciklą ir DFD 6.2, 6.6 procesus\Src. Būseną \code{SessionStatus} keičia tik serveris; grotuvas praneša apie faktus (etapo pabaigą, programos pabaigą), o serveris pagal juos keičia būseną.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.16\textwidth}p{0.16\textwidth}p{0.29\textwidth}p{0.10\textwidth}p{0.17\textwidth}@{}}
+\caption{Komandos, leidžiamos būsenos ir rezultatas}\label{tab:komandos}\\
+\toprule
+\textbf{Komanda} & \textbf{Leidžiama, kai} & \textbf{Papildomos sąlygos (klaida)} & \textbf{Nauja būsena} & \textbf{Žurnalo įvykis}\\\midrule\endfirsthead
+\toprule
+\textbf{Komanda} & \textbf{Leidžiama, kai} & \textbf{Papildomos sąlygos (klaida)} & \textbf{Nauja būsena} & \textbf{Žurnalo įvykis}\\\midrule\endhead
+\code{start} & \code{scheduled} & \code{contentReady} (\code{CONTENT\_NOT\_READY}); dabar $\in$ [\code{startsAt} $-$ 15~min; \code{endsAt})\Sx{} (\code{START\_WINDOW\_CLOSED}); grotuvas prisijungęs (\code{PLAYER\_NO\_RESPONSE}) & \code{running} & \code{session\_started}\\
+\code{pause} & \code{running} & -- & \code{paused} & \code{session\_paused}\\
+\code{resume} & \code{paused}; \code{offline} su \code{connectionRestored} & Po ryšio atkūrimo: jei visi etapai baigti -- \code{PROGRAM\_FINISHED} (treneris užbaigia) & \code{running} & \code{session\_resumed}\\
+\code{skip\_stage} & \code{running} & Yra kitas etapas (\code{NO\_NEXT\_STAGE}) & \code{running} & \code{stage\_skipped}\\
+\code{go\_to\_stage} & \code{running} & \code{stageOrder} $\in$ 1..n ir $\neq$ dabartinis (\code{STAGE\_NOT\_FOUND}) & \code{running} & \code{stage\_jumped}\\
+\code{adjust\_duration} & \code{running} & Naujas likęs laikas $\in$ [1; 7200]~s (\code{DURATION\_OUT\_OF\_RANGE}) & \code{running} & \code{duration\_adjusted}\\
+\code{set\_volume} & \code{running}, \code{paused} & \code{volume} 0--100 & nekinta & \code{volume\_changed}\\
+\code{mute\_instructions}, \code{unmute\_instructions} & \code{running}, \code{paused} & -- & nekinta & \code{instructions\_muted}, \code{instructions\_unmuted}\\
+\code{end} & \code{running}, \code{paused}, \code{offline} (abu atvejai) & Grotuvo patvirtinimo nereikia & \code{completed} & \code{session\_ended}\\
+\bottomrule
+\end{longtable}
+\endgroup
+Kitose būsenose bet kuri komanda atmetama \code{409 COMMAND\_NOT\_ALLOWED}. Būseną keičia tik \code{start}, \code{pause}, \code{resume}, \code{end}; kitos komandos perduodamos grotuvui (DFD 6.2).
+
+\subsection{Komandos apdorojimas serveryje}\label{sec:komandos-apdorojimas}
+Vieno užsiėmimo komandos apdorojamos nuosekliai (užsiėmimo užraktas): lygiagreti antra komanda gauna \code{409 STATE\_VERSION\_CONFLICT}.
 \begin{enumerate}
-\item A participant can have at most one active reservation for a session.
-\item Booking must be a database transaction: lock or conditionally update capacity and insert reservation atomically. Concurrent requests must not overbook.
-\item Individual session capacity is exactly one (FR-37). Manual assignment must obey the same constraint (FR-54).
-\item Cancelling a session cancels all active reservations and triggers notifications (FR-41).
-\item A participant can cancel their own future reservation only before session start (FR-52).
-\item Deactivating a participant cancels future reservations; deactivating a coach is rejected while future sessions remain (FR-09).
-\item A space cannot be deleted while scheduled sessions exist (FR-15). Media/exercises cannot be deleted while referenced (FR-23, FR-26).
-\item Attendance is an explicit attended/absent value. Missing attendance means not yet marked, not absent (FR-59).
-\item Program edits create version history and record the author (FR-33, FR-34).
-\item Server session state and player state are versioned; only valid state transitions are accepted.
+\item Patikrinti R2 teisę (\code{403}), \code{baseStateVersion} (\code{409 STATE\_VERSION\_CONFLICT}), būseną ir argumentus (\ref{tab:komandos} lentelė).
+\item \code{end} \emph{be grotuvo ryšio} (\code{offline} arba grotuvas neprisijungęs): iš karto atlikti 5 žingsnį; grotuvas užbaigimą sužinos per \code{server.hello\_ok}.
+\item Sugeneruoti \code{commandId} (UUID) ir grotuvui išsiųsti \code{server.command} su \code{baseStateVersion} ir \code{expiresAt} = dabar + 3~s.
+\item Laukti \code{player.ack} su tuo pačiu \code{commandId} ne ilgiau kaip 3~s.
+  \begin{itemize}
+  \item \code{accepted} -- tęsti 5 žingsniu.
+  \item \code{rejected} -- grąžinti \code{409 COMMAND\_NOT\_ALLOWED} (\code{details.playerReason}); būsena nekinta.
+  \item Laikas baigėsi -- grąžinti \code{503 PLAYER\_NO\_RESPONSE}; būsena nekinta. Grotuvas komandos, gautos po \code{expiresAt}, nevykdo. Išimtis -- \code{end}: būsena vis tiek keičiama į \code{completed}.
+  \end{itemize}
+\item Vienoje DB transakcijoje: pakeisti \code{status} (jei keičiasi), \code{stateVersion} + 1, įrašyti žurnalo įvykį su treneriu; jei \code{completed} -- visos aktyvios rezervacijos $\to$ \code{completed}. Po transakcijos išsiųsti \code{session.state} prenumeratoriams ir grąžinti \code{200}.
+\end{enumerate}
+Komandos poveikis ekranui ir ausinėms -- ne vėliau kaip per 0,5~s (NFR-14); todėl grotuvas komandą įvykdo iš karto gavęs ir tik tada siunčia \code{ack}.
+
+\subsection{Automatiniai perėjimai}
+\begin{itemize}
+\item \code{running} $\to$ \code{completed}: gavus \code{player.program\_finished} (pasibaigė paskutinis etapas); žurnale \code{program\_finished} be trenerio; rezervacijos $\to$ \code{completed}.
+\item \code{scheduled} $\to$ \code{not\_held}: fono darbas J-1, kai \code{endsAt} $\le$ dabar; aktyvios rezervacijos $\to$ \code{completed}; žurnale \code{session\_not\_held}.
+\item \code{running}/\code{paused}/\code{offline} su \code{connectionRestored} $\to$ \code{offline}, \code{connectionRestored = false}: J-2, kai 15~s negautas joks grotuvo pranešimas; žurnale \code{connection\_lost}.
+\item \code{offline}: \code{connectionRestored = false} $\to$ \code{true}: gavus bet kurį grotuvo pranešimą; žurnale \code{connection\_restored}. Užsiėmimas savaime netęsiamas (PA-16).
+\end{itemize}
+
+\subsection{Vykdymo žurnalo įvykiai}\label{sec:zurnalas}
+\code{session\_started}, \code{session\_paused}, \code{session\_resumed}, \code{stage\_skipped}, \code{stage\_jumped}, \code{duration\_adjusted}, \code{volume\_changed}, \code{instructions\_muted}, \code{instructions\_unmuted}, \code{session\_ended} -- su treneriu; \code{stage\_started}, \code{stage\_ended}, \code{program\_finished}, \code{connection\_lost}, \code{connection\_restored}, \code{content\_ready}, \code{content\_invalidated}, \code{content\_not\_ready}, \code{session\_not\_held} -- be trenerio (\code{coach = null}). \code{details}: komandos argumentai, \code{fromStageOrder}/\code{toStageOrder}, \code{remainingSeconds}, \code{endReason}.
+
+%======================================================================
+\section{Vietinio grotuvo sąsaja (IF-3, IF-4)}\label{sec:grotuvas}
+
+\subsection{Įrenginio autentifikacija}\label{sec:grotuvo-auth}
+\begin{itemize}
+\item Registruojant \code{player} tipo įrenginį (\code{POST /spaces/\{spaceId\}/devices}) išduodamas įrenginio raktas: 32 atsitiktiniai baitai, \code{base64url}. Serveryje saugoma tik SHA-256 maiša. Raktą administratorius įveda grotuvo nustatymuose; keičiamas \code{POST /devices/\{deviceId\}/key} (NFR-37)\Src.
+\item Kiekviena HTTP užklausa ir WebSocket rankos paspaudimas siunčia antraštę \code{Authorization: Device <deviceKey>}; ryšys tik TLS $\ge$~1.2.
+\item Neteisingas ar panaikintas raktas -- \code{401 DEVICE\_UNAUTHORIZED} (WS uždaromas kodu 4401), bandymas įrašomas į klaidų žurnalą su IP adresu. Įrenginys su būsena \code{in\_repair} ar \code{returned} -- \code{403 DEVICE\_NOT\_IN\_USE}.
+\item Grotuvas gauna tik savo erdvės užsiėmimų duomenis; kitos erdvės užsiėmimo kreipiniai -- \code{404}.
+\end{itemize}
+
+\subsection{Grotuvo REST operacijos}
+\op{GET}{/player/me}{grotuvas}{NFR-37}
+\oprow{Atsakymas}{\code{200} -- \code{\{ device: DeviceDto, space: SpaceDto, serverTime \}}.}
+
+\op{GET}{/player/schedule}{grotuvas}{FR-72, NFR-18, DFD 6.1}
+\oprow{Atsakymas}{\code{200} -- savo erdvės užsiėmimai, kurių \code{status} \code{scheduled}, \code{running}, \code{paused} ar \code{offline} ir \code{startsAt} $\le$ dabar + 24~val.: \code{[\{ sessionId, title, startsAt, endsAt, status, contentReady, packageHash \}]}. \code{packageHash} -- dabartinio paketo maiša (\code{null}, jei paketo dar neprašyta).}
+
+\op{GET}{/player/sessions/\{sessionId\}/package}{grotuvas}{FR-72, FR-74, DFD 6.1}
+\oprow{Atsakymas}{\code{200} -- turinio paketo manifestas (pavyzdys žemiau).}
+\oprow{Taisyklės}{Tik \code{scheduled} užsiėmimui: užsiėmimui priskiriama \emph{tuo metu aktuali} programos versija (keičia planuojant susietą) ir apskaičiuojama \code{packageHash} = SHA-256 nuo kanoninio manifesto JSON be šio lauko. Pradėtam užsiėmimui grąžinamas jau priskirtos versijos paketas. Kiti -- \code{409 SESSION\_CLOSED}.}
+
+\begin{lstlisting}
+{
+  "sessionId": 512, "programVersionId": 88, "packageHash": "9f2c...e1",
+  "startsAt": "2026-12-01T16:00:00Z", "durationMinutes": 45,
+  "settings": { "videoResolution": "1920x1080", "audioResolution": "stereo" },
+  "deviceSettings": { "video": { "resolution": "1920x1080", "brightness": 80 },
+                      "audio": { "volume": 70, "output": "radio" } },
+  "stages": [
+    { "id": 901, "order": 1, "durationSeconds": 300, "instruction": "Apšilimas",
+      "exercises": [ { "exerciseId": 14, "order": 1, "name": "Laisvas stilius", "mediaId": 33 } ],
+      "audioInstructionMediaId": 40 }
+  ],
+  "media": [
+    { "mediaId": 33, "type": "video", "mimeType": "video/mp4", "sizeBytes": 73400320,
+      "sha256": "ab12...", "url": "/api/v1/player/media/33/content" },
+    { "mediaId": 40, "type": "audio", "mimeType": "audio/mpeg", "sizeBytes": 2048000,
+      "sha256": "cd34...", "url": "/api/v1/player/media/40/content" }
+  ]
+}
+\end{lstlisting}
+
+\op{GET}{/player/media/\{mediaId\}/content}{grotuvas (medija iš savo paketų)}{FR-72, NFR-18}
+\oprow{Atsakymas}{\code{200}/\code{206} -- failas; palaikoma \code{Range}, kad nutrūkęs atsisiuntimas būtų tęsiamas.}
+
+\op{POST}{/player/sessions/\{sessionId\}/content-status}{grotuvas}{DFD 6.1, NFR-18, PA-15}
+\oprow{Užklausa}{\code{\{ packageHash, ready: boolean, errorCode? \}}; \code{ready = true} siunčiama tik visų failų \code{sha256} patikrinus vietinėje kopijoje D10.}
+\oprow{Atsakymas}{\code{200} -- \code{\{ contentReady \}}.}
+\oprow{Taisyklės}{\code{packageHash} nesutampa su dabartiniu (užsiėmimas ar programa pakeista) $\to$ \code{409 CONTENT\_OUTDATED}: grotuvas atsisiunčia paketą iš naujo. Sutampa -- \code{contentReady = ready}, žurnale \code{content\_ready} arba \code{content\_not\_ready}.}
+
+\subsection{Turinio rengimo taisyklės}
+\begin{itemize}
+\item Grotuvas užklausia \code{/player/schedule} prisijungęs, kas 5~min ir gavęs \code{server.schedule\_changed}. Kiekvienam užsiėmimui be parengto turinio parsiunčia paketą ir trūkstamus failus, patikrina maišas ir praneša \code{content-status}\Sx.
+\item Turinys turi būti parengtas ne vėliau kaip likus 10~min iki pradžios (NFR-18). J-5 darbas tuo metu neparengto turinio užsiėmimui įrašo \code{content\_not\_ready} ir apie tai praneša valdymo pultui.
+\item Pakeitus užsiėmimą, programos versiją, pratimą ar erdvės grotuvą, serveris nustato \code{contentReady = false} ir siunčia \code{server.content\_invalidated}; grotuvas kartoja parengimą. Seni failai D10 kopijoje trinami, kai jų nenaudoja joks tvarkaraščio užsiėmimas\Sx.
+\item Be \code{contentReady} užsiėmimo pradėti negalima, jis lieka \code{scheduled} (PA-15, NFR-18).
+\end{itemize}
+
+\subsection{WebSocket ryšys \code{/ws/player}}
+Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrenginio jungtis: naujai prisijungus, senoji uždaroma kodu 4409. Visi pranešimai -- JSON objektai su vienodu apvalkalu:
+\begin{lstlisting}
+{ "type": "player.status", "messageId": "5b1e...uuid", "sentAt": "2026-12-01T16:05:03.120Z",
+  "sessionId": 512, "stateVersion": 4, "payload": { ... } }
+\end{lstlisting}
+\code{sessionId} ir \code{stateVersion} -- \code{null}, kai pranešimas nesusijęs su užsiėmimu. Nežinomo tipo pranešimas ignoruojamas ir įrašomas į klaidų žurnalą (suderinamumas su naujesnėmis versijomis).
+
+\begingroup\small
+\begin{longtable}{@{}p{0.24\textwidth}p{0.10\textwidth}p{0.60\textwidth}@{}}
+\caption{Grotuvo kanalo pranešimai}\label{tab:ws-player}\\
+\toprule\textbf{Tipas} & \textbf{Kryptis} & \textbf{\code{payload} ir taisyklės}\\\midrule\endfirsthead
+\toprule\textbf{Tipas} & \textbf{Kryptis} & \textbf{\code{payload} ir taisyklės}\\\midrule\endhead
+\code{player.hello} & G$\to$S & Pirmas pranešimas po prisijungimo: \code{\{ softwareVersion, ipAddress, activeSession: null | \{ sessionId, stateVersion, playerState, currentStageOrder, stageCompleted, remainingSeconds \}, bufferedEvents: [...] \}}. \code{playerState}: \code{idle}, \code{playing}, \code{paused}, \code{waiting} (etapas užbaigtas be ryšio, laukiama), \code{finished}. \code{bufferedEvents} -- be ryšio įvykę \code{player.stage\_started/ended} ir \code{player.program\_finished} pranešimai originalia tvarka.\\
+\code{server.hello\_ok} & S$\to$G & \code{\{ serverTime, deviceId, spaceId, activeSession: null | \{ sessionId, status, stateVersion, connectionRestored \} \}}. Jei serveryje užsiėmimas jau \code{completed}, grotuvas sustabdo atkūrimą ir pereina į \code{idle}. Grotuvas pagal \code{serverTime} apskaičiuoja laikrodžio poslinkį \code{expiresAt} tikrinti.\\
+\code{player.status} & G$\to$S & Kas 3~s, kai yra aktyvus užsiėmimas (\code{running}, \code{paused}, \code{offline}); kitaip kas 30~s. \code{\{ playerState, currentStageOrder, remainingSeconds, nextStageOrder, volume, instructionsMuted, health: \{ display: ok|error, audio: ok|error \} \}}.\\
+\code{server.command} & S$\to$G & \code{\{ commandId, command, args, baseStateVersion, expiresAt \}}.\\
+\code{player.ack} & G$\to$S & \code{\{ commandId, result: accepted|rejected|duplicate|expired, reason?, stateVersion, playerState \}}.\\
+\code{player.stage\_started} & G$\to$S & \code{\{ stageId, stageOrder, startedAt \}}; serveris rašo \code{stage\_started}.\\
+\code{player.stage\_ended} & G$\to$S & \code{\{ stageId, stageOrder, endedAt, endReason: elapsed|skipped|jumped|ended|offline\_completed \}}; serveris rašo \code{stage\_ended}.\\
+\code{player.program\_finished} & G$\to$S & \code{\{ finishedAt \}}; serveris užbaigia užsiėmimą.\\
+\code{server.content\_invalidated} & S$\to$G & \code{\{ sessionId \}} -- parengti turinį iš naujo.\\
+\code{server.schedule\_changed} & S$\to$G & \code{\{\}} -- iš naujo užklausti \code{/player/schedule}.\\
+\code{server.device\_settings} & S$\to$G & \code{\{ videoSettings, audioSettings \}} -- pritaikyti iš karto.\\
+\code{server.error} & S$\to$G & \code{\{ code, message \}} -- pvz., \code{INVALID\_MESSAGE}.\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Būsenos versija ir pakartotiniai pranešimai}\label{sec:versijos}
+\begin{itemize}
+\item \code{stateVersion} -- užsiėmimo komandų skaitiklis, pradžioje 0. Jį didina tik serveris, gavęs \code{accepted}.
+\item Grotuvas vykdo \code{server.command} tik jei \code{baseStateVersion} lygus jo turimam ir dabartinis serverio laikas $<$ \code{expiresAt}; tada savo versiją padidina 1 ir atsako \code{accepted} su nauja versija.
+\item Tas pats \code{commandId} antrą kartą -- \code{duplicate} su pirmo vykdymo rezultatu (idempotencija); pasibaigęs -- \code{expired}; kita versija arba būsenoje negalima komanda -- \code{rejected} su \code{reason} (\code{STATE\_VERSION\_MISMATCH}, \code{NOT\_ALLOWED}).
+\item Grotuvo įvykių pranešimai turi unikalų \code{messageId}; serveris tą patį \code{messageId} apdoroja vieną kartą, todėl grotuvas po atsijungimo gali saugiai siųsti juos dar kartą.
+\item Laikmatį valdo grotuvas: \code{remainingSeconds} skaičiuojamas grotuve, serveris ir pultas rodo paskutinę gautą reikšmę, pultas tarp pranešimų ją mažina vietoje. Nuokrypis nuo programos laiko $\le$~0,5~s (NFR-31).
+\end{itemize}
+
+\subsection{Ryšio nutrūkimas ir atkūrimas}\label{sec:rysys}
+\begin{enumerate}
+\item \textbf{Nustatymas} (NFR-17): jei užsiėmimo būsena \code{running}, \code{paused} arba \code{offline} su \code{connectionRestored = true} ir 15~s (5 iš eilės praleisti signalai) negautas joks grotuvo pranešimas, J-2 per $\le$~5~s: nustato \code{offline}, \code{connectionRestored = false}, įrašo \code{connection\_lost} (su vykdyto etapo numeriu) ir siunčia \code{alert.connection\_lost} administratoriams bei \code{session.state} pultui.
+\item \textbf{Grotuvas be ryšio} (FR-73): užbaigia vykdomą etapą iš D10, naujo nepradeda, ekrane rodo „Ryšys su serveriu nutrūko. Laukiama trenerio.“, įvykius kaupia \code{bufferedEvents}. Pristabdytas lieka pristabdytas. Bando jungtis iš naujo kas 2, 4, 8~s, toliau kas 10~s\Sx.
+\item \textbf{Atkūrimas}: grotuvas siunčia \code{player.hello}; serveris apdoroja \code{bufferedEvents}, nustato \code{connectionRestored = true}, įrašo \code{connection\_restored}, užpildo sutrikimo \code{restoredAt} ir siunčia \code{alert.connection\_restored} bei \code{session.state}.
+\item \textbf{Tęsimas}: tik trenerio \code{resume} (PA-15, PA-16). Grotuvas tęsia nutrauktą etapą nuo likusio laiko, jei jis nebaigtas, kitaip pradeda kitą etapą; jei etapų nebeliko -- \code{rejected} su \code{PROGRAM\_FINISHED}, treneris užsiėmimą užbaigia.
+\item Jei ryšys vėl nutrūksta laukiant tęsinio -- vėl 1 žingsnis ir naujas pranešimas budinčiam darbuotojui.
+\item Užbaigti (\code{end}) galima bet kuriuo metu ir be ryšio.
 \end{enumerate}
 
-\section{Notifications and scheduled jobs}
-FR-40 and FR-41 require notifications after session changes/cancellation. FR-61 requires a background process to email participants with active reservations before a session. The source does not specify exact reminder lead time, template, retry policy, or deduplication key. Proposed implementation should use a durable job/outbox and idempotency key such as \texttt{reservationId + reminderType + scheduledAt}; confirm timing and delivery failure policy with the team.
+\subsection{Virtualaus trenerio užsiėmimas}
+Virtualaus trenerio užsiėmimą pradeda bet kuris prisijungęs treneris (\code{start}); toliau grotuvas savarankiškai vykdo visus etapus pagal savo laikmatį ir pats praneša \code{player.program\_finished} (FR-49). Serveris etapų komandų nesiunčia; galioja visos kitos šio skyriaus taisyklės.
 
-\section{Requirement traceability}
-The following mapping is based on the repository's functional requirements and use-case registry. It replaces the previous unverified FR placeholder.
-\begin{longtable}{@{}p{0.16\textwidth}p{0.22\textwidth}p{0.53\textwidth}@{}}
-\toprule
-\textbf{Use case} & \textbf{Requirement IDs} & \textbf{API / interface area}\\\midrule
-PA-01 Account registration and self-service & FR-01--FR-06 & \texttt{/auth/*}, \texttt{/me}, RBAC\\
-PA-02 Administer accounts & FR-06--FR-11 & \texttt{/admin/users*}\\
-PA-03 Manage spaces/equipment & FR-12--FR-19 & \texttt{/spaces*}, \texttt{/devices*}\\
-PA-04 Manage exercises/media & FR-20--FR-27 & \texttt{/media*}, \texttt{/exercises*}\\
-PA-05 Create/edit session program & FR-28--FR-35 & \texttt{/programs*}, versions, archive\\
-PA-06 Schedule group/individual session & FR-36, FR-37 & \texttt{/sessions}\\
-PA-07 Schedule virtual coach & FR-38, FR-49 & \texttt{/admin/virtual-sessions}, player\\
-PA-08 Change/cancel session & FR-39--FR-41 & \texttt{/sessions/\{sessionId\}*}, notifications\\
-PA-09 Browse/book session & FR-50, FR-51, FR-53 & schedule and reservations\\
-PA-10 Cancel reservation & FR-52 & reservation delete\\
-PA-11 Assign/remove/list participants & FR-54--FR-58 & session participants and card\\
-PA-12 Record/review attendance & FR-59, FR-60 & attendance endpoints\\
-PA-13 Create/manage personal program & FR-62--FR-64, FR-66, FR-68, FR-70, FR-71 & personal program endpoints\\
-PA-14 Manage home tasks & FR-65, FR-67, FR-69, FR-70, FR-71 & home-task endpoints\\
-PA-15 Run/control session & FR-42--FR-48, FR-72, FR-74, FR-75 & execution REST + player WebSocket/audio\\
-PA-16 Handle player connectivity issue & FR-73 & player offline/reconnect protocol\\
-PA-17 History and reports & FR-76--FR-78 & history, reports, execution logs\\
-PA-18 Session reminders & FR-61 & background notification job\\
+%======================================================================
+\section{Žiniatinklio kliento WebSocket (IF-2)}\label{sec:wsclient}
+Adresas \code{wss://<serveris>/ws/client}. Apvalkalas toks pat kaip grotuvo kanale (be \code{stateVersion} lygmenyje, jis yra \code{payload}).
+\begin{enumerate}
+\item Per 5~s po prisijungimo klientas siunčia \code{\{ "type": "auth", "payload": \{ "accessToken": "..." \} \}}; kitaip jungtis uždaroma kodu 4408. Neteisingas žetonas -- 4401. Prieš žetono galiojimo pabaigą klientas atsiunčia naują \code{auth} su atnaujintu žetonu.
+\item Prenumerata: \code{\{ "type": "subscribe", "payload": \{ "channel": "session:512" \} \}} -- treneris (R2) arba administratorius; \code{"alerts"} -- tik administratorius. Be teisės -- \code{\{ type: "error", payload: \{ code: "FORBIDDEN" \} \}}. Atsisakymas -- \code{unsubscribe}.
+\item Serveris siunčia:
+  \begin{itemize}
+  \item \code{session.state} -- \code{payload}: ExecutionStateDto; po kiekvieno būsenos ar \code{player.status} pasikeitimo (ne rečiau kaip kas 3~s vykdymo metu).
+  \item \code{session.content} -- \code{\{ contentReady \}} pasikeitus turinio parengtumui.
+  \item \code{alert.connection\_lost} -- \code{payload}: IncidentDto (O5: užsiėmimas, erdvė, laikas, etapo numeris).
+  \item \code{alert.connection\_restored} -- \code{\{ logId, sessionId, restoredAt \}}.
+  \end{itemize}
+\item Jungčiai nutrūkus klientas jungiasi iš naujo, atsiunčia \code{auth}, vėl prenumeruoja ir nuskaito \code{GET /sessions/\{id\}/execution} bei \code{GET /admin/incidents?open=true}, kad nepraleistų pranešimų.
+\end{enumerate}
+Komandos siunčiamos tik REST (\code{POST /sessions/\{id\}/commands}), ne per WebSocket\Sx: taip kiekviena komanda turi vienareikšmį atsakymą ir teisių patikrą.
+
+%======================================================================
+\section{Klaidos}\label{sec:klaidos}
+Visos REST klaidos grąžinamos vienodu formatu:
+\begin{lstlisting}
+{ "error": { "code": "NO_FREE_SEATS", "message": "Laisvų vietų nebėra.",
+             "details": { "sessionId": 512, "freeSeats": 0 },
+             "requestId": "c0a8...uuid" } }
+\end{lstlisting}
+\code{code} skirtas kliento logikai ir naudotojui nerodomas; \code{message} yra lietuviškas pranešimas, kurį sąsaja rodo naudotojui (NFR-50). \code{details} -- papildomi duomenys; validacijos klaidoms \code{details.fields = [\{ field, code, message \}]}, kur \code{field} yra JSON kelias (pvz., \code{stages[2].durationSeconds}), o \code{code} -- \code{required}, \code{too\_long}, \code{too\_short}, \code{out\_of\_range}, \code{invalid\_format}, \code{unknown\_field}. Steko ar SQL informacija niekada negrąžinama; \code{500} atveju -- tik \code{requestId}.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.33\textwidth}p{0.06\textwidth}p{0.55\textwidth}@{}}
+\caption{Klaidų kodų katalogas}\label{tab:klaidos}\\
+\toprule\textbf{Kodas} & \textbf{HTTP} & \textbf{Pranešimas naudotojui (\code{message})}\\\midrule\endfirsthead
+\toprule\textbf{Kodas} & \textbf{HTTP} & \textbf{Pranešimas naudotojui (\code{message})}\\\midrule\endhead
+\code{VALIDATION\_ERROR} & 400 & Patikrinkite pažymėtus laukus.\\
+\code{WEAK\_PASSWORD} & 400 & Slaptažodis turi būti bent 8 simbolių ir negali būti dažnai naudojamas.\\
+\code{WRONG\_CURRENT\_PASSWORD} & 400 & Dabartinis slaptažodis neteisingas.\\
+\code{RESET\_TOKEN\_INVALID} & 400 & Nuoroda nebegalioja. Pateikite naują atkūrimo užklausą.\\
+\code{START\_IN\_PAST} & 400 & Užsiėmimo pradžia turi būti ateityje.\\
+\code{CAPACITY\_EXCEEDS\_SPACE} & 400 & Vietų skaičius viršija sporto erdvės vietų skaičių.\\
+\code{STAGE\_ORDER\_INVALID} & 400 & Etapų eilės numeriai turi būti 1, 2, 3\ldots{} be pasikartojimų.\\
+\code{STAGE\_NOT\_FOUND} & 400 & Tokio etapo programoje nėra.\\
+\code{DURATION\_OUT\_OF\_RANGE} & 400 & Etapo trukmė turi likti nuo 1 s iki 2 val.\\
+\code{PERIOD\_INVALID} & 400 & Neteisingas laikotarpis (ne ilgesnis kaip metai).\\
+\code{MEDIA\_RESOLUTION\_TOO\_HIGH} & 400 & Vaizdo raiška didesnė nei 1920$\times$1080. Įkelkite Full HD failą.\\
+\code{MEDIA\_TYPE\_MISMATCH} & 400 & Failo tipas neatitinka pasirinkto (vaizdas ar garsas).\\
+\code{MEDIA\_SOURCE\_REQUIRED} & 400 & Nurodykite medžiagos šaltinį arba licenciją.\\
+\code{INVALID\_CREDENTIALS} & 401 & Neteisingas el. paštas arba slaptažodis.\\
+\code{UNAUTHENTICATED} & 401 & Prisijunkite iš naujo.\\
+\code{SESSION\_EXPIRED} & 401 & Sesija baigėsi dėl neveiklumo. Prisijunkite iš naujo.\\
+\code{DEVICE\_UNAUTHORIZED} & 401 & (grotuvas) Įrenginys neregistruotas arba raktas neteisingas.\\
+\code{FORBIDDEN} & 403 & Neturite teisės atlikti šio veiksmo.\\
+\code{ACCOUNT\_INACTIVE} & 403/409 & Paskyra neaktyvi.\\
+\code{NO\_COACH\_RELATION} & 403 & Dalyvis neturi ir neturėjo rezervacijos jūsų vedamame užsiėmime.\\
+\code{DEVICE\_NOT\_IN\_USE} & 403 & (grotuvas) Įrenginys nėra naudojamas.\\
+\code{NOT\_FOUND} & 404 & Įrašas nerastas.\\
+\code{PARTICIPANT\_NOT\_FOUND} & 404 & Dalyvis su tokiu el. paštu nerastas.\\
+\code{EMAIL\_TAKEN} & 409 & Šis el. paštas jau naudojamas.\\
+\code{NAME\_TAKEN} & 409 & Toks pavadinimas jau naudojamas.\\
+\code{ROLE\_CHANGE\_BLOCKED} & 409 & Vaidmens pakeisti negalima: naudotojas turi būsimų užsiėmimų ar rezervacijų.\\
+\code{COACH\_HAS\_FUTURE\_SESSIONS} & 409 & Trenerio deaktyvuoti negalima, kol jis turi būsimų užsiėmimų.\\
+\code{SELF\_ACTION\_FORBIDDEN} & 409 & Šio veiksmo negalima atlikti su savo paskyra.\\
+\code{ERASURE\_ALREADY\_REQUESTED} & 409 & Prašymas ištrinti duomenis jau pateiktas.\\
+\code{SPACE\_HAS\_DEPENDENCIES} & 409 & Erdvės pašalinti negalima: joje yra užsiėmimų arba įrangos.\\
+\code{CAPACITY\_BELOW\_SESSIONS} & 409 & Erdvėje suplanuoti užsiėmimai turi daugiau vietų.\\
+\code{PLAYER\_ALREADY\_ASSIGNED} & 409 & Šioje erdvėje grotuvas jau užregistruotas.\\
+\code{NOT\_A\_PLAYER} & 409 & Raktas išduodamas tik grotuvui.\\
+\code{INVALID\_STATUS\_TRANSITION} & 409 & Tokio būsenos pakeitimo atlikti negalima.\\
+\code{MEDIA\_IN\_USE} & 409 & Medžiaga naudojama pratimuose ar programose, todėl jos pašalinti negalima.\\
+\code{EXERCISE\_IN\_USE} & 409 & Pratimas naudojamas programose ar užduotyse, todėl jo pašalinti negalima.\\
+\code{PROGRAM\_ARCHIVED} & 409 & Programa archyvuota.\\
+\code{COACH\_TIME\_CONFLICT} & 409 & Treneris tuo metu jau veda kitą užsiėmimą.\\
+\code{SPACE\_TIME\_CONFLICT} & 409 & Erdvė tuo metu jau užimta kito užsiėmimo.\\
+\code{CAPACITY\_BELOW\_RESERVATIONS} & 409 & Vietų negali būti mažiau nei jau užregistruotų dalyvių.\\
+\code{SESSION\_NOT\_EDITABLE} & 409 & Užsiėmimas jau prasidėjo arba atšauktas, jo keisti negalima.\\
+\code{SESSION\_STARTED\_OR\_CANCELLED} & 409 & Užsiėmimas prasidėjo arba atšauktas.\\
+\code{SESSION\_CLOSED} & 409 & Užsiėmimas atšauktas, užbaigtas arba neįvykęs.\\
+\code{NO\_FREE\_SEATS} & 409 & Laisvų vietų nebėra.\\
+\code{ALREADY\_REGISTERED} & 409 & Dalyvis jau užsiregistravęs į šį užsiėmimą.\\
+\code{RESERVATION\_NOT\_ACTIVE} & 409 & Rezervacija jau atšaukta arba pašalinta.\\
+\code{CANCEL\_TOO\_LATE} & 409 & Užsiėmimas jau prasidėjo, rezervacijos atšaukti nebegalima.\\
+\code{ATTENDANCE\_NOT\_ALLOWED} & 409 & Lankomumą galima žymėti tik prasidėjusiam ir neatšauktam užsiėmimui.\\
+\code{RESERVATION\_NOT\_MARKABLE} & 409 & Šio dalyvio lankomumo pažymėti negalima.\\
+\code{ASSESSMENT\_ALREADY\_USED} & 409 & Pagal šį įvertinimą programa jau sudaryta.\\
+\code{PERSONAL\_PROGRAM\_CLOSED} & 409 & Programa užbaigta arba archyvuota, jos keisti negalima.\\
+\code{COMMAND\_NOT\_ALLOWED} & 409 & Ši komanda dabartinėje užsiėmimo būsenoje negalima.\\
+\code{CONTENT\_NOT\_READY} & 409 & Turinys dar neatsisiųstas į grotuvą.\\
+\code{START\_WINDOW\_CLOSED} & 409 & Užsiėmimą galima pradėti nuo 15 min iki pradžios iki suplanuotos pabaigos.\\
+\code{STATE\_VERSION\_CONFLICT} & 409 & Užsiėmimo būsena pasikeitė. Pultas atnaujintas, pakartokite veiksmą.\\
+\code{NO\_NEXT\_STAGE} & 409 & Tai paskutinis etapas. Norėdami baigti, spauskite „Baigti“.\\
+\code{PROGRAM\_FINISHED} & 409 & Visi programos etapai baigti. Užbaikite užsiėmimą.\\
+\code{CONTENT\_OUTDATED} & 409 & (grotuvas) Paketas pasenęs, atsisiųskite iš naujo.\\
+\code{MEDIA\_TOO\_LARGE} & 413 & Failas per didelis (daugiausia 2 GB).\\
+\code{MEDIA\_UNSUPPORTED\_FORMAT} & 415 & Nepalaikomas failo formatas (MP4, MP3 arba M4A).\\
+\code{ACCOUNT\_LOCKED} & 423 & Per daug nesėkmingų bandymų. Bandykite po 15 min.\\
+\code{RATE\_LIMITED} & 429 & Per daug užklausų. Pabandykite vėliau.\\
+\code{INTERNAL\_ERROR} & 500 & Įvyko sistemos klaida. Bandykite vėliau.\\
+\code{PLAYER\_NO\_RESPONSE} & 503 & Grotuvas neatsako. Patikrinkite grotuvo ryšį.\\
+\bottomrule
+\end{longtable}
+\endgroup
+\code{ACCOUNT\_INACTIVE} grąžinamas su \code{403} prisijungiant ar rezervuojant (savo paskyra) ir su \code{409} priskiriant kitą dalyvį.
+
+%======================================================================
+\section{Fono darbai ir pranešimai}\label{sec:fono}
+Visi laiškai rašomi į laiškų eilę (\emph{outbox}) toje pačioje transakcijoje kaip juos sukėlęs pakeitimas, o J-4 juos siunčia. Kiekvienas laiškas turi unikalumo raktą, todėl to paties įvykio laiškas niekada neišsiunčiamas du kartus. Visi laiškai lietuvių kalba, be reklamos (NFR-29, NFR-54).
+\begin{longtable}{@{}p{0.05\textwidth}p{0.21\textwidth}p{0.34\textwidth}p{0.32\textwidth}@{}}
+\toprule\textbf{ID} & \textbf{Laiškas} & \textbf{Turinys} & \textbf{Unikalumo raktas}\\\midrule
+L-1 & Slaptažodžio atkūrimas (FR-03) & Atkūrimo nuoroda, galiojimas 1~val. & \code{reset:<žetono ID>}\\
+L-2 & Užsiėmimo pakeitimas (FR-40, O2.1) & Pavadinimas; pakeisti laukai „buvo $\to$ dabar“ (data, laikas, sporto erdvė). & \code{change:<sessionId>:} \code{<pakeitimoId>:<reservationId>}\\
+L-3 & Užsiėmimo atšaukimas (FR-41) & Pavadinimas, data, laikas, erdvė, žinia apie atšaukimą. & \code{cancel:<sessionId>:} \code{<reservationId>}\\
+L-4 & Priminimas (FR-61, O2.2) & Dalyvio vardas, užsiėmimo pavadinimas, data, laikas, sporto erdvė. & \code{reminder:<reservationId>}\\
+L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė programą ar namų užduotis, nuoroda į programą. & \code{pp:<programId>:} \code{<pakeitimoId>}\\
 \bottomrule
 \end{longtable}
 
-\section{Open issues to resolve before implementation}
+\begin{longtable}{@{}p{0.06\textwidth}p{0.25\textwidth}p{0.17\textwidth}p{0.44\textwidth}@{}}
+\toprule\textbf{ID} & \textbf{Darbas} & \textbf{Paleidimas} & \textbf{Logika}\\\midrule
+J-1 & Neįvykę užsiėmimai (DFD 3) & Kas 1~min & \code{scheduled} ir \code{endsAt} $\le$ dabar $\to$ \code{not\_held}; aktyvios rezervacijos $\to$ \code{completed}.\\
+J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{sec:rysys} poskyris, 1 žingsnis.\\
+J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai -- L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
+J-4 & Laiškų siuntimas & Nuolat & Siunčia eilės laiškus; L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
+J-5 & Turinio parengtumo patikra (NFR-18) & Kas 1~min & \code{scheduled}, \code{startsAt} $-$ 10~min $\le$ dabar, \code{contentReady = false} $\to$ vieną kartą įrašyti \code{content\_not\_ready} ir išsiųsti \code{session.content}.\\
+J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; klaidų žurnalas $>$ 90~d. trinamas; administratoriaus žurnalas saugomas 3~m.\\
+\bottomrule
+\end{longtable}
+%======================================================================
+\section{Sudėtingų scenarijų sekos}\label{sec:sekos}
+Sekos rodo pranešimų tvarką tarp komponentų. Žymėjimas: K -- žiniatinklio klientas, S -- serveris, DB -- „PostgreSQL“, G -- grotuvas.
+
+\subsection{Paskutinės vietos rezervavimas vienu metu (PA-09, NFR-25)}\label{sec:seka-vieta}
+Užsiėmimas 512: \code{capacity = 10}, \code{activeReservations = 9}. Dalyviai A ir B beveik vienu metu spaudžia „Rezervuoti“.
 \begin{enumerate}
-\item Confirm technology choices and whether the local player platform is Android; the system vision presents architecture/stack as preliminary.
-\item Define player device enrollment, credential issue/rotation/revocation, connection authentication, reconnect behavior, heartbeat interval, acknowledgement timeout, retry/backoff, and command deduplication.
-\item Define the complete session state machine, including whether \texttt{stop/end} exists, what happens on timeout, and allowed transitions for scheduled/playing/paused/completed/cancelled.
-\item Specify exact payload for selecting a stage, state version conflict behavior, and authoritative timer behavior.
-\item Specify FR-61 reminder lead time, time zone rules, email template, retry policy, and deduplication.
-\item Confirm whether Marketing user is in scope; FR-06 says three roles while the vision describes Marketing as an extension.
-\item Confirm DTO fields and enum values against the ER diagram and analysis class model before generating database migrations.
-\item Complete response schemas for every successful OpenAPI operation. A previous audit found many operations with no machine-readable 2xx DTO; this is a blocker for code generation and independent implementation.
-\item Confirm API decisions introduced in this document: pagination, JWT lifetimes, refresh cookie policy, UUID wire format, list response shape, and exact HTTP statuses.
+\item K(A) ir K(B) siunčia \code{POST /sessions/512/reservations} su savo \code{accessToken}. Kas gali rezervuoti: tik prisijungęs \code{participant} su aktyvia paskyra (S1). Perduodama tik užsiėmimo ID kelyje; dalyvis nustatomas iš žetono.
+\item S kiekvienai užklausai pradeda transakciją ir vykdo \code{SELECT ... FROM uzsiemimas WHERE id = 512 FOR UPDATE}. Užraktą gauna A; B užklausa laukia.
+\item S(A) tikrina S2 (\code{scheduled}, neprasidėjęs), S3 (A neturi aktyvios rezervacijos), S4: \code{COUNT(*) WHERE status = 'aktyvi'} = 9 $<$ 10. Įterpiama rezervacija, transakcija patvirtinama, užraktas atleidžiamas.
+\item K(A) gauna \code{201} su ReservationDto; sąsaja rodo patvirtinimą, \code{freeSeats = 0} ir atnaujina „Mano rezervacijos“.
+\item S(B) gauna užraktą, S4: 10 $\not<$ 10 $\to$ transakcija atšaukiama, \code{409 NO\_FREE\_SEATS}.
+\item K(B) rodo „Laisvų vietų nebėra.“, iš naujo nuskaito \code{GET /sessions/512} ir rodo \code{freeSeats = 0}, mygtukas „Rezervuoti“ išjungiamas.
+\item Papildoma apsauga: dalinis unikalus indeksas (užsiėmimas, dalyvis) aktyvioms rezervacijoms; jei A spaudžia dukart, antra užklausa grąžina \code{200} su ta pačia rezervacija.
+\item Jei K(A) negavo atsakymo (6a), sąsaja patvirtinimo nerodo ir iš naujo nuskaito \code{GET /me/reservations}; kartotinis \code{POST} saugus dėl R4 taisyklės.
+\end{enumerate}
+Tos pačios taisyklės ir užraktas taikomi \code{POST /sessions/\{id\}/participants}, todėl trenerio priskyrimas ir dalyvio rezervacija kartu taip pat neviršija vietų.
+
+\subsection{Turinio parengimas ir užsiėmimo pradžia (PA-15)}
+\begin{enumerate}
+\item G (prisijungęs) gauna \code{GET /player/schedule}: užsiėmimas 512 be parengto turinio.
+\item G $\to$ \code{GET /player/sessions/512/package}; S priskiria aktualią versiją 88, grąžina manifestą su \code{packageHash}.
+\item G atsisiunčia trūkstamus failus (\code{GET /player/media/\{id\}/content}), tikrina \code{sha256}, įrašo į D10.
+\item G $\to$ \code{POST /player/sessions/512/content-status \{ packageHash, ready: true \}}; S nustato \code{contentReady = true}, žurnale \code{content\_ready}, pultui \code{session.content}.
+\item Treneris K atidaro pultą: \code{GET /sessions/512/execution} (\code{allowedCommands = [start]}, \code{stateVersion = 0}), prenumeruoja \code{session:512}.
+\item K $\to$ \code{POST /sessions/512/commands \{ command: "start", baseStateVersion: 0 \}}.
+\item S tikrina R2, būseną, \code{contentReady}, laiko langą; G $\leftarrow$ \code{server.command}; G pradeda 1 etapą, $\to$ \code{player.ack accepted} ir \code{player.stage\_started}.
+\item S: \code{running}, \code{stateVersion = 1}, žurnale \code{session\_started} (su treneriu) ir \code{stage\_started}; K gauna \code{200} ir \code{session.state}.
+\item Jei 6 žingsnio metu turinys neparengtas -- \code{409 CONTENT\_NOT\_READY}, užsiėmimas lieka \code{scheduled}; jei G neatsako per 3~s -- \code{503 PLAYER\_NO\_RESPONSE}.
 \end{enumerate}
 
-\section{Acceptance criteria for this interface document}
-A developer who did not author this document should be able to implement the REST client/server boundaries and player message parsing without asking for undocumented field names or routes. For every operation, OpenAPI must define method, path, auth, role, path/query parameters, request schema, success response schema/status, and error responses. Player messages must define envelope, event names, payload schema, acknowledgement, idempotency, and reconnect behavior. Any unresolved item in the previous section must be decided and recorded before implementation is considered complete.
+\subsection{Ryšio nutrūkimas vykdant ir atkūrimas (PA-15, PA-16, FR-73)}
+\begin{enumerate}
+\item 16:20:00 G siunčia paskutinį \code{player.status} (etapas 3, liko 40~s). Tinklas nutrūksta.
+\item G užbaigia 3 etapą iš D10 (iki 16:20:40), kaupia \code{stage\_ended (offline\_completed)}, naujo etapo nepradeda, ekrane rodo laukimo pranešimą.
+\item 16:20:15 J-2: 15~s be pranešimų $\to$ per $\le$ 5~s \code{offline}, \code{connectionRestored = false}, žurnale \code{connection\_lost} (etapas 3, \code{coach = null}); administratoriams \code{alert.connection\_lost}; pultui \code{session.state} (\code{allowedCommands = [end]}).
+\item Budintis darbuotojas atidaro \code{GET /admin/incidents?open=true}, mato užsiėmimą, erdvę, laiką, etapą ir grotuvo duomenis, tikrina įrangą.
+\item 16:23 G prisijungia: \code{player.hello} su \code{playerState = waiting}, \code{stageCompleted = true}, \code{bufferedEvents}. S įrašo sukauptus įvykius, \code{connectionRestored = true}, \code{connection\_restored}, siunčia \code{alert.connection\_restored} ir \code{session.state} (\code{allowedCommands = [resume, end]}).
+\item Treneris \code{resume}: G pradeda 4 etapą, \code{ack accepted}; S: \code{running}, žurnale \code{session\_resumed}. Arba treneris \code{end}: \code{completed}.
+\end{enumerate}
+
+\subsection{Programos pakeitimas po turinio parengimo (FR-33, NFR-18)}
+\begin{enumerate}
+\item Užsiėmimo 512 turinys parengtas su versija 88. Treneris $\to$ \code{POST /programs/7/versions}.
+\item S sukuria versiją 89; užsiėmimui 512 (\code{scheduled}) \code{programVersionId = 89}, \code{contentReady = false}; žurnale \code{content\_invalidated}; G $\leftarrow$ \code{server.content\_invalidated}.
+\item G kartoja parengimą su nauju \code{packageHash}. Jei G atsiųstų seną maišą -- \code{409 CONTENT\_OUTDATED}.
+\item Jei užsiėmimas jau vykdomas -- jo versija nekeičiama, invalidacija nesiunčiama.
+\end{enumerate}
+
+\subsection{Užsiėmimo atšaukimas (PA-08, FR-41)}
+\begin{enumerate}
+\item Treneris $\to$ \code{POST /sessions/512/cancel}. S tikrina R2/teises ir kad užsiėmimas \code{scheduled} ir neprasidėjęs.
+\item Viena transakcija: \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled}, laiškai L-3 įrašomi į eilę.
+\item G $\leftarrow$ \code{server.schedule\_changed}; J-4 išsiunčia laiškus; J-3 atšauktoms rezervacijoms priminimų nesiunčia.
+\end{enumerate}
+
+%======================================================================
+\section{Atsekamumas}\label{sec:atsekamumas}
+\subsection{Funkciniai reikalavimai ir operacijos}
+\begingroup\small
+\begin{longtable}{@{}p{0.08\textwidth}p{0.62\textwidth}p{0.22\textwidth}@{}}
+\toprule\textbf{FR} & \textbf{Operacijos / sąsajos dalis} & \textbf{PA}\\\midrule\endhead
+FR-01 & \code{POST /auth/register} & PA-01\\
+FR-02 & \code{POST /auth/login}, \code{/auth/refresh}, \code{/auth/logout} & PA-01\\
+FR-03 & \code{POST /auth/password-reset}, \code{/confirm}; L-1 & PA-01\\
+FR-04 & \code{GET /me} & PA-01\\
+FR-05 & \code{PATCH /me}, \code{PUT /me/password} & PA-01\\
+FR-06 & \ref{sec:rbac} skyrius (visos operacijos) & PA-01, PA-02\\
+FR-07 & \code{POST /admin/users} & PA-02\\
+FR-08 & \code{PATCH /admin/users/\{userId\}} & PA-02\\
+FR-09 & \code{POST /admin/users/\{userId\}/deactivate}, \code{/activate} & PA-02\\
+FR-10 & \code{GET /admin/users} & PA-02\\
+FR-11 & \code{GET /admin/users/\{userId\}} & PA-02\\
+FR-12--FR-15 & \code{POST /spaces}, \code{PATCH}, \code{GET}, \code{DELETE /spaces/\{spaceId\}} & PA-03\\
+FR-16 & \code{POST /spaces/\{spaceId\}/devices} & PA-03\\
+FR-17 & \code{PATCH /devices/\{deviceId\}}, \code{PUT /devices/\{deviceId\}/settings}, \code{server.device\_settings} & PA-03\\
+FR-18 & \code{GET /devices/\{deviceId\}}, \code{GET /spaces/\{spaceId\}/devices} & PA-03\\
+FR-19 & \code{DELETE /devices/\{deviceId\}} & PA-03\\
+FR-20 & \code{POST /media} & PA-04\\
+FR-21 & \code{GET /media}, \code{GET /media/\{mediaId\}}, \code{/content} & PA-04\\
+FR-22 & \code{PATCH /media/\{mediaId\}} & PA-04\\
+FR-23 & \code{DELETE /media/\{mediaId\}} & PA-04\\
+FR-24--FR-26 & \code{POST /exercises}, \code{PATCH}, \code{DELETE /exercises/\{exerciseId\}} & PA-04\\
+FR-27 & \code{GET /exercises?q=}, \code{GET /media/\{mediaId\}/content} & PA-04\\
+FR-28 & \code{POST /programs} & PA-05\\
+FR-29 & \code{GET /programs}, \code{GET /programs/\{programId\}} & PA-05\\
+FR-30--FR-33 & \code{POST /programs/\{programId\}/versions} (etapų pridėjimas, eiliškumas, šalinimas, versijavimas) & PA-05\\
+FR-34 & \code{GET /programs/\{programId\}/versions}, \code{/versions/\{versionNumber\}} & PA-05\\
+FR-35 & \code{POST /programs/\{programId\}/archive}, \code{DELETE /programs/\{programId\}} & PA-05\\
+FR-36, FR-37 & \code{POST /sessions} (\code{type} = \code{group}/\code{individual}, \code{mode = coach}) & PA-06\\
+FR-38 & \code{POST /sessions} (\code{mode = virtual}, tik administratorius) & PA-07\\
+FR-39 & \code{PATCH /sessions/\{sessionId\}} & PA-08\\
+FR-40 & L-2, J-4 & PA-08\\
+FR-41 & \code{POST /sessions/\{sessionId\}/cancel}, L-3 & PA-08\\
+FR-42--FR-47 & \code{POST /sessions/\{sessionId\}/commands}: \code{start}, \code{end}, \code{pause}, \code{resume}, \code{skip\_stage}/\code{go\_to\_stage}, \code{adjust\_duration}; \ref{tab:komandos} lentelė & PA-15\\
+FR-48 & \code{GET /sessions/\{sessionId\}/execution}, \code{session.state} & PA-15\\
+FR-49 & Virtualaus trenerio vykdymas grotuve (\ref{sec:grotuvas} sk.) & PA-07, PA-15\\
+FR-50 & \code{GET /sessions} (\code{freeSeats}) & PA-09\\
+FR-51 & \code{POST /sessions/\{sessionId\}/reservations} & PA-09\\
+FR-52 & \code{POST /reservations/\{reservationId\}/cancel} & PA-10\\
+FR-53 & \code{GET /me/reservations} & PA-09\\
+FR-54 & \code{POST /sessions/\{sessionId\}/participants} & PA-11\\
+FR-55 & \code{POST /reservations/\{reservationId\}/remove} & PA-11\\
+FR-56 & \code{GET /sessions/\{sessionId\}/participants}, \code{GET /coach/participants} & PA-11\\
+FR-57 & \code{GET /coach/participants?q=} & PA-11\\
+FR-58 & \code{GET /participants/\{participantId\}/card} & PA-11\\
+FR-59 & \code{GET}, \code{PUT /sessions/\{sessionId\}/attendance} & PA-12\\
+FR-60 & \code{GET /me/attendance}, \code{GET /coach/attendance} & PA-12\\
+FR-61 & J-3, L-4 & PA-18\\
+FR-62 & \code{POST}, \code{GET /participants/\{participantId\}/assessments} & PA-13\\
+FR-63, FR-64 & \code{POST /personal-programs}, \code{PATCH /personal-programs/\{programId\}} & PA-13\\
+FR-65 & \code{POST /personal-programs/\{programId\}/home-tasks} & PA-13, PA-14\\
+FR-66 & \code{PATCH /personal-programs/\{programId\}}, L-5 & PA-13\\
+FR-67 & \code{PATCH /home-tasks/\{taskId\}}, L-5 & PA-13, PA-14\\
+FR-68 & \code{POST /personal-programs/\{programId\}/complete}, \code{/archive} & PA-13\\
+FR-69 & \code{DELETE /home-tasks/\{taskId\}} & PA-13, PA-14\\
+FR-70 & \code{GET /personal-programs}, \code{GET /me/personal-programs}, \code{GET /me/home-tasks} & PA-13, PA-14\\
+FR-71 & \code{GET /personal-programs/\{programId\}} & PA-13, PA-14\\
+FR-72 & Turinio paketas, \code{/player/media}, grotuvo ekrano rodymas & PA-15\\
+FR-73 & \ref{sec:rysys} poskyris, J-2, \code{GET /admin/incidents}, \code{alert.*} & PA-16\\
+FR-74 & Etapo \code{audioInstructionMediaId}, \code{set\_volume}, \code{mute\_instructions} & PA-15\\
+FR-75 & \code{set\_volume}, \code{mute\_instructions}; prislopinimas -- garso įrangoje (N-2) & PA-15\\
+FR-76 & \code{GET /history/sessions}, \code{/\{sessionId\}}, \code{GET /admin/execution-logs}, grotuvo etapų įvykiai & PA-17\\
+FR-77 & \code{GET /reports/attendance} & PA-17\\
+FR-78 & \code{GET /reports/occupancy} & PA-17\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Nefunkciniai reikalavimai, įgyvendinami sąsajoje}
+\begin{longtable}{@{}p{0.30\textwidth}p{0.64\textwidth}@{}}
+\toprule\textbf{NFR} & \textbf{Kur įgyvendinta}\\\midrule
+NFR-01--NFR-04 & \ref{sec:auth} skyrius (maiša, 90~min, 5 bandymai / 15~min, 8 simboliai, 1~val. nuoroda).\\
+NFR-05, NFR-07, NFR-08 & Administratoriaus žurnalas, \code{/me/data-export}, \code{/me/erasure-request}, \code{/admin/users/\{id\}/erase}, J-6.\\
+NFR-09, NFR-24, NFR-46 & R3, R4 taisyklės ir teisių matrica; tikrinama serveryje.\\
+NFR-10, NFR-16 & Vienas grotuvas erdvėje (\code{PLAYER\_ALREADY\_ASSIGNED}), komandos adresuojamos konkrečios erdvės grotuvui, erdvės laiko sankirta.\\
+NFR-12, NFR-13 & \code{POST /media} (šaltinis, Full HD riba).\\
+NFR-14, NFR-31 & Komandų apdorojimas (\ref{sec:komandos-apdorojimas}), grotuvo laikmatis.\\
+NFR-17, NFR-18 & \ref{sec:rysys} poskyris (3~s / 15~s / 5~s), turinio rengimas, \code{CONTENT\_NOT\_READY}.\\
+NFR-19--NFR-21, NFR-41, NFR-44 & \ref{sec:bendros} skyrius (atsako laikai).\\
+NFR-23, NFR-27, NFR-29 & J-3, L-4, laiškų eilė.\\
+NFR-25 & \ref{sec:seka-vieta} poskyris.\\
+NFR-26 & \code{createdBy}, \code{cancelledBy}, \code{markedBy}, \code{markedAt}, \code{correctedAt}.\\
+NFR-37, NFR-45 & TLS, įrenginio raktas (\ref{sec:grotuvo-auth}).\\
+NFR-40 & Balsas per API neperduodamas ir nesaugomas.\\
+NFR-42, NFR-43, NFR-49, NFR-53 & J-6, rezervacijos netrinamos.\\
+NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Europe/Vilnius}.\\
+\bottomrule
+\end{longtable}
+
+%======================================================================
+\section{Šaltinių neatitikimai ir priimti sprendimai}\label{sec:neatitikimai}
+\begingroup\small
+\begin{longtable}{@{}p{0.06\textwidth}p{0.42\textwidth}p{0.46\textwidth}@{}}
+\toprule\textbf{Nr.} & \textbf{Situacija šaltiniuose} & \textbf{Sprendimas šioje sąsajoje}\\\midrule\endhead
+N-1 & Vizija mini rinkodaros naudotoją; FR-06 apibrėžia tris vaidmenis; poreikių apraše reklama -- plėtinys 20. & Bazinėje API trys vaidmenys; rinkodaros vaidmuo ir reklama neįtraukti.\\
+N-2 & FR-75 reikalauja automatiškai prislopinti foninį garsą, kai treneris kalba; DFD nurodo, kad mikrofonas į siųstuvą patenka aplenkdamas sistemą, NFR-40 draudžia balso įrašus. & API balso neperduoda. Automatinį prislopinimą atlieka garso siųstuvas (S3) aparatūriškai; API suteikia rankinį \code{set\_volume} ir \code{mute\_instructions} (PA-15 alternatyva). Garso įrangos sąrašas -- diegimo dokumentuose (NFR-33).\\
+N-3 & FR-78: užimtumo ataskaitą generuoja administratorius ir treneris; PA-17 ir DFD 7: treneriui -- tik istorija ir lankomumas. & Treneriui leidžiama užimtumo ataskaita tik jo vestiems ar valdytiems užsiėmimams: tenkinamas FR-78 ir neatskleidžiami kitų trenerių duomenys.\\
+N-4 & FR-61 pavyzdys „likus 2 val.“; NFR-23 ir PA-18 -- dieną prieš, 9:00. & Taikoma NFR-23 (konkretesnis, patikrinamas reikalavimas).\\
+N-5 & Klasių diagramoje pratimo medžiaga 0..1; ER -- privaloma. & Taikoma ER: \code{mediaId} privalomas.\\
+N-6 & FR-46 sujungia praleidimą ir perėjimą prie pasirinkto etapo. & Dvi komandos: \code{skip\_stage} (kitas) ir \code{go\_to\_stage} (pasirinktas).\\
+N-7 & FR-30--FR-32 aprašo atskirus etapų veiksmus; FR-33 ir DFD 2 -- kiekvienas pakeitimas kuria versiją. & Vienas išsaugojimas (\code{POST /programs/\{id\}/versions}) = viena versija su visa etapų struktūra.\\
+N-8 & Šaltiniai netikrina erdvės laiko sankirtos. & Atmetama (\code{SPACE\_TIME\_CONFLICT}), nes erdvėje vienas grotuvas (NFR-10, NFR-16).\\
+N-9 & Šaltiniai nenustato, kada leidžiama pradėti užsiėmimą. & Nuo \code{startsAt} $-$ 15~min iki \code{endsAt}; vėliau J-1 jį pažymi neįvykusiu.\\
+N-10 & PA-15 aktorius -- tik treneris. & Administratorius vykdymą tik stebi (\code{allowedCommands = []}).\\
+N-11 & DFD 6.2: pristabdytame -- tęsti, užbaigti ir keisti garsumą. & Nutildymas laikomas garsumo keitimu (PA-15 „reguliuojamas garsumas arba nutildomos“), todėl leidžiamas pristabdytame.\\
+N-12 & Versija saugo ją sukūrusį trenerį, programos savininko ER nėra. & Programą skaito ir naujas versijas kuria bet kuris treneris; kiekvienos versijos autorius išsaugomas (FR-34).\\
+N-13 & PA-14: dalyvis peržiūri programos pratimus; medijos prieiga dalyviams nenurodyta. & Dalyvis gauna tik savo asmeninių programų ir namų užduočių pratimų demonstracijas.\\
+N-14 & Šaltiniai nenurodo ryšio tarp užsiėmimo ir erdvės vietų skaičiaus. & Grupinio užsiėmimo \code{capacity} $\le$ erdvės \code{capacity}.\\
+N-15 & Ankstesnėje sąsajų versijoje: UUID, 30 dienų atnaujinimo žetonas, \code{timeZone} erdvėje, keli pratimo medijos failai, rinkodaros klausimas, neapibrėžta būsenų mašina. & Pakeista pagal ER (integer ID), NFR-02 (90~min neveiklumas), NFR-55 (viena laiko juosta), ER (viena medija) ir gyvavimo ciklus (\ref{sec:vykdymas} sk.).\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Derinimas su duomenų bazės projektu}\label{sec:derinimas}
+Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti (perduodama 2 daliai):
+\begin{itemize}
+\item Įrenginys: įrenginio rakto maiša ir išdavimo laikas.
+\item Mokomoji medžiaga: šaltinis ar licencija (NFR-12), MIME tipas, dydis, plotis, aukštis, \code{sha256}.
+\item Užsiėmimas: \code{stateVersion}, \code{volume}, \code{instructionsMuted}, turinio paketo maiša; faktinė pradžia ir pabaiga gali būti išvedamos iš vykdymo žurnalo.
+\item Vykdymo žurnalas: \code{details} (JSON) ir unikalus grotuvo \code{messageId} pakartotiniam apdorojimui išvengti.
+\item Rezervacija: dalinis unikalus indeksas (\code{užsiėmimas\_id}, \code{dalyvis\_id}) kai \code{būsena = 'aktyvi'}.
+\item Naudotojo paskyra: nesėkmingų prisijungimų skaitiklis, užrakinimo pabaiga, ištrynimo prašymo laikas.
+\item Naujos lentelės: prisijungimo sesijos ir atnaujinimo žetonų maišos, slaptažodžio atkūrimo žetonai, administratoriaus veiksmų žurnalas (NFR-05), laiškų eilė su bandymų skaičiumi.
+\item Asmeninė programa: \code{aprašymas} (yra klasių diagramoje), sukūrimo, keitimo ir uždarymo laikas; Užsiėmimo programa: keitimo laikas.
+\end{itemize}
+
+%======================================================================
+\section{Priėmimo kriterijai ir patikra}\label{sec:priemimas}
+Sąsaja laikoma įgyvendinta, kai:
+\begin{enumerate}
+\item Kiekviena \ref{sec:rest} skyriaus operacija veikia su nurodytais teisių, taisyklių ir klaidų atvejais; kiekvienai klaidai iš operacijos aprašo yra bent vienas automatinis testas (NFR-22).
+\item \code{openapi.yaml} turi kiekvieną šio dokumento operaciją su metodu, keliu, teisėmis (\code{x-required-roles}), šaltiniais (\code{x-requirement-ids}), parametrais, užklausos schema, sėkmės atsakymo schema ir statusu bei klaidų atsakymais; schemos atitinka \ref{sec:dto} skyrių. Tikrinama OpenAPI validatoriumi ir kontrakto testais.
+\item Lygiagretus testas: 50 vienalaikių rezervacijų į užsiėmimą su 10 vietų sukuria lygiai 10 aktyvių rezervacijų, kiti gauna \code{409 NO\_FREE\_SEATS} (NFR-25).
+\item Atjungus grotuvą vykdymo metu: etapas užbaigiamas, naujas nepradedamas, per $\le$ 20~s nuo paskutinio signalo atsiranda žurnalo įrašas ir \code{alert.connection\_lost}; atkūrus ryšį užsiėmimas laukia \code{resume} (NFR-17).
+\item Trenerio komanda pasiekia ekraną ir garsą per $\le$ 0,5~s (NFR-14); neprisijungus grotuvui grąžinama \code{503} per $\le$ 3,5~s.
+\item Bandymas pasiekti kito dalyvio ar kito trenerio dalyvio duomenis grąžina \code{403} arba \code{404} 100~\% testų (NFR-09, NFR-24, NFR-46).
+\item Priminimų testas: rytdienos aktyvios rezervacijos, sukurtos iki 9:00, gauna po vieną L-4; sukurtos vėliau, atšauktos ar atšauktų užsiėmimų -- negauna; dublikatų 0 (NFR-23).
+\item Visi \code{message} tekstai lietuvių kalba, naudotojui nerodomi techniniai kodai (NFR-50).
+\end{enumerate}
 
 \end{document}
