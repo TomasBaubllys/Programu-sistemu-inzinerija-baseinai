@@ -1,0 +1,422 @@
+% Bendrų ir dalyvio ekranų aprašai (E-01--E-04, E-10--E-15). Įterpiama iš naudotojo_sasaja.tex.
+% Eskizai: eskizai/*.png (sugeneruoti iš prototipas/index.html).
+
+\newcommand{\nsEskizas}[1]{\includegraphics[width=0.3\textwidth]{Sistemos Projektas/Naudotojo sąsaja/eskizai/#1.png}}
+
+% ---------------------------------------------------------------------
+\subsubsection{E-01 Prisijungimas}
+
+\textbf{Vaidmuo:} visi. \textbf{PA:} PA-01. \textbf{FR:} FR-02, FR-06.
+\textbf{NFR:} NFR-02. Pradinis sistemos ekranas. Prisijungus atidaromas vaidmens
+pradinis ekranas: dalyviui E-10, treneriui E-30, administratoriui E-40
+(\ref{fig:ns-e01}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-01}\hspace{1cm}\nsEskizas{E-01-klaida}
+\caption{E-01 Prisijungimas: įprastas vaizdas ir neteisingi duomenys}\label{fig:ns-e01}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\caption{E-01 laukai}\label{tab:ns-e01-laukai}\\
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+El. paštas & taip & el. pašto formatas & „Įveskite teisingą el. pašto adresą.“ \\
+Slaptažodis & taip & netuščias; rodomas taškais & „Įveskite slaptažodį.“ \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-01 veiksmai ir būsenos}\label{tab:ns-e01-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+„Prisijungti“ & duomenys teisingi, paskyra aktyvi & atidaromas vaidmens pradinis ekranas \\
+Neteisingi duomenys & el. paštas nerastas arba slaptažodis neteisingas & virš formos „Neteisingas el. paštas arba slaptažodis.“; slaptažodžio laukas išvalomas. Pranešimas nenurodo, kuris laukas klaidingas \\
+Paskyra užrakinta & 5 nesėkmingi bandymai iš eilės (NFR-02) & „Per daug nesėkmingų bandymų. Bandykite dar kartą po 15 min.“; mygtukas neaktyvus iki užrakto pabaigos \\
+Paskyra neaktyvi & paskyra deaktyvuota (FR-09) & „Paskyra neaktyvi. Kreipkitės į administratorių.“ \\
+„Pamiršote slaptažodį?“ & -- & atidaromas E-03 \\
+„Registruotis“ & -- & atidaromas E-02 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-02 Registracija}
+
+\textbf{Vaidmuo:} neprisijungęs naudotojas; registruotis gali tik dalyvis.
+\textbf{PA:} PA-01. \textbf{FR:} FR-01. \textbf{NFR:} NFR-03, NFR-06.
+Trenerio ir administratoriaus paskyras kuria administratorius (E-42)
+(\ref{fig:ns-e02}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-02}\hspace{1cm}\nsEskizas{E-02-klaidos}
+\caption{E-02 Registracija: tuščia forma ir lauko klaidos}\label{fig:ns-e02}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\caption{E-02 laukai}\label{tab:ns-e02-laukai}\\
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+\endhead
+Vardas & taip & 1--50 simbolių: raidės (ir lietuviškos), tarpas, brūkšnelis & „Įveskite vardą.“ \\
+Pavardė & taip & kaip vardo & „Įveskite pavardę.“ \\
+El. paštas & taip & el. pašto formatas; unikalus sistemoje (tikrina serveris) & „Įveskite teisingą el. pašto adresą.“; jei užimtas -- „Paskyra su šiuo el. paštu jau yra. Prisijunkite arba atkurkite slaptažodį.“ \\
+Telefonas & ne & formatas +370 ir 8 skaitmenys; tarpai leidžiami & „Įveskite numerį formatu +370 6xx xxxxx.“ \\
+Slaptažodis & taip & bent 8 simboliai; ne iš dažnų slaptažodžių sąrašo (NFR-03) & „Slaptažodis per trumpas: reikia bent 8 simbolių.“ arba „Šis slaptažodis per dažnai naudojamas. Sugalvokite kitą.“ \\
+Pakartokite slaptažodį & taip & sutampa su slaptažodžiu & „Slaptažodžiai nesutampa.“ \\
+Sutikimas su privatumo politika & taip & pažymėtas (NFR-06); nuoroda atidaro politikos tekstą & „Norint registruotis, reikia sutikti su privatumo politika.“ \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-02 veiksmai ir būsenos}\label{tab:ns-e02-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+„Registruotis“ & visi laukai teisingi & sukuriama dalyvio paskyra; atidaromas E-01 su pranešimu „Paskyra sukurta. Prisijunkite.“ \\
+Lauko klaidos & bent vienas laukas neteisingas & klaidos po laukais, žymeklis pirmame klaidingame lauke; paskyra nesukuriama; įvesti duomenys, išskyrus slaptažodžius, išlieka \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-03 Slaptažodžio atkūrimas}
+
+\textbf{Vaidmuo:} visi. \textbf{PA:} PA-01. \textbf{FR:} FR-03.
+\textbf{NFR:} NFR-03, NFR-04. Ekranas turi tris būsenas: užklausą, pranešimą apie
+išsiųstą nuorodą ir naujo slaptažodžio formą, kuri atidaroma iš laiško L-01
+(\ref{fig:ns-e03}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-03}\hfill\nsEskizas{E-03-issiusta}\hfill\nsEskizas{E-03-naujas}
+\caption{E-03 Slaptažodžio atkūrimas: užklausa, nuoroda išsiųsta, naujas slaptažodis}\label{fig:ns-e03}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\caption{E-03 laukai}\label{tab:ns-e03-laukai}\\
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+El. paštas & taip & el. pašto formatas & „Įveskite teisingą el. pašto adresą.“ \\
+Naujas slaptažodis & taip & kaip E-02 (NFR-03) & kaip E-02 \\
+Pakartokite slaptažodį & taip & sutampa & „Slaptažodžiai nesutampa.“ \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-03 veiksmai ir būsenos}\label{tab:ns-e03-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endhead
+„Siųsti nuorodą“ & el. paštas teisingo formato & visada tas pats atsakymas „Jei paskyra su šiuo el. paštu yra, išsiuntėme nuorodą. Ji galioja 1 valandą.“ Laiškas L-01 siunčiamas tik tada, kai paskyra yra; taip neatskleidžiama, ar paskyra egzistuoja \\
+„Siųsti dar kartą“ & -- & išsiunčiama nauja nuoroda; ankstesnė nebegalioja \\
+Atidaryta nuoroda & nuoroda galioja ir nepanaudota & naujo slaptažodžio forma \\
+Nuoroda negalioja & praėjo 1 val. arba nuoroda jau panaudota (NFR-04) & vietoje formos „Nuoroda nebegalioja. Paprašykite naujos.“ ir mygtukas „Siųsti naują nuorodą“ (atidaro E-03) \\
+„Išsaugoti slaptažodį“ & laukai teisingi & slaptažodis pakeičiamas, nuoroda nebegalioja; atidaromas E-01 su pranešimu „Slaptažodis pakeistas. Prisijunkite.“ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-04 Mano profilis}
+
+\textbf{Vaidmuo:} visi. \textbf{PA:} PA-01. \textbf{FR:} FR-04, FR-05.
+\textbf{NFR:} NFR-03, NFR-09. Naudotojas peržiūri ir keičia savo duomenis.
+Rodomi laukai priklauso nuo vaidmens: dalyvis turi dalyvio profilio laukus,
+treneris -- aprašymą, administratorius -- tik bendrus laukus. Čia pat
+keičiamas slaptažodis ir atsijungiama (\ref{fig:ns-e04}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-04}
+\caption{E-04 Mano profilis (dalyvio)}\label{fig:ns-e04}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\caption{E-04 laukai}\label{tab:ns-e04-laukai}\\
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Laukas} & \textbf{Privalomas} & \textbf{Taisyklė} & \textbf{Klaidos pranešimas} \\
+\midrule
+\endhead
+Vardas, pavardė & taip & kaip E-02 & kaip E-02 \\
+El. paštas & -- & tik rodomas; keičia administratorius (E-42) & -- \\
+Vaidmuo & -- & tik rodomas žyma (FR-06) & -- \\
+Telefonas & ne & kaip E-02 & kaip E-02 \\
+Gimimo data (dalyvis) & ne & data, ne vėlesnė nei šiandien & „Gimimo data negali būti ateityje.“ \\
+Plaukimo lygis (dalyvis) & ne & sąrašas: „Nemoku plaukti“, „Pradedantysis“, „Vidutinis“, „Pažengęs“ & -- \\
+Tikslai (dalyvis) & ne & iki 500 simbolių & „Tekstas per ilgas: daugiausia 500 simbolių.“ \\
+Pastabos treneriui (dalyvis) & ne & iki 500 simbolių; mato tik dalyvis, jo užsiėmimų treneriai ir administratorius (NFR-09) & kaip „Tikslai“ \\
+Aprašymas (treneris) & ne & iki 1000 simbolių & „Tekstas per ilgas: daugiausia 1000 simbolių.“ \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-04 veiksmai ir būsenos}\label{tab:ns-e04-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endhead
+„Išsaugoti“ & yra pakeitimų, laukai teisingi & „Pakeitimai išsaugoti.“; mygtukas neaktyvus, kol nėra pakeitimų \\
+Išėjimas neišsaugojus & yra neišsaugotų pakeitimų & patvirtinimo langas „Išeiti neišsaugojus pakeitimų?“ su „Išeiti“ ir „Likti“ \\
+„Keisti slaptažodį“ & -- & langas su laukais „Dabartinis slaptažodis“, „Naujas slaptažodis“ (NFR-03) ir „Pakartokite“; neteisingas dabartinis -- „Dabartinis slaptažodis neteisingas.“; sėkmė -- „Slaptažodis pakeistas.“ \\
+„Atsijungti“ & -- & sesija baigiama, atidaromas E-01 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-10 Tvarkaraštis}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-09. \textbf{FR:} FR-50.
+\textbf{NFR:} NFR-19, NFR-28. Pradinis dalyvio ekranas: užsiėmimai pasirinktai
+dienai ir laisvų vietų skaičius (\ref{fig:ns-e10}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-10}\hspace{1cm}\nsEskizas{E-10-tuscias}
+\caption{E-10 Tvarkaraštis: įprastas vaizdas ir tuščia būsena}\label{fig:ns-e10}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-10 elementai}\label{tab:ns-e10-elementai}\\
+\toprule
+\textbf{Elementas} & \textbf{Turinys ir taisyklės} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Elementas} & \textbf{Turinys ir taisyklės} \\
+\midrule
+\endhead
+Filtrai & Erdvė (visos, Baseinas, Salė), treneris (visi, trenerių sąrašas, „Virtualus treneris“), tipas (visi, grupiniai, individualūs). Pasirinkimai išlieka, kol dalyvis grįžta į ekraną toje pačioje sesijoje. \\
+Dienų juosta & 7 savaitės dienos nuo pirmadienio; numatyta šiandiena; ankstesnės nei šiandien dienos neaktyvios; braukiant pereinama į kitą savaitę. \\
+Sąrašas & Pasirinktos dienos neatšaukti ir dar nesibaigę užsiėmimai, surikiuoti pagal pradžią. Eilutėje: pradžios laikas, trukmė, pavadinimas, erdvė, treneris arba „Virtualus treneris“, žyma. \\
+Žyma & „\textit{N} laisvos vietos“ (\textit{N} = vietų skaičius $-$ aktyvios rezervacijos, FR-50); „Vietų nėra“, kai \textit{N} = 0; „Užsiregistravęs“, kai dalyvis turi aktyvią rezervaciją; „Prasidėjo“, kai užsiėmimas jau vyksta. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-10 veiksmai ir būsenos}\label{tab:ns-e10-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+Paspaustas užsiėmimas & -- & atidaromas E-11 \\
+Tuščia & pagal filtrus dieną užsiėmimų nėra & „Gruodžio 6 d. pagal pasirinktus filtrus užsiėmimų nėra.“ ir mygtukas „Išvalyti filtrus“ \\
+Kraunama & laukiama serverio atsakymo & pilki eilučių kontūrai; tvarkaraštis turi užsikrauti per 2 s (NFR-19) \\
+Laisvų vietų skaičius & -- & atnaujinamas atidarant ekraną ir į jį grįžus; galutinai vietas tikrina serveris rezervuojant (E-11) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-11 Užsiėmimo informacija}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-09. \textbf{FR:} FR-51.
+\textbf{NFR:} NFR-20, NFR-25, NFR-28. Užsiėmimo duomenys ir vietos rezervavimas.
+Ekrano apačioje yra vienas pagrindinis mygtukas, kurio būsena priklauso nuo
+užsiėmimo ir dalyvio (\ref{fig:ns-e11}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-11}\hfill\nsEskizas{E-11-rezervuota}\hfill\nsEskizas{E-11-nera-vietu}
+\caption{E-11 Užsiėmimo informacija: galima rezervuoti, vieta rezervuota, vietų nebėra}\label{fig:ns-e11}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-11 elementai}\label{tab:ns-e11-elementai}\\
+\toprule
+\textbf{Elementas} & \textbf{Turinys ir taisyklės} \\
+\midrule
+Duomenys & Pavadinimas, data su savaitės diena, laikas (pradžia--pabaiga), erdvė, tipas („Grupinis“ arba „Individuali pamoka“), treneris arba „Virtualus treneris“, laisvos vietos „\textit{N} iš \textit{M}“. \\
+Pagrindinis mygtukas & „Rezervuoti“ arba, kai rezervuoti negalima, neaktyvus mygtukas su priežastimi (žr. \ref{tab:ns-e11-veiksmai}~lentelę). \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-11 veiksmai ir būsenos}\label{tab:ns-e11-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endhead
+„Rezervuoti“ aktyvus & paskyra aktyvi; užsiėmimas neprasidėjo ir neatšauktas; dalyvis neturi aktyvios šio užsiėmimo rezervacijos; yra laisvų vietų & -- \\
+Rezervacija pavyko & serveris sukūrė rezervaciją & žalia juosta „Vieta rezervuota. Priminimą gausite el. paštu dieną prieš užsiėmimą.“; laisvų vietų sumažėja vienetu; mygtuko vietoje žyma „Jūs užsiregistravę“ ir mygtukas „Mano rezervacijos“ (PA-09, 7 žingsnis) \\
+Vietų nebėra (PA-09, 5a) & serveris atmetė rezervaciją, nes vietų nebeliko & raudona juosta „Laisvų vietų nebėra. Paskutinę vietą ką tik užėmė kitas dalyvis.“; vietų skaičius atnaujinamas į 0; neaktyvus mygtukas „Vietų nėra“. Jei vietų nebuvo jau atidarant ekraną, juosta nerodoma \\
+Prasidėjo ar atšauktas (5b) & užsiėmimas prasidėjo arba atšauktas & neaktyvus mygtukas „Užsiėmimas jau prasidėjo“ arba „Užsiėmimas atšauktas“; duomenys atnaujinami \\
+Jau užsiregistravęs (5d) & dalyvis turi aktyvią rezervaciją & žyma „Jūs užsiregistravę“ ir mygtukas „Mano rezervacijos“; antra rezervacija nekuriama \\
+Paskyra neaktyvi ar sesija baigėsi (5c) & -- & paskyra neaktyvi -- „Paskyra neaktyvi. Kreipkitės į administratorių.“; sesija baigėsi -- bendroji sesijos taisyklė \\
+Išsaugoti nepavyko (6a) & ryšio ar serverio klaida & „Nepavyko rezervuoti. Patikrinkite „Mano rezervacijos“ ir bandykite dar kartą.“; patvirtinimas nerodomas \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\paragraph{Paskutinė vieta rezervuojama vienu metu.} Du dalyviai, A ir B, mato
+tą patį užsiėmimą su viena laisva vieta ir beveik kartu paspaudžia
+„Rezervuoti“. Serveris vietų patikrą ir rezervacijos įrašymą atlieka vienu
+nedalomu veiksmu (NFR-25, PA-09 veiklos diagrama), todėl vietą gauna tas, kurio
+užklausa apdorota pirma, pavyzdžiui, A. Dalyvis A mato būseną „Rezervacija
+pavyko“ ir „0 iš \textit{M}“. Dalyvis B mato būseną „Vietų nebėra“ su
+paaiškinimu, kad vietą ką tik užėmė kitas dalyvis; jo rezervacija nesukurta.
+Nė vienam dalyviui nerodomas klaidingas patvirtinimas, nes sąsaja sėkmę rodo
+tik gavusi serverio atsakymą. Kiti dalyviai naują vietų skaičių pamato atidarę
+arba atnaujinę tvarkaraštį.
+
+% ---------------------------------------------------------------------
+\subsubsection{E-12 Mano rezervacijos}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-09, PA-10. \textbf{FR:} FR-52, FR-53.
+Būsimos ir ankstesnės dalyvio rezervacijos bei jų atšaukimas
+(\ref{fig:ns-e12}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-12}\hfill\nsEskizas{E-12-atsaukti}\hfill\nsEskizas{E-12-istorija}
+\caption{E-12 Mano rezervacijos: būsimos, atšaukimo patvirtinimas, istorija}\label{fig:ns-e12}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-12 elementai}\label{tab:ns-e12-elementai}\\
+\toprule
+\textbf{Elementas} & \textbf{Turinys ir taisyklės} \\
+\midrule
+Skirtukas „Būsimos“ & Aktyvios rezervacijos į dar nesibaigusius užsiėmimus, artimiausia viršuje. Kortelėje: pavadinimas, data, laikas, erdvė, treneris, būsena „Aktyvi“; mygtukas „Atšaukti“ rodomas tik tol, kol užsiėmimas neprasidėjo. \\
+Skirtukas „Istorija“ & Užbaigtos, atšauktos ir pašalintos rezervacijos, naujausia viršuje. Prie atšauktos nurodoma priežastis („atšaukė dalyvis“, „užsiėmimas atšauktas“), prie pašalintos -- kas pašalino. „Užbaigta“ reiškia, kad užsiėmimas pasibaigė, o ne kad dalyvis jame dalyvavo; dalyvavimas rodomas E-13. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{E-12 veiksmai ir būsenos}\label{tab:ns-e12-veiksmai}\\
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas ar būsena} & \textbf{Sąlyga} & \textbf{Ką rodo sąsaja} \\
+\midrule
+\endhead
+„Atšaukti“ & rezervacija aktyvi, užsiėmimas neprasidėjo & patvirtinimo langas: „Atšaukti rezervaciją?“, užsiėmimo pavadinimas ir laikas, „Jūsų vieta atsilaisvins kitiems dalyviams.“; mygtukai „Atšaukti rezervaciją“ ir „Grįžti“ \\
+Atšaukimas patvirtintas & serveris atšaukė rezervaciją & kortelė pereina į „Istoriją“ su būsena „Atšaukta“; pranešimas „Rezervacija atšaukta.“ \\
+Užsiėmimas jau prasidėjo & prasidėjo, kol dalyvis tvirtino & „Užsiėmimas jau prasidėjo, rezervacijos atšaukti nebegalima.“; mygtukas „Atšaukti“ dingsta \\
+Rezervacija jau neaktyvi & ją atšaukė ar pašalino kitas veiksmas & „Ši rezervacija jau atšaukta.“ arba „Treneris jus pašalino iš šio užsiėmimo.“; sąrašas atnaujinamas \\
+Tuščia & nėra būsimų rezervacijų & „Neturite būsimų rezervacijų.“ ir mygtukas „Atidaryti tvarkaraštį“ (E-10); tuščioje istorijoje -- „Rezervacijų istorija tuščia.“ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-13 Mano lankomumas}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-12. \textbf{FR:} FR-60.
+\textbf{NFR:} NFR-43. Dalyvio faktinio lankomumo istorija (\ref{fig:ns-e13}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-13}
+\caption{E-13 Mano lankomumas}\label{fig:ns-e13}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-13 elementai ir būsenos}\label{tab:ns-e13}\\
+\toprule
+\textbf{Elementas ar būsena} & \textbf{Turinys ir taisyklės} \\
+\midrule
+Laikotarpis & „Paskutinis mėnuo“, „Paskutiniai 3 mėnesiai“ (numatytas), „Šie metai“, „Pasirinkti datas“. \\
+Sąrašas & Pasibaigę užsiėmimai, į kuriuos dalyvis turėjo neatšauktą ir nepašalintą rezervaciją, naujausi viršuje: data, savaitės diena, pavadinimas, erdvė, treneris ir žyma. \\
+Žyma & „Dalyvavo“, „Nedalyvavo“ arba „Nepažymėta“. „Nepažymėta“ nereiškia „nedalyvavo“: treneris lankomumo dar nepažymėjo (PA-12). Jei treneris žymą pataisė, rodoma naujausia reikšmė. Žyma perteikiama tekstu, ne vien spalva. \\
+Tuščia & „Pasirinktu laikotarpiu lankomumo įrašų nėra.“ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-14 Mano programos}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-14. \textbf{FR:} FR-70.
+\textbf{NFR:} NFR-30. Dalyvio asmeninių programų sąrašas
+(\ref{fig:ns-e14}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-14}\hspace{1cm}\nsEskizas{E-14-tuscias}
+\caption{E-14 Mano programos: sąrašas ir tuščia būsena}\label{fig:ns-e14}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-14 elementai ir būsenos}\label{tab:ns-e14}\\
+\toprule
+\textbf{Elementas ar būsena} & \textbf{Turinys ir taisyklės} \\
+\midrule
+Galiojančios & Galiojančios programos (gali būti kelios, jei jas sudarė skirtingi treneriai). Kortelėje: pavadinimas, treneris, paskutinio pakeitimo data, pratimų ir namų užduočių skaičius. Paspaudus atidaromas E-15. \\
+Ankstesnės & Užbaigtos ir archyvuotos programos su būsena ir data; jas taip pat galima atidaryti. \\
+Tuščia (PA-14, 3a) & „Asmeninės programos dar neturite. Ją sudaro treneris po individualaus įvertinimo.“ ir mygtukas „Rasti individualią pamoką“, atidarantis E-10 su filtru „Individualūs“. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsubsection{E-15 Asmeninė programa}
+
+\textbf{Vaidmuo:} dalyvis. \textbf{PA:} PA-14. \textbf{FR:} FR-63, FR-64, FR-65,
+FR-71. \textbf{NFR:} NFR-11, NFR-30. Programos turinys, tik peržiūra. Programą
+keičia treneris (E-38); dalyvis, atidaręs ekraną, visada mato naujausią versiją
+(FR-66) (\ref{fig:ns-e15}~pav.).
+
+\begin{figure}[H]
+\centering
+\nsEskizas{E-15}
+\caption{E-15 Asmeninė programa}\label{fig:ns-e15}
+\end{figure}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\caption{E-15 elementai ir būsenos}\label{tab:ns-e15}\\
+\toprule
+\textbf{Elementas ar būsena} & \textbf{Turinys ir taisyklės} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Elementas ar būsena} & \textbf{Turinys ir taisyklės} \\
+\midrule
+\endhead
+Antraštė & Pavadinimas, treneris, paskutinio pakeitimo data; jei programa ne galiojanti -- žyma „Užbaigta“ arba „Archyvuota“. \\
+Pasiruošimo rekomendacijos & Trenerio tekstas (FR-64). Jei jų nėra -- „Rekomendacijų nėra.“ \\
+Pratimai & Trenerio nustatyta eile: demonstracijos langelis, pavadinimas, „\textit{S} serijos $\times$ \textit{P} kartai“. Paspaudus langelį, demonstracija atidaroma per visą ekraną per 3 s (NFR-11); nepavykus -- „Vaizdo įrašo nepavyko įkelti. Bandykite dar kartą.“ \\
+Namų užduotys & Pratimas, aprašymas ir terminas (FR-65); praėjus terminui -- žyma „Terminas praėjo“. Jei užduočių nėra -- „Namų užduočių nėra.“ \\
+Programa pakeista & Dalyvis gauna laišką L-05; atidaręs ekraną mato naują turinį ir naują pakeitimo datą. \\
+Neturi teisės (PA-14, 2a) & Bendroji prieigos taisyklė: „Puslapis nerastas arba neturite teisės jo matyti.“ \\
+\bottomrule
+\end{longtable}
+\endgroup
