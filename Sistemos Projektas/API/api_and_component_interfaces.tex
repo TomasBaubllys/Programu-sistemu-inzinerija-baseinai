@@ -1,51 +1,14 @@
-\documentclass[a4paper,11pt]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[provide=*]{babel}
-\babelprovide[main, import]{lithuanian}
-\usepackage{geometry}
-\geometry{margin=2.2cm}
-\usepackage{longtable,booktabs,array,enumitem,xcolor,listings}
-\usepackage{hyperref,xurl}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
-\setlist{nosep}
-\setlength{\LTpre}{4pt}\setlength{\LTpost}{6pt}
-\lstdefinestyle{json}{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
-  frame=single,framerule=0.3pt,rulecolor=\color{gray},
-  literate={ą}{{\k{a}}}1 {č}{{\v{c}}}1 {ę}{{\k{e}}}1 {ė}{{\.{e}}}1 {į}{{\k{i}}}1
-           {š}{{\v{s}}}1 {ų}{{\k{u}}}1 {ū}{{\={u}}}1 {ž}{{\v{z}}}1
-           {Ą}{{\k{A}}}1 {Č}{{\v{C}}}1 {Ę}{{\k{E}}}1 {Ė}{{\.{E}}}1 {Į}{{\k{I}}}1
-           {Š}{{\v{S}}}1 {Ų}{{\k{U}}}1 {Ū}{{\={U}}}1 {Ž}{{\v{Z}}}1 {–}{{--}}1}
-\lstset{style=json}
-\newcommand{\codeus}{\textunderscore\allowbreak}
-\newcommand{\codesl}{/\allowbreak}
-\newcommand{\code}[1]{{\ttfamily\let\_\codeus #1}}
-\sloppy\setlength{\emergencystretch}{3em}
-% Operacijos antraštė: metodas, kelias, teisės, šaltiniai
-\newcommand{\op}[4]{\par\bigskip\noindent\colorbox{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\texttt{\textbf{#1}~#2}}}\par\nopagebreak
-  \noindent{\small\textit{Teisės:} #3.\quad\textit{Šaltiniai:} #4.}\par\nopagebreak\smallskip}
-\newcommand{\oprow}[2]{\noindent\hangindent=1.2em\hangafter=1\textbf{#1:} #2\par}
-\newcommand{\Sx}{\textsuperscript{[S]}}
-\newcommand{\Src}{\textsuperscript{[Š]}}
-
-\title{API ir komponentų sąsajų specifikacija\\\large Individualių ir grupinių užsiėmimų valdymo sistema\\\normalsize Sistemos projekto 4 dalis}
-\author{Tomas Baublys}
-\date{2026 m. lapkričio 29 d.}
-
-\begin{document}
-\maketitle
-\tableofcontents
-\clearpage
-
 %======================================================================
-\section{Paskirtis, apimtis ir šaltiniai}\label{sec:paskirtis}
+% API ir komponentų sąsajos. Įterpiama į main.tex: \chapter{...} \input{...}
+%======================================================================
+Šiame skyriuje apibrėžiamos visos sistemos programinės sąsajos tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos, realaus laiko pranešimai ir jų eiliškumas. HTTP API dalis papildomai pateikiama „OpenAPI“ formatu (\code{openapi.yaml}).
 
-Šis dokumentas yra sistemos projekto 4 dalis („API ir komponentų sąsajos“). Jis apibrėžia visas programines sąsajas tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestį, išvestį, duomenų perdavimo objektus (DTO), prieigos teises, klaidas, realaus laiko pranešimus ir jų eiliškumą. HTTP API dalis papildomai pateikiama „OpenAPI“ formatu (\code{openapi.yaml}).
+\section{Paskirtis, apimtis ir šaltiniai}\label{api:paskirtis}
 
-\textbf{Baigtumo kriterijus.} Programuotojas, nerengęs šio dokumento, pagal jį gali suskaidyti kiekvieną scenarijų į programavimo užduotis ir nustatyti laukiamą rezultatą sėkmės ir klaidų atvejais, neklausdamas autoriaus apie maršrutus, laukų pavadinimus, tipus, ribas, teises, būsenas ar klaidų kodus. Jei kuriant paaiškėja trūkstamas sprendimas, jis įrašomas į šį dokumentą (\ref{sec:neatitikimai} skyrius), o ne priimamas tik kode.
+\textbf{Baigtumo kriterijus.} Programuotojas, nerengęs šio skyriaus, pagal jį gali suskaidyti kiekvieną scenarijų į programavimo užduotis ir nustatyti laukiamą rezultatą sėkmės ir klaidų atvejais, neklausdamas autoriaus apie maršrutus, laukų pavadinimus, tipus, ribas, teises, būsenas ar klaidų kodus. Jei kuriant paaiškėja trūkstamas sprendimas, jis įrašomas į šį skyrių (\ref{api:neatitikimai} poskyris), o ne priimamas tik kode.
 
 \subsection{Šaltiniai}
-Dokumentas grindžiamas ankstesniais projekto dokumentais; jų identifikatoriai ir terminai išlaikomi nepakeisti.
+Sąsajos grindžiamos ankstesniais projekto dokumentais; jų identifikatoriai ir terminai išlaikomi nepakeisti.
 \begin{longtable}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
 \toprule
 \textbf{Dokumentas} & \textbf{Kas iš jo naudojama}\\\midrule
@@ -60,20 +23,20 @@ Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, iš
 \subsection{Taisyklių kilmės žymėjimas}
 \begin{itemize}
 \item \Src{} -- \textbf{šaltinio taisyklė}: tiesiogiai išplaukia iš FR, NFR, PA, ER, DFD ar gyvavimo ciklų; nurodomas šaltinis.
-\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (maršrutas, lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame dokumente \emph{priimtas} ir galioja; jo keitimas daromas tik keičiant šį dokumentą. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{sec:neatitikimai} skyriuje.
+\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (maršrutas, lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame skyriuje \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį skyrių. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
 \end{itemize}
-Šis dokumentas yra norminis. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis dokumentas, o OpenAPI failas taisomas. Ankstesnė angliška sąsajų versija ir jos \code{openapi.yaml} šiuo dokumentu pakeičiamos.
+Šis skyrius yra norminis sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis skyrius, o OpenAPI failas taisomas.
 
 \subsection{Ryšys su kitomis projekto dalimis}
 \begin{itemize}
-\item \textbf{Architektūra ir diegimas (1 dalis):} komponentai ir jų diegimas (\ref{sec:komponentai} skyrius) atitinka vizijoje numatytą architektūrą; jei 1 dalyje bus pasirinktas kitoks diegimas, keičiasi tik adresai, o ne operacijų sutartys.
-\item \textbf{Duomenų bazė (2 dalis):} DTO nėra lentelės. DTO laukų atitiktis ER atributams nurodyta \ref{sec:dto} skyriuje, o papildomi saugojimo poreikiai, kurių ER neturi, išvardyti \ref{sec:derinimas} poskyryje.
-\item \textbf{Naudotojo sąsaja (3 dalis):} kiekvienas ekrano veiksmas kviečia šiame dokumente aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{sec:klaidos} skyriuje.
-\item \textbf{Verslo logika ir atsekamumas (5 dalis):} būsenų perėjimai \ref{sec:vykdymas} skyriuje sutampa su gyvavimo ciklų diagramomis; FR ir PA susiejimas su operacijomis (\ref{sec:atsekamumas} skyrius) perduodamas į bendrą atsekamumo matricą.
+\item \textbf{Architektūra ir komponentai:} komponentai ir jų sąsajos (\ref{api:komponentai} poskyris) atitinka architektūros ir komponentų skyriuose bei vizijoje numatytą architektūrą; jei bus pasirinktas kitoks diegimas, keičiasi tik adresai, o ne operacijų sutartys.
+\item \textbf{Duomenų modelis:} DTO nėra lentelės. DTO laukų atitiktis ER atributams nurodyta \ref{api:dto} poskyryje, o papildomi saugojimo poreikiai, kurių ER neturi, išvardyti \ref{api:derinimas} poskyryje.
+\item \textbf{Naudotojo sąsaja:} kiekvienas ekrano veiksmas kviečia šiame skyriuje aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{api:klaidos} poskyryje.
+\item \textbf{Sistemos elgsena ir atsekamumas:} būsenų perėjimai \ref{api:vykdymas} poskyryje sutampa su gyvavimo ciklų diagramomis; FR ir PA susiejimas su operacijomis (\ref{api:atsekamumas} poskyris) perduodamas į bendrą atsekamumo matricą.
 \end{itemize}
 
 %======================================================================
-\section{Komponentai ir sąsajos}\label{sec:komponentai}
+\section{Komponentai ir sąsajos}\label{api:komponentai}
 
 \begin{longtable}{@{}p{0.24\textwidth}p{0.70\textwidth}@{}}
 \toprule
@@ -91,19 +54,19 @@ El. pašto paslauga & Išorinis laiškų siuntimo tiekėjas, pasiekiamas per ser
 
 \begin{longtable}{@{}p{0.07\textwidth}p{0.25\textwidth}p{0.27\textwidth}p{0.33\textwidth}@{}}
 \toprule
-\textbf{ID} & \textbf{Tarp} & \textbf{Protokolas} & \textbf{Paskirtis, skyrius}\\\midrule
-IF-1 & Klientas $\to$ serveris & HTTPS REST, \code{/api/v1}, JWT & Visos naudotojų operacijos (\ref{sec:rest} sk.).\\
-IF-2 & Serveris $\leftrightarrow$ klientas & WSS, \code{/ws/client}, JWT & Valdymo pulto būsena realiuoju laiku, perspėjimai administratoriui (\ref{sec:wsclient} sk.).\\
-IF-3 & Grotuvas $\to$ serveris & HTTPS REST, \code{/api/v1/player}, įrenginio raktas & Tvarkaraštis, turinio paketai, medija, turinio parengtumas (\ref{sec:grotuvas} sk.).\\
-IF-4 & Serveris $\leftrightarrow$ grotuvas & WSS, \code{/ws/player}, įrenginio raktas & Komandos, patvirtinimai, būsenos signalas kas 3~s (\ref{sec:grotuvas} sk.).\\
+\textbf{ID} & \textbf{Tarp} & \textbf{Protokolas} & \textbf{Paskirtis, poskyris}\\\midrule
+IF-1 & Klientas $\to$ serveris & HTTPS REST, \code{/api/v1}, JWT & Visos naudotojų operacijos (\ref{api:rest} posk.).\\
+IF-2 & Serveris $\leftrightarrow$ klientas & WSS, \code{/ws/client}, JWT & Valdymo pulto būsena realiuoju laiku, perspėjimai administratoriui (\ref{api:wsclient} posk.).\\
+IF-3 & Grotuvas $\to$ serveris & HTTPS REST, \code{/api/v1/player}, įrenginio raktas & Tvarkaraštis, turinio paketai, medija, turinio parengtumas (\ref{api:grotuvas} posk.).\\
+IF-4 & Serveris $\leftrightarrow$ grotuvas & WSS, \code{/ws/player}, įrenginio raktas & Komandos, patvirtinimai, būsenos signalas kas 3~s (\ref{api:grotuvas} posk.).\\
 IF-5 & Grotuvas $\to$ ekranas, garso įranga & HDMI, garso išvestis & Vietinis signalas, ne programinė sąsaja (NFR-33).\\
-IF-6 & Serveris $\to$ el. pašto paslauga & Tiekėjo API per adapterį & Laiškai (\ref{sec:fono} sk.).\\
+IF-6 & Serveris $\to$ el. pašto paslauga & Tiekėjo API per adapterį & Laiškai (\ref{api:fono} posk.).\\
 \bottomrule
 \end{longtable}
 Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); HTTP užklausos nukreipiamos į HTTPS (atsakymas \code{308}).
 
 %======================================================================
-\section{Bendrosios REST taisyklės}\label{sec:bendros}
+\section{Bendrosios REST taisyklės}\label{api:bendros}
 \begin{itemize}
 \item \textbf{Adresas:} \code{https://<serveris>/api/v1}. Toliau keliai rašomi be šio prefikso.
 \item \textbf{Formatas:} JSON, UTF-8, \code{Content-Type: application/json}; išimtis -- medijos įkėlimas (\code{multipart/form-data}) ir medijos turinys (dvejetainis). Laukų pavadinimai -- \code{camelCase} anglų kalba\Sx; jų atitiktis ER atributams pateikta DTO lentelėse.
@@ -113,7 +76,7 @@ Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); H
 \item \textbf{Sąrašai:} \code{page} (nuo 1, numatyta 1), \code{pageSize} (1--100, numatyta 20), \code{sort} (lauko pavadinimas, minusas -- mažėjimo tvarka; leidžiami laukai nurodyti prie operacijos). Atsakymas: \code{\{ "items": [...], "page": 1, "pageSize": 20, "total": 57 \}}\Sx.
 \item \textbf{PATCH semantika:} nenurodytas laukas nekeičiamas; \code{null} išvalo tik neprivalomą lauką; privalomam laukui \code{null} -- \code{VALIDATION\_ERROR}.
 \item \textbf{Tekstas:} kraštiniai tarpai pašalinami; tuščia eilutė privalomame lauke -- klaida; ilgio ribos nurodytos DTO lentelėse. Paieška nejautri raidžių dydžiui ir teisingai veikia su raidėmis ąčęėįšųūž (NFR-54).
-\item \textbf{Būsenos kodai:} \code{200} -- skaitymas ar veiksmas su atsakymu; \code{201} -- sukurta (su \code{Location} antrašte); \code{202} -- priimta, rezultatas nepriklauso nuo paskyros egzistavimo; \code{204} -- sėkmė be turinio. Klaidos -- \ref{sec:klaidos} skyrius.
+\item \textbf{Būsenos kodai:} \code{200} -- skaitymas ar veiksmas su atsakymu; \code{201} -- sukurta (su \code{Location} antrašte); \code{202} -- priimta, rezultatas nepriklauso nuo paskyros egzistavimo; \code{204} -- sėkmė be turinio. Klaidos -- \ref{api:klaidos} poskyris.
 \item \textbf{Užklausos ID:} kiekvienas atsakymas turi antraštę \code{X-Request-Id}; ta pati reikšmė yra klaidos lauke \code{requestId} ir serverio žurnale.
 \item \textbf{Serveris lemia rezultatą:} klientas negali laikyti veiksmo sėkmingu, kol negavo sėkmės atsakymo; gavęs \code{409}, klientas iš naujo nuskaito įrašą ir parodo faktinę būseną (PA-09 6a).
 \item \textbf{Užklausų ribojimas}\Sx: 300 užklausų per minutę vienai prisijungimo sesijai; \code{POST /auth/login} ir \code{POST /auth/password-reset} -- 10 per minutę vienam IP adresui. Viršijus -- \code{429 RATE\_LIMITED} su \code{Retry-After}.
@@ -121,7 +84,7 @@ Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); H
 \end{itemize}
 
 %======================================================================
-\section{Autentifikacija, sesija ir saugumas}\label{sec:auth}
+\section{Autentifikacija, sesija ir saugumas}\label{api:auth}
 \begin{itemize}
 \item \textbf{Prisijungimas} (\code{POST /auth/login}) grąžina prieigos žetoną (JWT) ir nustato atnaujinimo slapuką.
   \begin{itemize}
@@ -129,19 +92,19 @@ Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); H
   \item Atnaujinimo žetonas\Sx: atsitiktinis, slapuke \code{refreshToken}; \code{HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth}. Kiekvienas \code{POST /auth/refresh} išduoda naują ir panaikina senąjį; pakartotinai pateikus panaikintą, visa sesija nutraukiama.
   \end{itemize}
 \item \textbf{Neveiklumas:} kiekviena autentifikuota REST užklausa ar kliento WebSocket pranešimas atnaujina sesijos \code{lastActivityAt}. Jei nuo jo praėjo daugiau kaip 90~min, sesija baigiama: prieigos ir atnaujinimo žetonai atmetami kodu \code{SESSION\_EXPIRED} (NFR-02)\Src. Absoliutaus sesijos ilgio ribos nėra\Sx.
-\item \textbf{Kiekvienos užklausos patikra:} galiojantis JWT, aktyvi \code{sid}, \emph{aktyvi} paskyra ir vaidmens bei ryšio teisės (\ref{sec:rbac} skyrius). Deaktyvavus paskyrą, visos jos sesijos nutraukiamos iš karto.
+\item \textbf{Kiekvienos užklausos patikra:} galiojantis JWT, aktyvi \code{sid}, \emph{aktyvi} paskyra ir vaidmens bei ryšio teisės (\ref{api:rbac} poskyris). Deaktyvavus paskyrą, visos jos sesijos nutraukiamos iš karto.
 \item \textbf{Spėliojimo apsauga:} po 5 iš eilės nesėkmingų bandymų paskyra užrakinama 15~min; užrakinimo metu net teisingas slaptažodis atmetamas \code{423 ACCOUNT\_LOCKED}. Sėkmingas prisijungimas skaitiklį nunulina (NFR-02)\Src.
 \item \textbf{Slaptažodžiai:} 8--128 simboliai, ne iš dažnų slaptažodžių sąrašo; tikrinama serveryje registruojantis, keičiant slaptažodį, atkuriant ir administratoriui kuriant paskyrą (NFR-03). Saugoma tik „Argon2id“ arba „bcrypt“ maiša; slaptažodis niekada negrąžinamas ir nerašomas į žurnalus (NFR-01)\Src.
 \item \textbf{Slaptažodžio atkūrimas:} 256 bitų atsitiktinis žetonas, saugomas kaip maiša, galioja 1~val. ir tik vieną kartą (NFR-04)\Src. Nuoroda: \code{https://<serveris>/slaptazodis/atkurti?token=<žetonas>}. Pakeitus slaptažodį, visos naudotojo sesijos nutraukiamos\Sx.
-\item \textbf{Grotuvo autentifikacija:} individualus įrenginio raktas (NFR-37), aprašytas \ref{sec:grotuvo-auth} poskyryje. Naudotojo JWT grotuve nenaudojamas.
+\item \textbf{Grotuvo autentifikacija:} individualus įrenginio raktas (NFR-37), aprašytas \ref{api:grotuvo-auth} poskyryje. Naudotojo JWT grotuve nenaudojamas.
 \item \textbf{Administratoriaus veiksmų žurnalas:} paskyros kūrimas, duomenų ir vaidmens keitimas, deaktyvavimas, aktyvavimas ir ištrynimas įrašomi su atlikusiu asmeniu, laiku ir veiksmo tipu; saugoma $\ge$~3 metus (NFR-05)\Src.
 \end{itemize}
 
 %======================================================================
-\section{Vaidmenys ir prieigos taisyklės}\label{sec:rbac}
+\section{Vaidmenys ir prieigos taisyklės}\label{api:rbac}
 Sistemoje yra trys vaidmenys: \code{participant} (Dalyvis), \code{coach} (Treneris), \code{admin} (Administratorius) (FR-06). Budintis darbuotojas yra administratoriaus vaidmenį atliekantis asmuo (PA analizė). Rinkodaros naudotojas yra plėtinys ir į bazinę API neįtrauktas\Src. Neleistas veiksmas visada atmetamas serveryje (NFR-46).
 
-\subsection{Ryšiais pagrįstos sąvokos}\label{sec:savokos}
+\subsection{Ryšiais pagrįstos sąvokos}\label{api:savokos}
 Šios apibrėžtys naudojamos visose operacijose; jas įgyvendinkite vienoje bendroje teisių tarnyboje.
 \begin{description}[style=nextline]
 \item[R1. Užsiėmimas prasidėjo] dabartinis laikas $\ge$ \code{startsAt} \emph{arba} užsiėmimo būsena yra \code{running}, \code{paused}, \code{offline} ar \code{completed} (PA, DFD)\Src.
@@ -191,7 +154,7 @@ Savo duomenų kopija ir ištrynimo prašymas & S & -- & --\\
 „Vestų ar valdytų“ užsiėmimų treneriui reiškia: \code{coachId} = treneris arba vykdymo žurnale yra šio trenerio duota komanda (PA-17, DFD 7)\Src. Kai kreipiamasi į kito naudotojo išteklių be teisės, grąžinama \code{403}; kai ištekliaus nėra -- \code{404}.
 
 %======================================================================
-\section{Reikšmių sąrašai}\label{sec:enum}
+\section{Reikšmių sąrašai}\label{api:enum}
 Perdavimo reikšmės yra angliškos\Sx; jų atitiktis ER ir gyvavimo ciklų terminams yra vienareikšmė.
 \begin{longtable}{@{}p{0.25\textwidth}p{0.30\textwidth}p{0.39\textwidth}@{}}
 \toprule
@@ -213,11 +176,11 @@ Perdavimo reikšmės yra angliškos\Sx; jų atitiktis ER ir gyvavimo ciklų term
 Lankomumas & \code{attended}: \code{true}, \code{false}, \code{null} & dalyvavo, nedalyvavo, nepažymėta (žymos nėra -- ne „nedalyvavo“)\\
 \code{PersonalProgramStatus} & \code{valid}, \code{completed}, \code{archived} & galiojanti, užbaigta, archyvuota\\
 \code{SessionCommand} & \code{start}, \code{pause}, \code{resume}, \code{skip\_stage}, \code{go\_to\_stage}, \code{adjust\_duration}, \code{set\_volume}, \code{mute\_instructions}, \code{unmute\_instructions}, \code{end} & pradėti, pristabdyti, tęsti, praleisti etapą, pereiti prie etapo, keisti trukmę, keisti garsumą, nutildyti ir įjungti instrukcijas, užbaigti (DFD I2.6)\\
-\code{ExecutionEvent}\Sx & žr. \ref{sec:zurnalas} poskyrį & vykdymo žurnalo įvykis\\
+\code{ExecutionEvent}\Sx & žr. \ref{api:zurnalas} poskyrį & vykdymo žurnalo įvykis\\
 \bottomrule
 \end{longtable}
 %======================================================================
-\section{Duomenų perdavimo objektai (DTO)}\label{sec:dto}
+\section{Duomenų perdavimo objektai (DTO)}\label{api:dto}
 DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas.
 
 \subsection{Paskyros}
@@ -389,7 +352,7 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 \begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
 \toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
 \code{sessionId}, \code{status}, \code{connectionRestored}, \code{contentReady} & & T & Kaip SessionDto.\\
-\code{stateVersion} & integer & T & Didėja 1 po kiekvienos grotuvo priimtos komandos (\ref{sec:versijos} poskyris).\\
+\code{stateVersion} & integer & T & Didėja 1 po kiekvienos grotuvo priimtos komandos (\ref{api:versijos} poskyris).\\
 \code{programVersionId} & integer & T & \\
 \code{stageCount} & integer & T & \\
 \code{currentStage} & objektas & N & \code{\{ id, order, durationSeconds, instruction, exercises: [\{exerciseId, name\}] \}}; \code{null} prieš pradžią.\\
@@ -399,10 +362,10 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 \code{playerConnected}, \code{lastPlayerStatusAt} & boolean, datetime & T/N & \\
 \code{activeReservations}, \code{capacity} & integer & T & Užimtumas (FR-48).\\
 \code{startedAt} & datetime & N & Faktinė pradžia.\\
-\code{allowedCommands} & SessionCommand[] & T & Pagal \ref{tab:komandos} lentelę ir kviečiančiojo teises.\\
+\code{allowedCommands} & SessionCommand[] & T & Pagal \ref{api-tab:komandos} lentelę ir kviečiančiojo teises.\\
 \bottomrule\end{longtable}
 
-\textbf{ExecutionLogDto} (Vykdymo žurnalas): \code{id}, \code{sessionId}, \code{occurredAt} (ER \code{laikas}), \code{event} (ER \code{įvykis}, \ref{sec:zurnalas} poskyris), \code{stageId}, \code{stageOrder} (N; ER \code{etapas\_id}), \code{coach} (N, PersonRef; \code{null} -- sistemos ar grotuvo įvykis, pvz., ryšio sutrikimas), \code{details} (N, objektas).
+\textbf{ExecutionLogDto} (Vykdymo žurnalas): \code{id}, \code{sessionId}, \code{occurredAt} (ER \code{laikas}), \code{event} (ER \code{įvykis}, \ref{api:zurnalas} poskyris), \code{stageId}, \code{stageOrder} (N; ER \code{etapas\_id}), \code{coach} (N, PersonRef; \code{null} -- sistemos ar grotuvo įvykis, pvz., ryšio sutrikimas), \code{details} (N, objektas).
 
 \textbf{IncidentDto} (ryšio sutrikimas, PA-16, DFD O5): \code{logId}, \code{sessionId}, \code{sessionTitle}, \code{space} (\code{\{id,name\}}), \code{deviceId}, \code{occurredAt}, \code{stageOrder} (vykdyto etapo numeris), \code{restoredAt} (N), \code{sessionStatus}, \code{device} (\code{\{ softwareVersion, ipAddress, lastSeenAt, connected \}}).
 
@@ -414,7 +377,7 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 
 Skaičiavimo taisyklės\Src{} (DFD 7, PA-17): \emph{užsiregistravę} = užsiėmimo rezervacijos su \code{status} \code{active} arba \code{completed} ir rezervacijos \code{removed}, kurių \code{cancelledAt} $\ge$ užsiėmimo pradžios momentas ($\min$(\code{startsAt}, \code{actualStartedAt})); \emph{dalyvavę} = \code{attended = true}; \emph{nedalyvavę} = \code{attended = false}; \emph{nepažymėti} = užsiregistravę be žymos; lankomumo procentas = dalyvavę / užsiregistravę $\times$ 100, atšauktiems neskaičiuojamas. Užimtumas erdvei = jos neatšauktų užsiėmimų rezervacijų su \code{status} \code{active} ar \code{completed} suma / tų užsiėmimų \code{capacity} suma $\times$ 100. Įtraukiami ir virtualaus trenerio užsiėmimai.
 %======================================================================
-\section{REST operacijos}\label{sec:rest}
+\section{REST operacijos}\label{api:rest}
 Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisyklės (tikrinamos nurodyta tvarka) ir klaidos. Visoms autentifikuotoms operacijoms papildomai galimos \code{401 UNAUTHENTICATED}, \code{401 SESSION\_EXPIRED}, \code{403 FORBIDDEN}, \code{429 RATE\_LIMITED}, \code{500 INTERNAL\_ERROR}; operacijoms su ID kelyje -- \code{404 NOT\_FOUND}; operacijoms su įvestimi -- \code{400 VALIDATION\_ERROR}. Šios klaidos prie operacijų nekartojamos.
 
 %----------------------------------------------------------------------
@@ -442,7 +405,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{POST}{/auth/password-reset}{vieša}{FR-03, PA-01, NFR-04}
 \oprow{Užklausa}{\code{\{ email \}}.}
 \oprow{Atsakymas}{Visada \code{202} -- \code{\{ message: "Jei paskyra yra, išsiuntėme atkūrimo nuorodą." \}} (neatskleidžiama, ar paskyra yra).}
-\oprow{Taisyklės}{Jei aktyvi paskyra yra -- sukuriamas 1~val. galiojantis vienkartinis žetonas (ankstesni to naudotojo žetonai panaikinami) ir išsiunčiamas laiškas L-1 (\ref{sec:fono} sk.).}
+\oprow{Taisyklės}{Jei aktyvi paskyra yra -- sukuriamas 1~val. galiojantis vienkartinis žetonas (ankstesni to naudotojo žetonai panaikinami) ir išsiunčiamas laiškas L-1 (\ref{api:fono} posk.).}
 
 \op{POST}{/auth/password-reset/confirm}{vieša}{FR-03, NFR-03, NFR-04}
 \oprow{Užklausa}{\code{\{ token, newPassword \}}.}
@@ -548,7 +511,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{PUT}{/devices/\{deviceId\}/settings}{administratorius}{FR-17, FR-18, PA-03}
 \oprow{Užklausa}{\code{\{ videoSettings?, audioSettings? \}} -- visas objektas pakeičiamas.}
 \oprow{Atsakymas}{\code{200} -- DeviceDto.}
-\oprow{Taisyklės}{Tipui netinkamas objektas $\to$ \code{400 VALIDATION\_ERROR}. Jei tai prisijungęs grotuvas, išsiunčiamas \code{server.device\_settings} (\ref{sec:grotuvas} sk.).}
+\oprow{Taisyklės}{Tipui netinkamas objektas $\to$ \code{400 VALIDATION\_ERROR}. Jei tai prisijungęs grotuvas, išsiunčiamas \code{server.device\_settings} (\ref{api:grotuvas} posk.).}
 
 \op{POST}{/devices/\{deviceId\}/key}{administratorius}{NFR-37}
 \oprow{Atsakymas}{\code{200} -- \code{\{ deviceKey \}}. Senasis raktas panaikinamas, atvira grotuvo jungtis uždaroma (kodas 4401).}
@@ -675,7 +638,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{POST}{/sessions/\{sessionId\}/reservations}{dalyvis}{FR-51, PA-09, DFD 4.2, NFR-20, NFR-25}
 \oprow{Užklausa}{Be kūno.}
 \oprow{Atsakymas}{\code{201} -- ReservationDto (nauja); \code{200} -- ReservationDto (dalyvis jau turi aktyvią šio užsiėmimo rezervaciją; nauja nekuriama -- sprendimų lentelės R4).}
-\oprow{Taisyklės}{Tikrinama sprendimų lentelės tvarka vienoje transakcijoje su užsiėmimo eilutės užraktu (\ref{sec:seka-vieta} poskyris): S1~paskyra aktyvi, kitaip \code{403 ACCOUNT\_INACTIVE}; S2~\code{status = scheduled} ir R1 netenkinama, kitaip \code{409 SESSION\_STARTED\_OR\_CANCELLED}; S3~nėra aktyvios rezervacijos, kitaip \code{200} su esama; S4~\code{activeReservations < capacity}, kitaip \code{409 NO\_FREE\_SEATS}. Sukuriama \code{status = active}, \code{createdBy} = dalyvis.}
+\oprow{Taisyklės}{Tikrinama sprendimų lentelės tvarka vienoje transakcijoje su užsiėmimo eilutės užraktu (\ref{api:seka-vieta} poskyris): S1~paskyra aktyvi, kitaip \code{403 ACCOUNT\_INACTIVE}; S2~\code{status = scheduled} ir R1 netenkinama, kitaip \code{409 SESSION\_STARTED\_OR\_CANCELLED}; S3~nėra aktyvios rezervacijos, kitaip \code{200} su esama; S4~\code{activeReservations < capacity}, kitaip \code{409 NO\_FREE\_SEATS}. Sukuriama \code{status = active}, \code{createdBy} = dalyvis.}
 
 \op{GET}{/me/reservations}{dalyvis}{FR-53, PA-09, PA-10}
 \oprow{Užklausa}{\code{scope}: \code{upcoming} (užsiėmimas neprasidėjęs, numatyta) arba \code{past}; \code{status}.}
@@ -781,12 +744,12 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \subsection{Užsiėmimo vykdymas (P2, S1)}
 
 \op{GET}{/sessions/\{sessionId\}/execution}{treneris (R2), administratorius (tik skaityti)}{FR-48, PA-15}
-\oprow{Atsakymas}{\code{200} -- ExecutionStateDto. Administratoriui \code{allowedCommands = []}. Po atidarymo klientas prenumeruoja \code{session:<id>} kanalą (\ref{sec:wsclient} sk.).}
+\oprow{Atsakymas}{\code{200} -- ExecutionStateDto. Administratoriui \code{allowedCommands = []}. Po atidarymo klientas prenumeruoja \code{session:<id>} kanalą (\ref{api:wsclient} posk.).}
 
 \op{POST}{/sessions/\{sessionId\}/commands}{treneris (R2)}{FR-42--FR-47, FR-49, FR-74, FR-75, PA-15, DFD 6.2, NFR-14}
 \oprow{Užklausa}{\code{\{ command: SessionCommand, args?: objektas, baseStateVersion: integer \}}. \code{args}: \code{go\_to\_stage} -- \code{\{ stageOrder \}}; \code{adjust\_duration} -- \code{\{ deltaSeconds \}} ($-$3600..3600, ne 0); \code{set\_volume} -- \code{\{ volume \}} (0--100); kitoms -- nėra.}
 \oprow{Atsakymas}{\code{200} -- ExecutionStateDto po komandos.}
-\oprow{Taisyklės}{Aprašytos \ref{sec:vykdymas} skyriuje (\ref{tab:komandos} lentelė). \code{baseStateVersion} $\neq$ dabartinė $\to$ \code{409 STATE\_VERSION\_CONFLICT} su dabartine būsena \code{details.state} (apsauga nuo dvigubo paspaudimo ir pasenusio pulto).}
+\oprow{Taisyklės}{Aprašytos \ref{api:vykdymas} poskyryje (\ref{api-tab:komandos} lentelė). \code{baseStateVersion} $\neq$ dabartinė $\to$ \code{409 STATE\_VERSION\_CONFLICT} su dabartine būsena \code{details.state} (apsauga nuo dvigubo paspaudimo ir pasenusio pulto).}
 \oprow{Klaidos}{\code{409 COMMAND\_NOT\_ALLOWED}, \code{409 CONTENT\_NOT\_READY}, \code{409 START\_WINDOW\_CLOSED}, \code{409 STATE\_VERSION\_CONFLICT}, \code{409 PROGRAM\_FINISHED}, \code{400 STAGE\_NOT\_FOUND}, \code{400 DURATION\_OUT\_OF\_RANGE}, \code{503 PLAYER\_NO\_RESPONSE}.}
 
 %----------------------------------------------------------------------
@@ -806,7 +769,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 
 \op{GET}{/reports/occupancy}{treneris (vesti ar valdyti), administratorius}{FR-78, PA-17, DFD 7}
 \oprow{Užklausa}{Kaip lankomumo ataskaitos.}
-\oprow{Atsakymas}{\code{200} -- OccupancyReportDto. Treneriui skaičiuojami tik jo vesti ar valdyti užsiėmimai (\ref{sec:neatitikimai} sk., N-3).}
+\oprow{Atsakymas}{\code{200} -- OccupancyReportDto. Treneriui skaičiuojami tik jo vesti ar valdyti užsiėmimai (\ref{api:neatitikimai} posk., N-3).}
 
 \op{GET}{/admin/execution-logs}{administratorius}{FR-76, PA-16, PA-17}
 \oprow{Užklausa}{\code{sessionId}, \code{event}, \code{from}, \code{to}; rikiuota \code{-occurredAt}.}
@@ -816,12 +779,12 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Užklausa}{\code{open} (boolean: \code{true} -- ryšys dar neatkurtas), \code{from}, \code{to}.}
 \oprow{Atsakymas}{\code{200} -- puslapis IncidentDto, rikiuota \code{-occurredAt}. Sutrikimo atskirai uždaryti nereikia: atkūrus ryšį užpildomas \code{restoredAt} (PA-16).}
 %======================================================================
-\section{Užsiėmimo vykdymo būsenos ir komandos}\label{sec:vykdymas}
+\section{Užsiėmimo vykdymo būsenos ir komandos}\label{api:vykdymas}
 Būsenos ir perėjimai atitinka užsiėmimo gyvavimo ciklą ir DFD 6.2, 6.6 procesus\Src. Būseną \code{SessionStatus} keičia tik serveris; grotuvas praneša apie faktus (etapo pabaigą, programos pabaigą), o serveris pagal juos keičia būseną.
 
 \begingroup\small
 \begin{longtable}{@{}p{0.16\textwidth}p{0.16\textwidth}p{0.29\textwidth}p{0.10\textwidth}p{0.17\textwidth}@{}}
-\caption{Komandos, leidžiamos būsenos ir rezultatas}\label{tab:komandos}\\
+\caption{Komandos, leidžiamos būsenos ir rezultatas}\label{api-tab:komandos}\\
 \toprule
 \textbf{Komanda} & \textbf{Leidžiama, kai} & \textbf{Papildomos sąlygos (klaida)} & \textbf{Nauja būsena} & \textbf{Žurnalo įvykis}\\\midrule\endfirsthead
 \toprule
@@ -840,10 +803,10 @@ Būsenos ir perėjimai atitinka užsiėmimo gyvavimo ciklą ir DFD 6.2, 6.6 proc
 \endgroup
 Kitose būsenose bet kuri komanda atmetama \code{409 COMMAND\_NOT\_ALLOWED}. Būseną keičia tik \code{start}, \code{pause}, \code{resume}, \code{end}; kitos komandos perduodamos grotuvui (DFD 6.2).
 
-\subsection{Komandos apdorojimas serveryje}\label{sec:komandos-apdorojimas}
+\subsection{Komandos apdorojimas serveryje}\label{api:komandos-apdorojimas}
 Vieno užsiėmimo komandos apdorojamos nuosekliai (užsiėmimo užraktas): lygiagreti antra komanda gauna \code{409 STATE\_VERSION\_CONFLICT}.
 \begin{enumerate}
-\item Patikrinti R2 teisę (\code{403}), \code{baseStateVersion} (\code{409 STATE\_VERSION\_CONFLICT}), būseną ir argumentus (\ref{tab:komandos} lentelė).
+\item Patikrinti R2 teisę (\code{403}), \code{baseStateVersion} (\code{409 STATE\_VERSION\_CONFLICT}), būseną ir argumentus (\ref{api-tab:komandos} lentelė).
 \item \code{end} \emph{be grotuvo ryšio} (\code{offline} arba grotuvas neprisijungęs): iš karto atlikti 5 žingsnį; grotuvas užbaigimą sužinos per \code{server.hello\_ok}.
 \item Sugeneruoti \code{commandId} (UUID) ir grotuvui išsiųsti \code{server.command} su \code{baseStateVersion} ir \code{expiresAt} = dabar + 3~s.
 \item Laukti \code{player.ack} su tuo pačiu \code{commandId} ne ilgiau kaip 3~s.
@@ -864,13 +827,13 @@ Komandos poveikis ekranui ir ausinėms -- ne vėliau kaip per 0,5~s (NFR-14); to
 \item \code{offline}: \code{connectionRestored = false} $\to$ \code{true}: gavus bet kurį grotuvo pranešimą; žurnale \code{connection\_restored}. Užsiėmimas savaime netęsiamas (PA-16).
 \end{itemize}
 
-\subsection{Vykdymo žurnalo įvykiai}\label{sec:zurnalas}
+\subsection{Vykdymo žurnalo įvykiai}\label{api:zurnalas}
 \code{session\_started}, \code{session\_paused}, \code{session\_resumed}, \code{stage\_skipped}, \code{stage\_jumped}, \code{duration\_adjusted}, \code{volume\_changed}, \code{instructions\_muted}, \code{instructions\_unmuted}, \code{session\_ended} -- su treneriu; \code{stage\_started}, \code{stage\_ended}, \code{program\_finished}, \code{connection\_lost}, \code{connection\_restored}, \code{content\_ready}, \code{content\_invalidated}, \code{content\_not\_ready}, \code{session\_not\_held} -- be trenerio (\code{coach = null}). \code{details}: komandos argumentai, \code{fromStageOrder}/\code{toStageOrder}, \code{remainingSeconds}, \code{endReason}.
 
 %======================================================================
-\section{Vietinio grotuvo sąsaja (IF-3, IF-4)}\label{sec:grotuvas}
+\section{Vietinio grotuvo sąsaja (IF-3, IF-4)}\label{api:grotuvas}
 
-\subsection{Įrenginio autentifikacija}\label{sec:grotuvo-auth}
+\subsection{Įrenginio autentifikacija}\label{api:grotuvo-auth}
 \begin{itemize}
 \item Registruojant \code{player} tipo įrenginį (\code{POST /spaces/\{spaceId\}/devices}) išduodamas įrenginio raktas: 32 atsitiktiniai baitai, \code{base64url}. Serveryje saugoma tik SHA-256 maiša. Raktą administratorius įveda grotuvo nustatymuose; keičiamas \code{POST /devices/\{deviceId\}/key} (NFR-37)\Src.
 \item Kiekviena HTTP užklausa ir WebSocket rankos paspaudimas siunčia antraštę \code{Authorization: Device <deviceKey>}; ryšys tik TLS $\ge$~1.2.
@@ -936,7 +899,7 @@ Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrengini
 
 \begingroup\small
 \begin{longtable}{@{}p{0.24\textwidth}p{0.10\textwidth}p{0.60\textwidth}@{}}
-\caption{Grotuvo kanalo pranešimai}\label{tab:ws-player}\\
+\caption{Grotuvo kanalo pranešimai}\label{api-tab:ws-player}\\
 \toprule\textbf{Tipas} & \textbf{Kryptis} & \textbf{\code{payload} ir taisyklės}\\\midrule\endfirsthead
 \toprule\textbf{Tipas} & \textbf{Kryptis} & \textbf{\code{payload} ir taisyklės}\\\midrule\endhead
 \code{player.hello} & G$\to$S & Pirmas pranešimas po prisijungimo: \code{\{ softwareVersion, ipAddress, activeSession: null | \{ sessionId, stateVersion, playerState, currentStageOrder, stageCompleted, remainingSeconds \}, bufferedEvents: [...] \}}. \code{playerState}: \code{idle}, \code{playing}, \code{paused}, \code{waiting} (etapas užbaigtas be ryšio, laukiama), \code{finished}. \code{bufferedEvents} -- be ryšio įvykę \code{player.stage\_started/ended} ir \code{player.program\_finished} pranešimai originalia tvarka.\\
@@ -955,7 +918,7 @@ Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrengini
 \end{longtable}
 \endgroup
 
-\subsection{Būsenos versija ir pakartotiniai pranešimai}\label{sec:versijos}
+\subsection{Būsenos versija ir pakartotiniai pranešimai}\label{api:versijos}
 \begin{itemize}
 \item \code{stateVersion} -- užsiėmimo komandų skaitiklis, pradžioje 0. Jį didina tik serveris, gavęs \code{accepted}.
 \item Grotuvas vykdo \code{server.command} tik jei \code{baseStateVersion} lygus jo turimam ir dabartinis serverio laikas $<$ \code{expiresAt}; tada savo versiją padidina 1 ir atsako \code{accepted} su nauja versija.
@@ -964,7 +927,7 @@ Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrengini
 \item Laikmatį valdo grotuvas: \code{remainingSeconds} skaičiuojamas grotuve, serveris ir pultas rodo paskutinę gautą reikšmę, pultas tarp pranešimų ją mažina vietoje. Nuokrypis nuo programos laiko $\le$~0,5~s (NFR-31).
 \end{itemize}
 
-\subsection{Ryšio nutrūkimas ir atkūrimas}\label{sec:rysys}
+\subsection{Ryšio nutrūkimas ir atkūrimas}\label{api:rysys}
 \begin{enumerate}
 \item \textbf{Nustatymas} (NFR-17): jei užsiėmimo būsena \code{running}, \code{paused} arba \code{offline} su \code{connectionRestored = true} ir 15~s (5 iš eilės praleisti signalai) negautas joks grotuvo pranešimas, J-2 per $\le$~5~s: nustato \code{offline}, \code{connectionRestored = false}, įrašo \code{connection\_lost} (su vykdyto etapo numeriu) ir siunčia \code{alert.connection\_lost} administratoriams bei \code{session.state} pultui.
 \item \textbf{Grotuvas be ryšio} (FR-73): užbaigia vykdomą etapą iš D10, naujo nepradeda, ekrane rodo „Ryšys su serveriu nutrūko. Laukiama trenerio.“, įvykius kaupia \code{bufferedEvents}. Pristabdytas lieka pristabdytas. Bando jungtis iš naujo kas 2, 4, 8~s, toliau kas 10~s\Sx.
@@ -978,7 +941,7 @@ Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrengini
 Virtualaus trenerio užsiėmimą pradeda bet kuris prisijungęs treneris (\code{start}); toliau grotuvas savarankiškai vykdo visus etapus pagal savo laikmatį ir pats praneša \code{player.program\_finished} (FR-49). Serveris etapų komandų nesiunčia; galioja visos kitos šio skyriaus taisyklės.
 
 %======================================================================
-\section{Žiniatinklio kliento WebSocket (IF-2)}\label{sec:wsclient}
+\section{Žiniatinklio kliento WebSocket (IF-2)}\label{api:wsclient}
 Adresas \code{wss://<serveris>/ws/client}. Apvalkalas toks pat kaip grotuvo kanale (be \code{stateVersion} lygmenyje, jis yra \code{payload}).
 \begin{enumerate}
 \item Per 5~s po prisijungimo klientas siunčia \code{\{ "type": "auth", "payload": \{ "accessToken": "..." \} \}}; kitaip jungtis uždaroma kodu 4408. Neteisingas žetonas -- 4401. Prieš žetono galiojimo pabaigą klientas atsiunčia naują \code{auth} su atnaujintu žetonu.
@@ -995,7 +958,7 @@ Adresas \code{wss://<serveris>/ws/client}. Apvalkalas toks pat kaip grotuvo kana
 Komandos siunčiamos tik REST (\code{POST /sessions/\{id\}/commands}), ne per WebSocket\Sx: taip kiekviena komanda turi vienareikšmį atsakymą ir teisių patikrą.
 
 %======================================================================
-\section{Klaidos}\label{sec:klaidos}
+\section{Klaidos}\label{api:klaidos}
 Visos REST klaidos grąžinamos vienodu formatu:
 \begin{lstlisting}
 { "error": { "code": "NO_FREE_SEATS", "message": "Laisvų vietų nebėra.",
@@ -1006,7 +969,7 @@ Visos REST klaidos grąžinamos vienodu formatu:
 
 \begingroup\small
 \begin{longtable}{@{}p{0.33\textwidth}p{0.06\textwidth}p{0.55\textwidth}@{}}
-\caption{Klaidų kodų katalogas}\label{tab:klaidos}\\
+\caption{Klaidų kodų katalogas}\label{api-tab:klaidos}\\
 \toprule\textbf{Kodas} & \textbf{HTTP} & \textbf{Pranešimas naudotojui (\code{message})}\\\midrule\endfirsthead
 \toprule\textbf{Kodas} & \textbf{HTTP} & \textbf{Pranešimas naudotojui (\code{message})}\\\midrule\endhead
 \code{VALIDATION\_ERROR} & 400 & Patikrinkite pažymėtus laukus.\\
@@ -1079,7 +1042,7 @@ Visos REST klaidos grąžinamos vienodu formatu:
 \code{ACCOUNT\_INACTIVE} grąžinamas su \code{403} prisijungiant ar rezervuojant (savo paskyra) ir su \code{409} priskiriant kitą dalyvį.
 
 %======================================================================
-\section{Fono darbai ir pranešimai}\label{sec:fono}
+\section{Fono darbai ir pranešimai}\label{api:fono}
 Visi laiškai rašomi į laiškų eilę (\emph{outbox}) toje pačioje transakcijoje kaip juos sukėlęs pakeitimas, o J-4 juos siunčia. Kiekvienas laiškas turi unikalumo raktą, todėl to paties įvykio laiškas niekada neišsiunčiamas du kartus. Visi laiškai lietuvių kalba, be reklamos (NFR-29, NFR-54).
 \begin{longtable}{@{}p{0.05\textwidth}p{0.21\textwidth}p{0.34\textwidth}p{0.32\textwidth}@{}}
 \toprule\textbf{ID} & \textbf{Laiškas} & \textbf{Turinys} & \textbf{Unikalumo raktas}\\\midrule
@@ -1094,7 +1057,7 @@ L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė pro
 \begin{longtable}{@{}p{0.06\textwidth}p{0.25\textwidth}p{0.17\textwidth}p{0.44\textwidth}@{}}
 \toprule\textbf{ID} & \textbf{Darbas} & \textbf{Paleidimas} & \textbf{Logika}\\\midrule
 J-1 & Neįvykę užsiėmimai (DFD 3) & Kas 1~min & \code{scheduled} ir \code{endsAt} $\le$ dabar $\to$ \code{not\_held}; aktyvios rezervacijos $\to$ \code{completed}.\\
-J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{sec:rysys} poskyris, 1 žingsnis.\\
+J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{api:rysys} poskyris, 1 žingsnis.\\
 J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai -- L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
 J-4 & Laiškų siuntimas & Nuolat & Siunčia eilės laiškus; L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
 J-5 & Turinio parengtumo patikra (NFR-18) & Kas 1~min & \code{scheduled}, \code{startsAt} $-$ 10~min $\le$ dabar, \code{contentReady = false} $\to$ vieną kartą įrašyti \code{content\_not\_ready} ir išsiųsti \code{session.content}.\\
@@ -1102,10 +1065,10 @@ J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kas
 \bottomrule
 \end{longtable}
 %======================================================================
-\section{Sudėtingų scenarijų sekos}\label{sec:sekos}
+\section{Sudėtingų scenarijų sekos}\label{api:sekos}
 Sekos rodo pranešimų tvarką tarp komponentų. Žymėjimas: K -- žiniatinklio klientas, S -- serveris, DB -- „PostgreSQL“, G -- grotuvas.
 
-\subsection{Paskutinės vietos rezervavimas vienu metu (PA-09, NFR-25)}\label{sec:seka-vieta}
+\subsection{Paskutinės vietos rezervavimas vienu metu (PA-09, NFR-25)}\label{api:seka-vieta}
 Užsiėmimas 512: \code{capacity = 10}, \code{activeReservations = 9}. Dalyviai A ir B beveik vienu metu spaudžia „Rezervuoti“.
 \begin{enumerate}
 \item K(A) ir K(B) siunčia \code{POST /sessions/512/reservations} su savo \code{accessToken}. Kas gali rezervuoti: tik prisijungęs \code{participant} su aktyvia paskyra (S1). Perduodama tik užsiėmimo ID kelyje; dalyvis nustatomas iš žetono.
@@ -1158,7 +1121,7 @@ Tos pačios taisyklės ir užraktas taikomi \code{POST /sessions/\{id\}/particip
 \end{enumerate}
 
 %======================================================================
-\section{Atsekamumas}\label{sec:atsekamumas}
+\section{Atsekamumas}\label{api:atsekamumas}
 \subsection{Funkciniai reikalavimai ir operacijos}
 \begingroup\small
 \begin{longtable}{@{}p{0.08\textwidth}p{0.62\textwidth}p{0.22\textwidth}@{}}
@@ -1168,7 +1131,7 @@ FR-02 & \code{POST /auth/login}, \code{/auth/refresh}, \code{/auth/logout} & PA-
 FR-03 & \code{POST /auth/password-reset}, \code{/confirm}; L-1 & PA-01\\
 FR-04 & \code{GET /me} & PA-01\\
 FR-05 & \code{PATCH /me}, \code{PUT /me/password} & PA-01\\
-FR-06 & \ref{sec:rbac} skyrius (visos operacijos) & PA-01, PA-02\\
+FR-06 & \ref{api:rbac} poskyris (visos operacijos) & PA-01, PA-02\\
 FR-07 & \code{POST /admin/users} & PA-02\\
 FR-08 & \code{PATCH /admin/users/\{userId\}} & PA-02\\
 FR-09 & \code{POST /admin/users/\{userId\}/deactivate}, \code{/activate} & PA-02\\
@@ -1195,9 +1158,9 @@ FR-38 & \code{POST /sessions} (\code{mode = virtual}, tik administratorius) & PA
 FR-39 & \code{PATCH /sessions/\{sessionId\}} & PA-08\\
 FR-40 & L-2, J-4 & PA-08\\
 FR-41 & \code{POST /sessions/\{sessionId\}/cancel}, L-3 & PA-08\\
-FR-42--FR-47 & \code{POST /sessions/\{sessionId\}/commands}: \code{start}, \code{end}, \code{pause}, \code{resume}, \code{skip\_stage}/\code{go\_to\_stage}, \code{adjust\_duration}; \ref{tab:komandos} lentelė & PA-15\\
+FR-42--FR-47 & \code{POST /sessions/\{sessionId\}/commands}: \code{start}, \code{end}, \code{pause}, \code{resume}, \code{skip\_stage}/\code{go\_to\_stage}, \code{adjust\_duration}; \ref{api-tab:komandos} lentelė & PA-15\\
 FR-48 & \code{GET /sessions/\{sessionId\}/execution}, \code{session.state} & PA-15\\
-FR-49 & Virtualaus trenerio vykdymas grotuve (\ref{sec:grotuvas} sk.) & PA-07, PA-15\\
+FR-49 & Virtualaus trenerio vykdymas grotuve (\ref{api:grotuvas} posk.) & PA-07, PA-15\\
 FR-50 & \code{GET /sessions} (\code{freeSeats}) & PA-09\\
 FR-51 & \code{POST /sessions/\{sessionId\}/reservations} & PA-09\\
 FR-52 & \code{POST /reservations/\{reservationId\}/cancel} & PA-10\\
@@ -1220,7 +1183,7 @@ FR-69 & \code{DELETE /home-tasks/\{taskId\}} & PA-13, PA-14\\
 FR-70 & \code{GET /personal-programs}, \code{GET /me/personal-programs}, \code{GET /me/home-tasks} & PA-13, PA-14\\
 FR-71 & \code{GET /personal-programs/\{programId\}} & PA-13, PA-14\\
 FR-72 & Turinio paketas, \code{/player/media}, grotuvo ekrano rodymas & PA-15\\
-FR-73 & \ref{sec:rysys} poskyris, J-2, \code{GET /admin/incidents}, \code{alert.*} & PA-16\\
+FR-73 & \ref{api:rysys} poskyris, J-2, \code{GET /admin/incidents}, \code{alert.*} & PA-16\\
 FR-74 & Etapo \code{audioInstructionMediaId}, \code{set\_volume}, \code{mute\_instructions} & PA-15\\
 FR-75 & \code{set\_volume}, \code{mute\_instructions}; prislopinimas -- garso įrangoje (N-2) & PA-15\\
 FR-76 & \code{GET /history/sessions}, \code{/\{sessionId\}}, \code{GET /admin/execution-logs}, grotuvo etapų įvykiai & PA-17\\
@@ -1233,18 +1196,18 @@ FR-78 & \code{GET /reports/occupancy} & PA-17\\
 \subsection{Nefunkciniai reikalavimai, įgyvendinami sąsajoje}
 \begin{longtable}{@{}p{0.30\textwidth}p{0.64\textwidth}@{}}
 \toprule\textbf{NFR} & \textbf{Kur įgyvendinta}\\\midrule
-NFR-01--NFR-04 & \ref{sec:auth} skyrius (maiša, 90~min, 5 bandymai / 15~min, 8 simboliai, 1~val. nuoroda).\\
+NFR-01--NFR-04 & \ref{api:auth} poskyris (maiša, 90~min, 5 bandymai / 15~min, 8 simboliai, 1~val. nuoroda).\\
 NFR-05, NFR-07, NFR-08 & Administratoriaus žurnalas, \code{/me/data-export}, \code{/me/erasure-request}, \code{/admin/users/\{id\}/erase}, J-6.\\
 NFR-09, NFR-24, NFR-46 & R3, R4 taisyklės ir teisių matrica; tikrinama serveryje.\\
 NFR-10, NFR-16 & Vienas grotuvas erdvėje (\code{PLAYER\_ALREADY\_ASSIGNED}), komandos adresuojamos konkrečios erdvės grotuvui, erdvės laiko sankirta.\\
 NFR-12, NFR-13 & \code{POST /media} (šaltinis, Full HD riba).\\
-NFR-14, NFR-31 & Komandų apdorojimas (\ref{sec:komandos-apdorojimas}), grotuvo laikmatis.\\
-NFR-17, NFR-18 & \ref{sec:rysys} poskyris (3~s / 15~s / 5~s), turinio rengimas, \code{CONTENT\_NOT\_READY}.\\
-NFR-19--NFR-21, NFR-41, NFR-44 & \ref{sec:bendros} skyrius (atsako laikai).\\
+NFR-14, NFR-31 & Komandų apdorojimas (\ref{api:komandos-apdorojimas}), grotuvo laikmatis.\\
+NFR-17, NFR-18 & \ref{api:rysys} poskyris (3~s / 15~s / 5~s), turinio rengimas, \code{CONTENT\_NOT\_READY}.\\
+NFR-19--NFR-21, NFR-41, NFR-44 & \ref{api:bendros} poskyris (atsako laikai).\\
 NFR-23, NFR-27, NFR-29 & J-3, L-4, laiškų eilė.\\
-NFR-25 & \ref{sec:seka-vieta} poskyris.\\
+NFR-25 & \ref{api:seka-vieta} poskyris.\\
 NFR-26 & \code{createdBy}, \code{cancelledBy}, \code{markedBy}, \code{markedAt}, \code{correctedAt}.\\
-NFR-37, NFR-45 & TLS, įrenginio raktas (\ref{sec:grotuvo-auth}).\\
+NFR-37, NFR-45 & TLS, įrenginio raktas (\ref{api:grotuvo-auth}).\\
 NFR-40 & Balsas per API neperduodamas ir nesaugomas.\\
 NFR-42, NFR-43, NFR-49, NFR-53 & J-6, rezervacijos netrinamos.\\
 NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Europe/Vilnius}.\\
@@ -1252,7 +1215,7 @@ NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Eu
 \end{longtable}
 
 %======================================================================
-\section{Šaltinių neatitikimai ir priimti sprendimai}\label{sec:neatitikimai}
+\section{Šaltinių neatitikimai ir priimti sprendimai}\label{api:neatitikimai}
 \begingroup\small
 \begin{longtable}{@{}p{0.06\textwidth}p{0.42\textwidth}p{0.46\textwidth}@{}}
 \toprule\textbf{Nr.} & \textbf{Situacija šaltiniuose} & \textbf{Sprendimas šioje sąsajoje}\\\midrule\endhead
@@ -1270,13 +1233,13 @@ N-11 & DFD 6.2: pristabdytame -- tęsti, užbaigti ir keisti garsumą. & Nutildy
 N-12 & Versija saugo ją sukūrusį trenerį, programos savininko ER nėra. & Programą skaito ir naujas versijas kuria bet kuris treneris; kiekvienos versijos autorius išsaugomas (FR-34).\\
 N-13 & PA-14: dalyvis peržiūri programos pratimus; medijos prieiga dalyviams nenurodyta. & Dalyvis gauna tik savo asmeninių programų ir namų užduočių pratimų demonstracijas.\\
 N-14 & Šaltiniai nenurodo ryšio tarp užsiėmimo ir erdvės vietų skaičiaus. & Grupinio užsiėmimo \code{capacity} $\le$ erdvės \code{capacity}.\\
-N-15 & Ankstesnėje sąsajų versijoje: UUID, 30 dienų atnaujinimo žetonas, \code{timeZone} erdvėje, keli pratimo medijos failai, rinkodaros klausimas, neapibrėžta būsenų mašina. & Pakeista pagal ER (integer ID), NFR-02 (90~min neveiklumas), NFR-55 (viena laiko juosta), ER (viena medija) ir gyvavimo ciklus (\ref{sec:vykdymas} sk.).\\
+N-15 & Ankstesniame sąsajų juodraštyje: UUID, 30 dienų atnaujinimo žetonas, \code{timeZone} erdvėje, keli pratimo medijos failai, rinkodaros klausimas, neapibrėžta būsenų mašina. & Pakeista pagal ER (integer ID), NFR-02 (90~min neveiklumas), NFR-55 (viena laiko juosta), ER (viena medija) ir gyvavimo ciklus (\ref{api:vykdymas} posk.).\\
 \bottomrule
 \end{longtable}
 \endgroup
 
-\subsection{Derinimas su duomenų bazės projektu}\label{sec:derinimas}
-Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti (perduodama 2 daliai):
+\subsection{Derinimas su duomenų bazės projektu}\label{api:derinimas}
+Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti (derinama su duomenų modelio skyriumi):
 \begin{itemize}
 \item Įrenginys: įrenginio rakto maiša ir išdavimo laikas.
 \item Mokomoji medžiaga: šaltinis ar licencija (NFR-12), MIME tipas, dydis, plotis, aukštis, \code{sha256}.
@@ -1289,11 +1252,11 @@ Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie
 \end{itemize}
 
 %======================================================================
-\section{Priėmimo kriterijai ir patikra}\label{sec:priemimas}
+\section{Priėmimo kriterijai ir patikra}\label{api:priemimas}
 Sąsaja laikoma įgyvendinta, kai:
 \begin{enumerate}
-\item Kiekviena \ref{sec:rest} skyriaus operacija veikia su nurodytais teisių, taisyklių ir klaidų atvejais; kiekvienai klaidai iš operacijos aprašo yra bent vienas automatinis testas (NFR-22).
-\item \code{openapi.yaml} turi kiekvieną šio dokumento operaciją su metodu, keliu, teisėmis (\code{x-required-roles}), šaltiniais (\code{x-requirement-ids}), parametrais, užklausos schema, sėkmės atsakymo schema ir statusu bei klaidų atsakymais; schemos atitinka \ref{sec:dto} skyrių. Tikrinama OpenAPI validatoriumi ir kontrakto testais.
+\item Kiekviena \ref{api:rest} poskyrio operacija veikia su nurodytais teisių, taisyklių ir klaidų atvejais; kiekvienai klaidai iš operacijos aprašo yra bent vienas automatinis testas (NFR-22).
+\item \code{openapi.yaml} turi kiekvieną šio skyriaus operaciją su metodu, keliu, teisėmis (\code{x-required-roles}), šaltiniais (\code{x-requirement-ids}), parametrais, užklausos schema, sėkmės atsakymo schema ir statusu bei klaidų atsakymais; schemos atitinka \ref{api:dto} skyrių. Tikrinama OpenAPI validatoriumi ir kontrakto testais.
 \item Lygiagretus testas: 50 vienalaikių rezervacijų į užsiėmimą su 10 vietų sukuria lygiai 10 aktyvių rezervacijų, kiti gauna \code{409 NO\_FREE\_SEATS} (NFR-25).
 \item Atjungus grotuvą vykdymo metu: etapas užbaigiamas, naujas nepradedamas, per $\le$ 20~s nuo paskutinio signalo atsiranda žurnalo įrašas ir \code{alert.connection\_lost}; atkūrus ryšį užsiėmimas laukia \code{resume} (NFR-17).
 \item Trenerio komanda pasiekia ekraną ir garsą per $\le$ 0,5~s (NFR-14); neprisijungus grotuvui grąžinama \code{503} per $\le$ 3,5~s.
@@ -1301,5 +1264,3 @@ Sąsaja laikoma įgyvendinta, kai:
 \item Priminimų testas: rytdienos aktyvios rezervacijos, sukurtos iki 9:00, gauna po vieną L-4; sukurtos vėliau, atšauktos ar atšauktų užsiėmimų -- negauna; dublikatų 0 (NFR-23).
 \item Visi \code{message} tekstai lietuvių kalba, naudotojui nerodomi techniniai kodai (NFR-50).
 \end{enumerate}
-
-\end{document}
