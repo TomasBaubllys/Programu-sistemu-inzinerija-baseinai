@@ -1,0 +1,543 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sąsajos prototipas – administratorius ir grotuvas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Trainer wireframes: desktop 1280x800, tablet 1024x768, phone 360x800. Greyscale; colour only for error / success / running. */
+:root{
+  --page:#e9ebed; --paper:#fff; --ink:#1d2125; --ink2:#5b6268; --ink3:#8b9298; --line:#c9ced3; --fill:#f1f3f4; --fill2:#dfe3e6;
+  --btn:#2b3035; --err:#b42318; --errbg:#fdeceb; --ok:#1e7a46; --okbg:#e8f5ee; --run:#1d5fa8; --runbg:#e7f0fa;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:light;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--sans)}
+.app{display:flex;gap:24px;align-items:flex-start;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.idx{width:230px;flex:none;font-size:13px;display:grid;gap:12px}
+.idx h1{font-size:15px;margin:0}.idx p{margin:0;color:var(--ink2);line-height:1.45}
+.idx h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
+.idx ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.idx a{display:block;padding:4px 8px;border-radius:5px;color:var(--ink);text-decoration:none}
+.idx a:hover{background:var(--fill2)}.idx a.on{background:var(--btn);color:#fff}
+.idx a.v{padding-left:20px;color:var(--ink2);font-size:12px}.idx a.v.on{color:#fff}
+.stage{flex:1;min-width:0;display:grid;gap:14px}
+.holder{position:relative}
+.dev{background:var(--paper);position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;box-shadow:0 0 0 1.5px #6b7278,0 8px 30px rgba(0,0,0,.12);border-radius:10px}
+.note{font-size:13.5px;line-height:1.5;color:var(--ink2);max-width:900px}.note b{color:var(--ink);font-size:15px;display:block;margin-bottom:2px}
+.png body{margin:0;background:#fff}.png .idx,.png .note{display:none}.png .app{padding:0;display:block}
+.png .dev{position:relative;transform:none!important;box-shadow:none}
+.png .dev::after{content:"";position:absolute;inset:0;border:1.5px solid #6b7278;border-radius:10px;pointer-events:none;z-index:50}
+/* screens */
+.s{display:none;position:absolute;inset:0;font-size:14px}
+.s.on{display:flex}
+/* desktop shell */
+.side{width:216px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;gap:4px;background:var(--fill)}
+.side .lg{height:40px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--ink3);font-size:12px;margin-bottom:12px;background:var(--paper)}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;font-size:14px}
+.side a i{width:16px;height:16px;border:2px solid currentColor;border-radius:4px;flex:none}
+.side a.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.side a.on i{background:var(--ink)}
+.side .who{margin-top:auto;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding:12px 10px 0}
+.side .who b{display:block;color:var(--ink);font-size:13.5px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.top{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid var(--line)}
+.top h2{margin:0;font-size:20px}.top .sp{flex:1}
+.crumb{font-size:12.5px;color:var(--ink2);text-decoration:none}
+.body{flex:1;overflow:hidden;padding:22px 28px;display:flex;flex-direction:column;gap:16px}
+/* generic */
+h3{margin:0;font-size:13px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.btn{height:38px;border-radius:8px;background:var(--btn);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:600;text-decoration:none;font-size:14px;padding:0 16px;white-space:nowrap;flex:none}
+.btn.sec{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.dis{background:var(--fill2);color:var(--ink3);box-shadow:none}
+.btn.dng{background:var(--err)}.btn.dngo{background:var(--paper);color:var(--err);box-shadow:inset 0 0 0 1.5px var(--err)}
+.btn.sm{height:30px;font-size:13px;padding:0 11px;border-radius:7px}
+.lnk{color:var(--ink);text-decoration:underline;font-size:13.5px}
+.tag{font-size:12px;padding:3px 8px;border-radius:5px;background:var(--fill2);white-space:nowrap;font-weight:600;display:inline-block}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--errbg);color:var(--err)}.tag.run{background:var(--runbg);color:var(--run)}
+.tag.out{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink2)}
+.banner{border-radius:8px;padding:11px 14px;font-size:13.5px;line-height:1.45}
+.banner.err{background:var(--errbg);color:var(--err);border:1px solid #f3c1bd}
+.banner.ok{background:var(--okbg);color:var(--ok);border:1px solid #b9dfc9}
+.banner.info{background:var(--fill);color:var(--ink2);border:1px solid var(--line)}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.f{display:grid;gap:5px;align-content:start}
+.f label{font-size:12.5px;font-weight:600}.f label s{color:var(--err);text-decoration:none}
+.in{height:38px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;display:flex;align-items:center;color:var(--ink3);font-size:13.5px;background:var(--paper)}
+.in.val{color:var(--ink)}.in.ro{background:var(--fill);color:var(--ink2)}
+.in.ta{height:64px;align-items:flex-start;padding-top:9px;line-height:1.4}
+.in.sel::after{content:"▾";margin-left:auto;color:var(--ink2);padding-left:8px}
+.in.srch::before{content:"";width:11px;height:11px;border:2px solid var(--ink3);border-radius:50%;margin-right:8px}
+.f.bad .in{border-color:var(--err)}.f .msg{font-size:12px;color:var(--err)}.f .hint{font-size:12px;color:var(--ink3)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;height:38px}
+.seg span{padding:0 14px;display:flex;align-items:center;font-size:13.5px;color:var(--ink2)}
+.seg span+span{border-left:1.5px solid var(--line)}
+.seg span.on{background:var(--btn);color:#fff;font-weight:600}
+.seg.sm{height:30px}.seg.sm span{padding:0 10px;font-size:12.5px}
+.seg span.ok{background:var(--okbg);color:var(--ok);font-weight:600}.seg span.no{background:var(--errbg);color:var(--err);font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:10px 12px;margin:0;font-size:14px}.kv dt{color:var(--ink2)}.kv dd{margin:0;font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--fill2);vertical-align:middle}
+table.t td.r,table.t th.r{text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 14px;font-size:14px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.tile{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}.tile .n{font-size:24px;font-weight:700}.tile .l{font-size:12.5px;color:var(--ink2)}
+.ov{position:absolute;inset:0;background:rgba(20,24,28,.45);display:grid;place-items:center;z-index:20}
+.dlg{background:var(--paper);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px;width:460px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg .ttl{font-size:18px;font-weight:700}
+.vid{width:64px;height:44px;border-radius:6px;background:var(--fill2);display:grid;place-items:center;flex:none}
+.vid::after{content:"";border-left:11px solid var(--ink2);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.handle{width:10px;height:18px;flex:none;background:radial-gradient(circle,var(--ink3) 1.4px,transparent 1.6px) 0 0/5px 6px}
+.chipx{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);font-size:12.5px;border:1px solid var(--line)}
+.chipx::after{content:"×";color:var(--ink3)}
+.addl{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;border:1.5px dashed var(--line);font-size:12.5px;color:var(--ink2);text-decoration:none}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--ink2);font-size:13.5px}
+/* week grid */
+.wk{display:grid;grid-template-columns:48px repeat(7,1fr);flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wk .hd{height:40px;border-bottom:1px solid var(--line);border-left:1px solid var(--fill2);font-size:12px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.wk .hd b{color:var(--ink);font-size:14px}.wk .hd.today{background:var(--fill)}.wk .hd.today b{text-decoration:underline}
+.wk .col{position:relative;border-left:1px solid var(--fill2);background:repeating-linear-gradient(to bottom,transparent 0 37px,var(--fill2) 37px 38px)}
+.wk .col.today{background-color:#fafbfb}
+.wk .hrs{position:relative;font-size:11px;color:var(--ink3)}
+.wk .hrs span{position:absolute;right:6px;transform:translateY(-6px)}
+.ev{position:absolute;left:4px;right:4px;border-radius:6px;padding:4px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink2)}
+.ev b{display:block;font-size:12px}
+.ev.vt{border-style:dashed}
+.ev.done{background:var(--fill);border-color:var(--line);color:var(--ink2)}
+.ev.cx{background:var(--fill);border-color:var(--line);color:var(--ink3);text-decoration:line-through}
+.ev.run{background:var(--runbg);border-color:var(--run)}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);align-items:center}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:3px;border:1.5px solid var(--ink2);margin-right:5px;vertical-align:-1px}
+/* control panel (tablet) */
+.cp{flex-direction:column;background:#fff}
+.cp .hdr{height:64px;display:flex;align-items:center;gap:14px;padding:0 24px;border-bottom:1px solid var(--line)}
+.cp .hdr .ttl{font-size:18px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px}
+.dot.bad{background:var(--err)}
+.cp .mid{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+.cp .cur{padding:24px;display:flex;flex-direction:column;gap:14px}
+.big{font-size:96px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+.prog{height:10px;border-radius:5px;background:var(--fill2);overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
+.stages{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.st{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border-radius:8px;font-size:13.5px}
+.st .n{width:24px;height:24px;border-radius:50%;background:var(--fill2);display:grid;place-items:center;font-size:12px;font-weight:600}
+.st.done{color:var(--ink3)}.st.done .n{background:var(--fill)}
+.st.now{background:var(--runbg);box-shadow:inset 0 0 0 1.5px var(--run)}.st.now .n{background:var(--run);color:#fff}
+.cp .bot{height:110px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.2fr 1fr 1fr 1.6fr 1fr;gap:12px;padding:16px 24px;align-items:stretch}
+.bigbtn{border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px;background:var(--btn);color:#fff;text-decoration:none}
+.bigbtn.sec{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.bigbtn.dng{background:var(--paper);color:var(--err);box-shadow:inset 0 0 0 2px var(--err)}
+.bigbtn.dis{background:var(--fill);color:var(--ink3);box-shadow:none}
+.bigbtn small{font-weight:500;font-size:12px;opacity:.8}
+.audio{border-radius:12px;border:1.5px solid var(--line);padding:10px 14px;display:grid;gap:8px;font-size:12.5px;align-content:center}
+.slider{height:6px;border-radius:3px;background:var(--fill2);position:relative}.slider i{position:absolute;left:0;top:0;bottom:0;width:60%;background:var(--ink);border-radius:3px}
+.slider i::after{content:"";position:absolute;right:-8px;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.pm{display:flex;gap:10px}
+/* phone */
+.ph{flex-direction:column}
+.ph .bar{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
+.ph .bar .back{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.ph .c{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.ph .nav{height:60px;flex:none;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+.ph .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:var(--ink3);text-decoration:none}
+.ph .nav a i{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}.ph .nav a.on{color:var(--ink);font-weight:600}.ph .nav a.on i{background:var(--ink)}
+.pr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--fill2)}
+.pr .nm{flex:1;font-weight:600;font-size:14px}.pr .nm span{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
+:focus-visible{outline:2px solid #1565c0;outline-offset:2px}
+</style><style>
+/* admin + player additions */
+.k01{background:var(--errbg);color:var(--err);border-bottom:1px solid #f3c1bd;padding:10px 28px;font-size:13.5px;display:flex;gap:12px;align-items:center;flex:none}
+.k01 b{font-weight:700}.k01 a{color:var(--err);font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--ink2);font-size:13.5px}
+.tv{flex-direction:column;background:#0f1113;color:#f4f5f6;font-size:28px}
+.tv .muted{color:#a9b0b6}
+.tv .tvtop{height:110px;display:flex;align-items:center;padding:0 70px;gap:30px;border-bottom:2px solid #2a2f34}
+.tv .tvtop .nm{font-size:44px;font-weight:700}
+.tv .tvmid{flex:1;display:grid;grid-template-columns:1fr 620px;gap:60px;padding:50px 70px;min-height:0}
+.tv .vidbox{border-radius:18px;background:#2a2f34;display:grid;place-items:center;color:#8b9298;font-size:30px;position:relative}
+.tv .vidbox::after{content:"";border-left:70px solid #5b6268;border-top:42px solid transparent;border-bottom:42px solid transparent;margin-left:12px;position:absolute}
+.tv .timer{font-size:220px;font-weight:700;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
+.tv .ex{font-size:64px;font-weight:700;line-height:1.1}
+.tv .next{border-top:2px solid #2a2f34;height:120px;display:flex;align-items:center;gap:30px;padding:0 70px;font-size:40px}
+.tv .next span{color:#a9b0b6;font-size:30px}
+.tv .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center}
+.tv .huge{font-size:110px;font-weight:700;line-height:1.05}
+.tv .pill{font-size:30px;padding:12px 28px;border-radius:40px;background:#1f3d2b;color:#9fe0b8}
+.tv .pill.bad{background:#4a1f1b;color:#ffb4ab}
+.tv .pill.wait{background:#2a2f34;color:#d5d9dd}
+.tv .prog{height:16px;border-radius:8px;background:#2a2f34}.tv .prog i{background:#f4f5f6}
+</style>
+
+<div class="app">
+  <nav class="idx" aria-label="Ekranai">
+    <div><h1>Administratoriaus ir grotuvo ekranai</h1><p>Pilki eskizai. <a class="lnk" href="index.html">Dalyvio</a> · <a class="lnk" href="treneris.html">Trenerio</a></p></div>
+    <div><h2>Administratorius</h2><ul>
+      <li><a href="#E-40">E-40 Pradžia (su K-01)</a></li>
+      <li><a href="#E-41">E-41 Naudotojai</a></li>
+      <li><a href="#E-42">E-42 Naudotojo kortelė</a></li><li><a class="v" href="#E-42-deaktyvuoti">deaktyvavimas</a></li><li><a class="v" href="#E-42-treneris">trenerio deaktyvuoti negalima</a></li>
+      <li><a href="#E-43">E-43 Sporto erdvės</a></li><li><a class="v" href="#E-43-salinti">šalinti negalima</a></li>
+      <li><a href="#E-44">E-44 Erdvės kortelė</a></li>
+      <li><a href="#E-45">E-45 Įrenginio nustatymai</a></li>
+      <li><a href="#E-46">E-46 Mokomoji medžiaga</a></li><li><a class="v" href="#E-46-ikelti">įkėlimo klaidos</a></li>
+      <li><a href="#E-47">E-47 Pratimų katalogas</a></li>
+      <li><a href="#E-48">E-48 Pratimo forma</a></li>
+      <li><a href="#E-49">E-49 Sutrikimai ir žurnalas</a></li>
+    </ul></div>
+    <div><h2>Grotuvas (TV)</h2><ul>
+      <li><a href="#E-50">E-50 Laukimas</a></li>
+      <li><a href="#E-51">E-51 Vykdomas etapas</a></li>
+      <li><a href="#E-52">E-52 Pristabdyta</a></li>
+      <li><a href="#E-53">E-53 Nėra ryšio</a></li>
+      <li><a href="#E-54">E-54 Užsiėmimas baigtas</a></li>
+    </ul></div>
+  </nav>
+
+  <div class="stage">
+    <div class="holder"><div class="dev" id="dev">
+
+<!-- E-40 -->
+<section class="s" id="E-40" data-dev="d" data-menu="E-40" data-k01="1" data-note="K-01 juosta rodoma visų administratoriaus ekranų viršuje, kol yra aktyvus sutrikimas (FR-73). Signalo nėra 15 s – pranešimas atsiranda per 5 s (NFR-17).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Pradžia</h2><span class="sp"></span><span class="muted small">Ketvirtadienis, gruodžio 3 d.</span></div>
+    <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-content:start">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h3>Šiandien pagal erdves</h3>
+        <div class="card"><div class="row"><b>Baseinas</b><span class="sp"></span><span class="small"><span class="dot bad"></span>Grotuvas neatsako</span></div>
+          <div class="row small"><b style="width:50px">07:00</b><span class="sp">Rytinis plaukimas · R. Kazlauskienė</span><span class="tag bad">Be ryšio</span></div>
+          <div class="row small"><b style="width:50px">09:00</b><span class="sp">Vandens aerobika · Virtualus treneris</span><span class="tag out">Suplanuotas</span></div>
+          <div class="row small"><b style="width:50px">18:30</b><span class="sp">Individuali pamoka · R. Kazlauskienė</span><span class="tag out">Suplanuotas</span></div></div>
+        <div class="card"><div class="row"><b>Salė</b><span class="sp"></span><span class="small"><span class="dot"></span>Grotuvas prisijungęs</span></div>
+          <div class="row small"><b style="width:50px">19:00</b><span class="sp">Funkcinė treniruotė · L. Vaitkus</span><span class="tag out">Suplanuotas</span></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <h3>Greitos nuorodos</h3>
+        <div class="g2"><a class="btn sec" href="treneris.html#E-21">Naujas užsiėmimas</a><a class="btn sec" href="#E-42">Naujas naudotojas</a><a class="btn sec" href="#E-46-ikelti">Įkelti medžiagą</a><a class="btn sec" href="#E-48">Naujas pratimas</a></div>
+        <h3 style="margin-top:8px">Paskutiniai sutrikimai</h3>
+        <div class="card" style="gap:8px"><div class="row small"><span class="tag bad">Aktyvus</span><span class="sp">Baseinas · šiandien 07:09</span><a class="lnk small" href="#E-49">Atidaryti</a></div>
+          <div class="row small"><span class="tag">Ryšys atkurtas</span><span class="sp">Salė · lapkričio 27 d. 19:22</span><a class="lnk small" href="#E-49">Atidaryti</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- E-41 -->
+<section class="s" id="E-41" data-dev="d" data-menu="E-41" data-note="Sąrašas su iki 1000 įrašų parodomas per 2 s, paieška – per 1 s (NFR-21).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Naudotojai</h2><span class="sp"></span><a class="btn" href="#E-42">Naujas naudotojas</a></div>
+    <div class="body">
+      <div class="row"><div class="in srch" style="width:300px">Ieškoti pagal vardą, pavardę ar el. paštą</div><div class="seg"><span class="on">Visi</span><span>Dalyviai</span><span>Treneriai</span><span>Administratoriai</span></div><span class="sp"></span><div class="in sel val" style="width:150px">Aktyvūs</div></div>
+      <table class="t"><tr><th>Vardas, pavardė</th><th>El. paštas</th><th>Vaidmuo</th><th>Būsena</th><th>Sukurta</th></tr>
+        <tr><td><a class="lnk" href="#E-42">Ieva Jonaitė</a></td><td>ieva@pastas.lt</td><td>Dalyvis</td><td><span class="tag ok">Aktyvi</span></td><td>2026-09-30</td></tr>
+        <tr><td><a class="lnk" href="#E-42-treneris">Rūta Kazlauskienė</a></td><td>ruta.k@centras.lt</td><td>Treneris</td><td><span class="tag ok">Aktyvi</span></td><td>2026-08-01</td></tr>
+        <tr><td><a class="lnk" href="#E-42">Tomas Butkus</a></td><td>tomas.b@pastas.lt</td><td>Dalyvis</td><td><span class="tag ok">Aktyvi</span></td><td>2026-10-02</td></tr>
+        <tr><td><a class="lnk" href="#E-42">Mantas Petrauskas</a></td><td>mantas.p@centras.lt</td><td>Treneris</td><td><span class="tag ok">Aktyvi</span></td><td>2026-08-01</td></tr>
+        <tr><td><a class="lnk" href="#E-42">Lina Žemaitė</a></td><td>lina.z@centras.lt</td><td>Administratorius</td><td><span class="tag ok">Aktyvi</span></td><td>2026-07-15</td></tr>
+        <tr><td><a class="lnk" href="#E-42">Asta Mockienė</a></td><td>asta.m@pastas.lt</td><td>Dalyvis</td><td><span class="tag ok">Aktyvi</span></td><td>2026-10-11</td></tr>
+      </table>
+      <div class="row small muted"><span>Rodoma 1–6 iš 214</span><span class="sp"></span><span class="btn sm ghost">‹</span><span class="btn sm ghost">›</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- E-42 -->
+<section class="s" id="E-42" data-dev="d" data-menu="E-41" data-note="Kurdamas paskyrą administratorius nurodo laikiną slaptažodį arba siunčia nuorodą jam nustatyti (L-01). Visi veiksmai su paskyromis rašomi į žurnalą (NFR-05).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-41">Naudotojai /</a><h2>Ieva Jonaitė <span class="tag ok" style="vertical-align:3px">Aktyvi</span></h2></div><span class="sp"></span><a class="btn dngo" href="#E-42-deaktyvuoti">Deaktyvuoti</a><a class="btn" href="#E-41">Išsaugoti</a></div>
+    <div class="body" style="display:grid;grid-template-columns:1fr 340px;gap:22px;align-content:start">
+      <div class="g2">
+        <div class="f"><label>Vardas <s>*</s></label><div class="in val">Ieva</div></div>
+        <div class="f"><label>Pavardė <s>*</s></label><div class="in val">Jonaitė</div></div>
+        <div class="f"><label>El. paštas <s>*</s></label><div class="in val">ieva@pastas.lt</div></div>
+        <div class="f"><label>Telefonas</label><div class="in val">+370 600 00000</div></div>
+        <div class="f"><label>Vaidmuo <s>*</s></label><div class="in val sel">Dalyvis</div></div>
+        <div class="f"><label>Plaukimo lygis</label><div class="in val sel">Pradedantysis</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card"><b>Veikla</b><div class="small">Būsimos rezervacijos: <b>2</b></div><div class="small">Lankytų užsiėmimų: <b>8</b></div><div class="small muted">Paskutinis prisijungimas: gruodžio 2 d. 21:04</div></div>
+        <div class="card"><b>Paskyros žurnalas</b><div class="small muted">2026-09-30 · sukurta (registracija)</div><div class="small muted">2026-11-10 · telefonas pakeistas · L. Žemaitė</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="E-42-deaktyvuoti" data-dev="d" data-menu="E-41" data-note="Deaktyvuojant dalyvį jo būsimos rezervacijos atšaukiamos, istorija lieka (FR-9, PA-02 2a).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><span class="crumb">Naudotojai /</span><h2>Ieva Jonaitė <span class="tag ok" style="vertical-align:3px">Aktyvi</span></h2></div><span class="sp"></span><span class="btn dngo">Deaktyvuoti</span><span class="btn">Išsaugoti</span></div>
+    <div class="body"><div class="g2" style="max-width:820px"><div class="f"><label>Vardas</label><div class="in val">Ieva</div></div><div class="f"><label>Pavardė</label><div class="in val">Jonaitė</div></div><div class="f"><label>El. paštas</label><div class="in val">ieva@pastas.lt</div></div><div class="f"><label>Vaidmuo</label><div class="in val sel">Dalyvis</div></div></div></div>
+    <div class="ov"><div class="dlg">
+      <div class="ttl">Deaktyvuoti paskyrą?</div>
+      <p class="muted" style="margin:0;line-height:1.5">Ieva Jonaitė nebegalės prisijungti. Bus atšauktos 2 būsimos rezervacijos; rezervacijų ir lankomumo istorija išliks. Paskyrą vėliau galėsite vėl aktyvuoti.</p>
+      <div class="row" style="justify-content:flex-end"><a class="btn ghost" href="#E-42">Grįžti</a><a class="btn dng" href="#E-41">Deaktyvuoti</a></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="s" id="E-42-treneris" data-dev="d" data-menu="E-41" data-note="Trenerio su būsimais užsiėmimais deaktyvuoti negalima (FR-9, PA-02 2b): mygtukas neaktyvus, nurodoma priežastis ir kur sutvarkyti užsiėmimus.">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-41">Naudotojai /</a><h2>Rūta Kazlauskienė <span class="tag ok" style="vertical-align:3px">Aktyvi</span></h2></div><span class="sp"></span><span class="btn dis">Deaktyvuoti</span><a class="btn" href="#E-41">Išsaugoti</a></div>
+    <div class="body" style="display:grid;grid-template-columns:1fr 340px;gap:22px;align-content:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="banner info">Trenerės deaktyvuoti negalima: ji turi 7 būsimus užsiėmimus. Pirmiausia priskirkite juos kitam treneriui arba atšaukite. <a class="lnk" href="treneris.html#E-20">Atidaryti tvarkaraštį</a></div>
+        <div class="g2">
+          <div class="f"><label>Vardas <s>*</s></label><div class="in val">Rūta</div></div><div class="f"><label>Pavardė <s>*</s></label><div class="in val">Kazlauskienė</div></div>
+          <div class="f"><label>El. paštas <s>*</s></label><div class="in val">ruta.k@centras.lt</div></div><div class="f"><label>Vaidmuo <s>*</s></label><div class="in val sel">Treneris</div></div>
+          <div class="f" style="grid-column:1/3"><label>Aprašymas</label><div class="in val ta">Plaukimo trenerė, 12 metų patirtis</div></div>
+        </div>
+      </div>
+      <div class="card"><b>Veikla</b><div class="small">Būsimi užsiėmimai: <b>7</b></div><div class="small">Asmeninės programos: <b>3 galiojančios</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- E-43 -->
+<section class="s" id="E-43" data-dev="d" data-menu="E-43" data-note="Erdvių nedaug, todėl sąrašas be paieškos.">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Sporto erdvės</h2><span class="sp"></span><a class="btn" href="#E-44">Nauja erdvė</a></div>
+    <div class="body">
+      <table class="t"><tr><th>Pavadinimas</th><th>Adresas</th><th class="r">Vietų</th><th>Vaizdas / garsas</th><th class="r">Įrenginiai</th><th>Grotuvas</th><th></th></tr>
+        <tr><td><a class="lnk" href="#E-44">Baseinas</a></td><td>Sporto g. 1, Vilnius</td><td class="r">20</td><td>1920×1080 / ausinės</td><td class="r">4</td><td><span class="dot bad"></span>Neatsako</td><td class="r"><a class="btn sm ghost" href="#E-43-salinti">Šalinti</a></td></tr>
+        <tr><td><a class="lnk" href="#E-44">Salė</a></td><td>Sporto g. 1, Vilnius</td><td class="r">16</td><td>1920×1080 / kolonėlės</td><td class="r">3</td><td><span class="dot"></span>Prisijungęs</td><td class="r"><a class="btn sm ghost" href="#E-43-salinti">Šalinti</a></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="E-43-salinti" data-dev="d" data-menu="E-43" data-note="Šalinant tikrinami visi erdvės užsiėmimai, taip pat praėję ir atšaukti, ir priskirta įranga (PA-03, 1a). Esant priklausomybėms šalinti negalima.">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Sporto erdvės</h2><span class="sp"></span><span class="btn">Nauja erdvė</span></div>
+    <div class="body"><table class="t"><tr><th>Pavadinimas</th><th>Adresas</th><th class="r">Vietų</th><th class="r">Įrenginiai</th></tr><tr><td>Baseinas</td><td>Sporto g. 1, Vilnius</td><td class="r">20</td><td class="r">4</td></tr><tr><td>Salė</td><td>Sporto g. 1, Vilnius</td><td class="r">16</td><td class="r">3</td></tr></table></div>
+    <div class="ov"><div class="dlg">
+      <div class="ttl">Erdvės „Salė“ pašalinti negalima</div>
+      <p class="muted" style="margin:0;line-height:1.5">Erdvė susijusi su kitais duomenimis:</p>
+      <ul style="margin:0;padding-left:20px;line-height:1.6;font-size:14px"><li>124 užsiėmimai (iš jų 9 suplanuoti)</li><li>3 priskirti įrenginiai</li></ul>
+      <p class="muted small" style="margin:0">Užsiėmimų istorija turi išlikti, todėl erdvę su užsiėmimais pašalinti negalima.</p>
+      <div class="row" style="justify-content:flex-end"><a class="btn" href="#E-43">Supratau</a></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- E-44 -->
+<section class="s" id="E-44" data-dev="d" data-menu="E-43" data-note="Erdvės vaizdo ir garso profilis – numatytieji užsiėmimo nustatymai (E-21).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-43">Sporto erdvės /</a><h2>Baseinas</h2></div><span class="sp"></span><a class="btn" href="#E-43">Išsaugoti</a></div>
+    <div class="body" style="display:grid;grid-template-columns:400px 1fr;gap:26px;align-content:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="f"><label>Pavadinimas <s>*</s></label><div class="in val">Baseinas</div></div>
+        <div class="f"><label>Adresas <s>*</s></label><div class="in val">Sporto g. 1, Vilnius</div></div>
+        <div class="f"><label>Vietų skaičius <s>*</s></label><div class="in val">20</div></div>
+        <h3 style="margin-top:6px">Vaizdo ir garso profilis</h3>
+        <div class="f"><label>Vaizdo raiška <s>*</s></label><div class="in val sel">1920×1080</div></div>
+        <div class="f"><label>Garsas <s>*</s></label><div class="in val sel">Belaidės ausinės</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="row"><h3>Įranga</h3><span class="sp"></span><a class="btn sm sec" href="#E-45">Pridėti įrenginį</a></div>
+        <table class="t"><tr><th>Pavadinimas</th><th>Tipas</th><th>Būsena</th><th>PĮ versija</th><th>IP adresas</th><th></th></tr>
+          <tr><td><a class="lnk" href="#E-45">Baseino grotuvas</a></td><td>Grotuvas</td><td><span class="tag ok">Naudojamas</span></td><td>1.4.2</td><td>10.0.1.21</td><td class="r"><span class="btn sm ghost">Šalinti</span></td></tr>
+          <tr><td><a class="lnk" href="#E-45">Ekranas prie takelių</a></td><td>Ekranas</td><td><span class="tag ok">Naudojamas</span></td><td>–</td><td>10.0.1.22</td><td class="r"><span class="btn sm ghost">Šalinti</span></td></tr>
+          <tr><td><a class="lnk" href="#E-45">Garso siųstuvas A</a></td><td>Garso siųstuvas</td><td><span class="tag ok">Naudojamas</span></td><td>2.0</td><td>10.0.1.23</td><td class="r"><span class="btn sm ghost">Šalinti</span></td></tr>
+          <tr><td><a class="lnk" href="#E-45">Garso siųstuvas B</a></td><td>Garso siųstuvas</td><td><span class="tag">Taisomas</span></td><td>2.0</td><td>10.0.1.24</td><td class="r"><span class="btn sm ghost">Šalinti</span></td></tr></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- E-45 -->
+<section class="s" id="E-45" data-dev="d" data-menu="E-43" data-note="Vaizdo nustatymai rodomi grotuvui ir ekranui, garso – garso siųstuvui ir grotuvui.">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-44">Baseinas /</a><h2>Baseino grotuvas</h2></div><span class="sp"></span><a class="btn ghost" href="#E-44">Atšaukti</a><a class="btn" href="#E-44">Išsaugoti</a></div>
+    <div class="body" style="max-width:860px">
+      <div class="g3">
+        <div class="f"><label>Pavadinimas <s>*</s></label><div class="in val">Baseino grotuvas</div></div>
+        <div class="f"><label>Tipas <s>*</s></label><div class="in val sel">Grotuvas</div></div>
+        <div class="f"><label>Būsena <s>*</s></label><div class="in val sel">Naudojamas</div></div>
+        <div class="f"><label>PĮ versija</label><div class="in val">1.4.2</div></div>
+        <div class="f bad"><label>IP adresas <s>*</s></label><div class="in val">10.0.1.321</div><span class="msg">Įveskite IP adresą, pvz., 10.0.1.21</span></div>
+      </div>
+      <h3 style="margin-top:6px">Vaizdas</h3>
+      <div class="g3"><div class="f"><label>Raiška <s>*</s></label><div class="in val sel">1920×1080</div></div><div class="f"><label>Ryškumas, %</label><div class="in val">80</div></div></div>
+      <h3 style="margin-top:6px">Garsas</h3>
+      <div class="g3"><div class="f"><label>Išvestis <s>*</s></label><div class="in val sel">Garso siųstuvas A</div></div><div class="f"><label>Garsumas, %</label><div class="in val">60</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- E-46 -->
+<section class="s" id="E-46" data-dev="d" data-menu="E-46" data-note="Medžiagą įkelia tik administratorius; treneris ją tik naudoja (PA-04).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Mokomoji medžiaga</h2><span class="sp"></span><a class="btn" href="#E-46-ikelti">Įkelti failą</a></div>
+    <div class="body">
+      <div class="row"><div class="in srch" style="width:300px">Ieškoti pagal pavadinimą</div><div class="seg"><span class="on">Visi</span><span>Vaizdas</span><span>Garsas</span></div></div>
+      <table class="t"><tr><th></th><th>Pavadinimas</th><th>Tipas</th><th class="r">Trukmė</th><th>Šaltinis / licencija</th><th>Naudojama</th><th></th></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px"></span></td><td>Plaukimas nugara su lenta</td><td>Vaizdas · 1920×1080</td><td class="r">0:42</td><td>Centro filmuota</td><td>2 pratimuose</td><td class="r"><span class="btn sm ghost">Keisti</span> <span class="btn sm dis">Šalinti</span></td></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px"></span></td><td>Nugaros tempimas prie krašto</td><td>Vaizdas · 1280×720</td><td class="r">0:25</td><td>CC BY 4.0, swim-demo.org</td><td>1 pratime</td><td class="r"><span class="btn sm ghost">Keisti</span> <span class="btn sm dis">Šalinti</span></td></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px;background:var(--fill)"></span></td><td>iplaukimas.mp3</td><td>Garsas</td><td class="r">1:10</td><td>Centro įrašas</td><td>1 programoje</td><td class="r"><span class="btn sm ghost">Keisti</span> <span class="btn sm dis">Šalinti</span></td></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px;background:var(--fill)"></span></td><td>Atsipalaidavimas.mp3</td><td>Garsas</td><td class="r">3:05</td><td>Licencija Nr. 2026-14</td><td class="muted">–</td><td class="r"><span class="btn sm ghost">Keisti</span> <span class="btn sm ghost">Šalinti</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="E-46-ikelti" data-dev="d" data-menu="E-46" data-note="Failas tikrinamas įkeliant (PA-04, 2a): per didelė raiška atmetama (NFR-13), be šaltinio ar licencijos neįkeliama (NFR-12).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Mokomoji medžiaga</h2><span class="sp"></span><span class="btn">Įkelti failą</span></div>
+    <div class="body"><table class="t"><tr><th>Pavadinimas</th><th>Tipas</th></tr><tr><td>Plaukimas nugara su lenta</td><td>Vaizdas</td></tr><tr><td>iplaukimas.mp3</td><td>Garsas</td></tr></table></div>
+    <div class="ov"><div class="dlg" style="width:560px">
+      <div class="ttl">Įkelti failą</div>
+      <div class="drop" style="border-color:var(--err);color:var(--err)">krutine_4k.mp4 · 3840×2160 · 212 MB<br><b>Failas atmestas: vaizdo raiška didesnė nei 1920×1080. Įkelkite Full HD arba mažesnės raiškos failą.</b></div>
+      <div class="f"><label>Pavadinimas <s>*</s></label><div class="in val">Plaukimas krūtine</div></div>
+      <div class="f bad"><label>Šaltinis arba licencija <s>*</s></label><div class="in"></div><span class="msg">Nurodykite šaltinį arba licenciją – be jų failo įkelti negalima.</span></div>
+      <div class="row" style="justify-content:flex-end"><a class="btn ghost" href="#E-46">Atšaukti</a><span class="btn dis">Įkelti</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- E-47 -->
+<section class="s" id="E-47" data-dev="d" data-menu="E-47" data-note="Naudojamo pratimo šalinti negalima: tikrinamos užsiėmimų ir asmeninės programos bei namų užduotys (PA-04, 3a).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><h2>Pratimų katalogas</h2><span class="sp"></span><a class="btn" href="#E-48">Naujas pratimas</a></div>
+    <div class="body">
+      <div class="row"><div class="in srch val" style="width:300px">nugar</div><div class="in sel val" style="width:200px">Visos raumenų grupės</div></div>
+      <table class="t"><tr><th></th><th>Pavadinimas</th><th>Raumenų grupė</th><th>Demonstracija</th><th>Naudojamas</th><th></th></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px"></span></td><td><a class="lnk" href="#E-48">Plaukimas nugara su lenta</a></td><td>Nugara, kojos</td><td>0:42</td><td>3 programose, 2 asmeninėse</td><td class="r"><span class="btn sm dis">Šalinti</span></td></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px"></span></td><td><a class="lnk" href="#E-48">Nugaros tempimas prie krašto</a></td><td>Nugara</td><td>0:25</td><td>1 namų užduotyje</td><td class="r"><span class="btn sm dis">Šalinti</span></td></tr>
+        <tr><td><span class="vid" style="width:52px;height:34px"></span></td><td><a class="lnk" href="#E-48">Nugaros stiliaus rankų mostai</a></td><td>Pečiai, nugara</td><td>0:31</td><td class="muted">–</td><td class="r"><span class="btn sm ghost">Šalinti</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- E-48 -->
+<section class="s" id="E-48" data-dev="d" data-menu="E-47" data-note="Demonstracija pasirenkama iš jau įkeltos vaizdo medžiagos (E-46); failai čia neįkeliami.">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-47">Pratimų katalogas /</a><h2>Nugaros tempimas prie krašto</h2></div><span class="sp"></span><a class="btn ghost" href="#E-47">Atšaukti</a><a class="btn" href="#E-47">Išsaugoti</a></div>
+    <div class="body" style="display:grid;grid-template-columns:1fr 380px;gap:26px;align-content:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="f"><label>Pavadinimas <s>*</s></label><div class="in val">Nugaros tempimas prie krašto</div></div>
+        <div class="f"><label>Raumenų grupė <s>*</s></label><div class="in val sel">Nugara</div></div>
+        <div class="f"><label>Aprašymas <s>*</s></label><div class="in val ta" style="height:110px">Rankomis laikytis krašto, kojas atremti į sienelę ir lėtai tempti nugarą 20 s.</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="f"><label>Demonstracinė medžiaga <s>*</s></label><div class="in val sel">Nugaros tempimas prie krašto (0:25)</div></div>
+        <div style="height:200px;border-radius:10px;background:var(--fill2);display:grid;place-items:center"><span class="vid" style="background:transparent"></span></div>
+        <span class="small muted">Šaltinis: CC BY 4.0, swim-demo.org</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- E-49 -->
+<section class="s" id="E-49" data-dev="d" data-menu="E-40" data-k01="1" data-note="Budintis darbuotojas tik patikrina įrangą: sutrikimo uždaryti nereikia, o užsiėmimą tęsia ar baigia treneris (PA-16).">
+  <aside class="side"></aside>
+  <div class="main">
+    <div class="top"><div><a class="crumb" href="#E-40">Pradžia /</a><h2>Ryšio sutrikimas: Baseinas <span class="tag bad" style="vertical-align:3px">Aktyvus</span></h2></div></div>
+    <div class="body" style="display:grid;grid-template-columns:420px 1fr;gap:22px;align-content:start">
+      <div class="card"><dl class="kv" style="grid-template-columns:150px 1fr;font-size:13.5px">
+        <dt>Užsiėmimas</dt><dd><a class="lnk" href="treneris.html#E-22">Rytinis plaukimas</a>, 07:00</dd><dt>Treneris</dt><dd>R. Kazlauskienė</dd><dt>Erdvė</dt><dd>Baseinas</dd>
+        <dt>Grotuvas</dt><dd>Baseino grotuvas · 10.0.1.21</dd><dt>Paskutinis signalas</dt><dd>07:08:54</dd><dt>Sutrikimas nustatytas</dt><dd>07:09:09</dd>
+        <dt>Etapas</dt><dd>2 iš 6 – baigiamas iš talpyklos</dd><dt>Ryšys atkurtas</dt><dd>Ne</dd></dl>
+        <div class="banner info small">Patikrinkite grotuvo maitinimą ir tinklo kabelį. Atkūrus ryšį, užsiėmimą tęs treneris.</div></div>
+      <div class="card"><b>Vykdymo žurnalas</b>
+        <table class="t"><tr><th>Laikas</th><th>Įvykis</th><th>Kas</th></tr>
+          <tr><td>07:00:12</td><td>Užsiėmimas pradėtas</td><td>R. Kazlauskienė</td></tr>
+          <tr><td>07:05:12</td><td>Pradėtas 2 etapas</td><td>sistema</td></tr>
+          <tr><td>07:06:40</td><td>Etapas pratęstas 1 min</td><td>R. Kazlauskienė</td></tr>
+          <tr style="color:var(--err)"><td>07:09:09</td><td>Ryšys su grotuvu nutrūko</td><td>–</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Grotuvas ================= -->
+<section class="s tv" id="E-50" data-dev="tv" data-note="Rodoma likus 30 min iki užsiėmimo, kai turinys atsisiųstas. Jei turinys dar siunčiamas – rodoma eiga; jei užsiėmimo nėra – centro logotipas.">
+  <div class="center"><div class="muted">Netrukus prasidės</div><div class="huge">Rytinis plaukimas</div><div style="font-size:60px">07:00 · Baseinas</div><span class="pill">Pasiruošta</span></div>
+</section>
+
+<section class="s tv" id="E-51" data-dev="tv" data-note="Skaitoma iš 15 m (NFR-32): pratimo pavadinimas ir laikmatis didelio kontrasto. Laikmačio nuokrypis nuo programos – NFR-31.">
+  <div class="tvtop"><span class="nm">Rytinis plaukimas</span><span class="sp"></span><span class="muted">2 etapas iš 6</span></div>
+  <div class="tvmid">
+    <div class="vidbox"></div>
+    <div style="display:flex;flex-direction:column;gap:30px;justify-content:center">
+      <div class="ex">Apšilimas: laisvasis stilius</div>
+      <div class="muted" style="font-size:34px;line-height:1.35">4 baseino ilgiai ramiu tempu, kvėpuoti kas 3 mostus</div>
+      <div class="timer">03:24</div>
+      <div class="prog"><i style="width:43%"></i></div>
+    </div>
+  </div>
+  <div class="next"><span>Toliau</span><b>Kojų darbas su lenta</b><span style="margin-left:auto">8 min</span></div>
+</section>
+
+<section class="s tv" id="E-52" data-dev="tv" data-note="Treneris paspaudė „Pauzė“: vaizdas sustabdytas, laikmatis nejuda.">
+  <div class="tvtop"><span class="nm">Rytinis plaukimas</span><span class="sp"></span><span class="muted">2 etapas iš 6</span></div>
+  <div class="center"><div class="huge">Pauzė</div><div style="font-size:48px" class="muted">Apšilimas: laisvasis stilius · liko 03:24</div></div>
+  <div class="next"><span>Toliau</span><b>Kojų darbas su lenta</b><span style="margin-left:auto">8 min</span></div>
+</section>
+
+<section class="s tv" id="E-53" data-dev="tv" data-note="Grotuvas baigė pradėtą etapą iš talpyklos ir naujo nepradeda (FR-73). Dalyviams nerodomi techniniai žodžiai – tik ką daryti.">
+  <div class="tvtop"><span class="nm">Rytinis plaukimas</span><span class="sp"></span><span class="muted">2 etapas iš 6 baigtas</span></div>
+  <div class="center"><div class="huge">Trumpa pertrauka</div><div style="font-size:48px" class="muted">Laukiame trenerio nurodymų</div><span class="pill wait">Kitas: Kojų darbas su lenta</span></div>
+</section>
+
+<section class="s tv" id="E-54" data-dev="tv" data-note="Rodoma 5 min po užsiėmimo pabaigos, tada grotuvas grįžta į laukimą (E-50).">
+  <div class="center"><div class="huge">Užsiėmimas baigtas</div><div style="font-size:60px" class="muted">Ačiū, iki kito karto!</div></div>
+</section>
+
+    </div></div>
+    <div class="note" aria-live="polite"><b id="nt-t"></b><span id="nt-b"></span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var png = location.search.indexOf('png') !== -1;
+  if (png) document.documentElement.classList.add('png');
+  var SIZES = {d:[1280,800], tv:[1920,1080]};
+  var MENU = [['E-40','Pradžia'],['treneris.html#E-20','Tvarkaraštis'],['E-41','Naudotojai'],['E-43','Sporto erdvės'],['E-46','Mokomoji medžiaga'],['E-47','Pratimų katalogas'],['treneris.html#E-24','Istorija ir ataskaitos'],['index.html#E-04','Mano profilis']];
+  document.querySelectorAll('.s').forEach(function(s){
+    var side = s.querySelector('.side'); if (!side) return;
+    var on = s.getAttribute('data-menu');
+    side.innerHTML = '<div class="lg">Logotipas</div>' + MENU.map(function(m){
+      return '<a href="' + (m[0].indexOf('#') < 0 ? '#' : '') + m[0] + '"' + (m[0] === on ? ' class="on"' : '') + '><i></i>' + m[1] + '</a>';
+    }).join('') + '<div class="who"><b>Lina Žemaitė</b>Administratorius</div>';
+    if (s.getAttribute('data-k01')) {
+      var k = document.createElement('div'); k.className = 'k01';
+      k.innerHTML = '<span class="dot bad"></span><b>Baseinas: nėra ryšio su grotuvu</b><span>nuo 07:09 · vyksta „Rytinis plaukimas“</span><span class="sp"></span><a href="#E-49">Peržiūrėti</a>';
+      var main = s.querySelector('.main'); main.insertBefore(k, main.firstChild);
+    }
+  });
+  var screens = document.querySelectorAll('.s'), dev = document.getElementById('dev'), holder = dev.parentNode;
+  function fit(){
+    var el = document.querySelector('.s.on'); if (!el) return;
+    var sz = SIZES[el.getAttribute('data-dev')];
+    dev.style.width = sz[0] + 'px'; dev.style.height = sz[1] + 'px';
+    if (png) { dev.style.transform = ''; return; }
+    var k = Math.min(1, holder.clientWidth / sz[0]);
+    dev.style.transform = 'scale(' + k + ')'; holder.style.height = (sz[1]*k) + 'px';
+  }
+  function show(){
+    var id = (location.hash || '#E-40').slice(1), el = document.getElementById(id);
+    if (!el || !el.classList.contains('s')) { el = document.getElementById('E-40'); id = 'E-40'; }
+    screens.forEach(function(s){ s.classList.toggle('on', s === el); });
+    document.querySelectorAll('.idx a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + id); });
+    var link = document.querySelector('.idx a[href="#' + id + '"]'), base = id.match(/^E-\d+/)[0], bl = document.querySelector('.idx a[href="#' + base + '"]');
+    document.getElementById('nt-t').textContent = bl ? bl.textContent + (id !== base && link ? ' – ' + link.textContent : '') : id;
+    document.getElementById('nt-b').textContent = el.getAttribute('data-note') || '';
+    fit();
+  }
+  window.addEventListener('hashchange', show); window.addEventListener('resize', fit); show();
+})();
+</script>
+</html>

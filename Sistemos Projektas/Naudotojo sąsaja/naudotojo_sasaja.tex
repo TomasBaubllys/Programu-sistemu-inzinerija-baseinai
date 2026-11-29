@@ -1,0 +1,466 @@
+% Sistemos projekto dalis „Naudotojo sąsaja“ (atsakinga Goda Gutparakytė).
+% Įterpiama į sistemos projekto dokumentą: \input{Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja}
+% Reikalingi paketai: tikz, longtable, booktabs, array, float, caption.
+% Atskirai peržiūrėti: kompiliuoti naudotojo_sasaja_perziura.tex iš saugyklos šaknies (pdfLaTeX).
+
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  nsekranas/.style={draw, thick, rounded corners=6pt, align=center, font=\scriptsize,
+    text width=2.4cm, minimum height=0.9cm, fill=white},
+  nskomp/.style={nsekranas, dashed},
+  nsrod/.style={-{Stealth[length=2mm]}, semithick},
+  nsivyk/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+  nsmeniu/.style={draw, dashed, rounded corners=8pt},
+  nspradzia/.style={circle, fill=black, minimum size=7pt, inner sep=0pt},
+  nspabaiga/.style={circle, draw, thick, minimum size=11pt, inner sep=0pt,
+    path picture={\fill (path picture bounding box.center) circle (2.8pt);}},
+}
+% \nsEkranas{vardas}{x,y}{ID}{pavadinimas}
+\newcommand{\nsEkranas}[4]{\node[nsekranas] (#1) at (#2) {\textbf{#3}\\#4};}
+
+\section{Naudotojo sąsaja}\label{sec:ns}
+
+Šiame skyriuje aprašoma sistemos naudotojo sąsaja: kokie ekranai yra, kas jais
+naudojasi, kaip tarp jų pereinama ir kuriuos panaudojimo atvejus (PA-01--PA-18)
+bei funkcinius reikalavimus (FR-01--FR-78) kiekvienas ekranas įgyvendina.
+Identifikatoriai ir terminai paimti iš Reikalavimų specifikacijos ir Analizės
+modelio. Sąsaja yra adaptyvi žiniatinklio sąsaja (NFR-30): ji veikia nuo 360~px
+pločio ekrano, tačiau kiekvienam ekranui nurodomas pagrindinis įrenginys, kuriam
+jis projektuojamas. Visi tekstai pateikiami lietuvių kalba (NFR-50, NFR-54).
+
+\subsection{Ekranų žemėlapis}\label{sec:ns-zemelapis}
+
+Sistemoje yra 39 ekranai ir 5 el. laiškų šablonai. Ekranai
+sugrupuoti pagal tai, kas jais naudojasi, todėl iš identifikatoriaus matyti
+vaidmuo (\ref{tab:ns-grupes}~lentelė). Raidė K žymi komponentą, kuris rodomas
+keliuose ekranuose, o raidė L -- el. laišką. Paskutiniame stulpelyje nurodytas
+„Figma“ eskizų rėmelio dydis.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ekranų grupės}\label{tab:ns-grupes}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}c>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Grupė} & \textbf{Ekranų} & \textbf{Pagrindinis įrenginys (rėmelis)} \\
+\midrule
+E-0x & Bendri ekranai & 4 & Telefonas arba kompiuteris \\
+E-1x & Dalyvis & 6 & Telefonas (360$\times$800) \\
+E-2x & Treneris ir administratorius & 5 & Kompiuteris (1280$\times$800); treneriui E-20, E-22 ir E-23 ir telefone \\
+E-3x & Treneris & 9 & Kompiuteris; E-30 ir telefone; valdymo pultas E-31 -- planšetė (1024$\times$768) \\
+E-4x, K-01 & Administratorius & 10 & Kompiuteris (1280$\times$800) \\
+E-5x & Grotuvo ekranas & 5 & Televizorius ar baseino ekranas (1920$\times$1080) \\
+L-0x & El. laiškai & -- & El. paštas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Treneris visus darbus atlieka kompiuteryje, o telefone turi tik tuos ekranus,
+kurių reikia prie baseino: pradžią ir tvarkaraštį (E-30, E-20), užsiėmimo kortelę
+(E-22) ir dalyvių sąrašą su lankomumu (E-23). Trenerio telefono ekranai perima
+dalyvio tvarkaraščio (E-10) ir užsiėmimo informacijos (E-11) išdėstymą; skiriasi
+tik veiksmų mygtukai. Todėl „Figma“ šie ekranai braižomi kaip vienas komponentas
+su dviem variantais.
+
+\subsubsection{Meniu pagal vaidmenį}
+
+Prisijungus rodomas tik naudotojo vaidmens meniu (FR-06), o pirmasis jo punktas
+yra pradinis ekranas po prisijungimo (FR-02). Dalyvio meniu telefone rodomas
+apatinėje juostoje, trenerio ir administratoriaus -- šoniniame meniu
+(\ref{tab:ns-meniu}~lentelė).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Meniu punktai pagal vaidmenį}\label{tab:ns-meniu}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{Nr.} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Administratorius} \\
+\midrule
+1 & Tvarkaraštis (E-10) & Pradžia (E-30) & Pradžia (E-40) \\
+2 & Mano rezervacijos (E-12) & Tvarkaraštis (E-20) & Tvarkaraštis (E-20) \\
+3 & Mano programos (E-14) & Programos (E-32) & Naudotojai (E-41) \\
+4 & Lankomumas (E-13) & Asmeninės programos (E-37) & Erdvės ir įranga (E-43) \\
+5 & Profilis (E-04) & Ataskaitos (E-24) & Mokomoji medžiaga (E-46) \\
+6 & & Profilis (E-04) & Pratimai (E-47) \\
+7 & & & Ataskaitos (E-24) \\
+8 & & & Profilis (E-04) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Navigacija}
+
+Navigacija pavaizduota UML būsenų diagramomis
+(\ref{fig:ns-dalyvis}--\ref{fig:ns-grotuvas}~pav.). Naudojamas tas pats
+žymėjimas kaip Analizės modelio esybių gyvavimo cikluose: suapvalintas
+stačiakampis žymi ekraną, juodas taškas~-- pradžią, taškas apskritime~--
+pabaigą (atsijungimą). Prie rodyklės užrašytas naudotojo veiksmas,
+laužtiniuose skliaustuose~-- sąlyga, kuriai esant perėjimas leidžiamas, o po
+pasvirojo brūkšnio~-- sistemos atsakas. Rodyklė, grįžtanti į tą patį ekraną,
+reiškia veiksmą, po kurio ekranas lieka atidarytas. Jei sąlyga netenkinama,
+naudotojas lieka tame pačiame ekrane ir mato pranešimą; tokie atvejai aprašyti
+kiekvieno ekrano apraše.
+
+Brūkšniniu rėmeliu apvesti meniu punktai. Iš bet kurio to vaidmens ekrano
+galima pereiti į bet kurį meniu punktą; šie perėjimai nebraižomi. Po
+prisijungimo atidaromas pirmasis meniu punktas: dalyviui~-- tvarkaraštis
+(E-10), treneriui ir administratoriui~-- pradžios ekranas (E-30, E-40).
+Atsijungiama profilio ekrane (E-04). Brūkšniniu kontūru pažymėtas komponentas
+K-01.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[nsmeniu] (2.5,0.7) rectangle (5.5,-6.7);
+  \node[nsivyk] at (4,0.95) {meniu (apatinė juosta)};
+  \node[nspradzia] (i) at (-2.4,-1.5) {};
+  \nsEkranas{e02}{0,0}{E-02}{Registracija}
+  \nsEkranas{e01}{0,-1.5}{E-01}{Prisijungimas}
+  \nsEkranas{e03}{0,-3}{E-03}{Slaptažodžio atkūrimas}
+  \nsEkranas{e10}{4,0}{E-10}{Tvarkaraštis}
+  \nsEkranas{e12}{4,-1.5}{E-12}{Mano rezervacijos}
+  \nsEkranas{e14}{4,-3}{E-14}{Mano programos}
+  \nsEkranas{e13}{4,-4.5}{E-13}{Mano lankomumas}
+  \nsEkranas{e04}{4,-6}{E-04}{Mano profilis}
+  \nsEkranas{e11}{8,0}{E-11}{Užsiėmimo informacija}
+  \nsEkranas{e15}{8,-3}{E-15}{Asmeninė programa}
+  \node[nspabaiga] (f) at (7,-6) {};
+  \draw[nsrod] (i) -- (e01);
+  \draw[nsrod] ([xshift=-4mm]e01.north) -- node[nsivyk, left] {registruotis} ([xshift=-4mm]e02.south);
+  \draw[nsrod] ([xshift=4mm]e02.south) -- node[nsivyk, right] {paskyra sukurta} ([xshift=4mm]e01.north);
+  \draw[nsrod] ([xshift=-4mm]e01.south) -- node[nsivyk, left] {pamiršau} ([xshift=-4mm]e03.north);
+  \draw[nsrod] ([xshift=4mm]e03.north) -- node[nsivyk, right] {pakeistas} ([xshift=4mm]e01.south);
+  \draw[nsrod] (e01.east) -- node[nsivyk, above, sloped] {prisijungti} node[nsivyk, below, sloped] {[dalyvis]} (e10.west);
+  \draw[nsrod] (e10) -- node[nsivyk, above] {atidaro} (e11);
+  \draw[nsrod] ([xshift=4mm]e11.north) -- ++(0,0.35) -| ([xshift=-4mm]e11.north);
+  \node[nsivyk, right, align=left] at ([xshift=6mm,yshift=3mm]e11.north) {rezervuoti [yra laisvų vietų] /\\patvirtinimas};
+  \draw[nsrod] ([xshift=4mm]e12.south) -- ++(0,-0.3) -| ([xshift=-4mm]e12.south);
+  \node[nsivyk, right, align=left] at ([xshift=4mm,yshift=-2.5mm]e12.south) {atšaukti [užsiėmimas neprasidėjo]};
+  \draw[nsrod] (e14) -- node[nsivyk, above] {atidaro} (e15);
+  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+\end{tikzpicture}
+\caption{Dalyvio ekranų navigacija}\label{fig:ns-dalyvis}
+\end{figure}
+
+Dalyvis vietą rezervuoja per tris veiksmus: atidaro tvarkaraštį, atidaro
+užsiėmimą ir paspaudžia „Rezervuoti“ (NFR-28 leidžia iki penkių). Po
+rezervacijos dalyvis lieka užsiėmimo ekrane ir mato patvirtinimą, o naujoji
+rezervacija atsiranda sąraše „Mano rezervacijos“, kuriame ją galima atšaukti
+(PA-09, PA-10, \ref{fig:ns-dalyvis}~pav.).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[nsmeniu] (-1.5,0.7) rectangle (1.5,-8.2);
+  \node[nsivyk] at (0,0.95) {meniu (šoninis)};
+  \node[nspradzia] (i) at (-2.4,0) {};
+  \nsEkranas{e30}{0,0}{E-30}{Pradžia}
+  \nsEkranas{e20}{0,-1.5}{E-20}{Tvarkaraštis}
+  \nsEkranas{e37}{0,-3}{E-37}{Asmeninės programos}
+  \nsEkranas{e32}{0,-4.5}{E-32}{Programos}
+  \nsEkranas{e24}{0,-6}{E-24}{Ataskaitos}
+  \nsEkranas{e04}{0,-7.5}{E-04}{Mano profilis}
+  \nsEkranas{e22}{4,0}{E-22}{Užsiėmimo kortelė}
+  \nsEkranas{e21}{4,-1.5}{E-21}{Užsiėmimo forma}
+  \nsEkranas{e33}{4,-4.5}{E-33}{Programos redaktorius}
+  \nsEkranas{e34}{4,-6}{E-34}{Versijų istorija}
+  \nsEkranas{e31}{8,0}{E-31}{Valdymo pultas}
+  \nsEkranas{e23}{8,-1.5}{E-23}{Dalyviai ir lankomumas}
+  \nsEkranas{e35}{8,-4.5}{E-35}{Pratimo parinkimas}
+  \nsEkranas{e36}{12,-1.5}{E-36}{Dalyvio kortelė}
+  \nsEkranas{e38}{12,-3}{E-38}{Asmeninės programos redaktorius}
+  \node[nspabaiga] (f) at (3,-7.5) {};
+  \draw[nsrod] (i) -- (e30);
+  \draw[nsrod] (e30) -- node[nsivyk, above] {atidaro} (e22);
+  \draw[nsrod] (e20) -- node[nsivyk, above] {naujas} (e21);
+  \draw[nsrod] (e22) -- node[nsivyk, left] {keisti [neprasidėjo]} (e21);
+  \draw[nsrod] (e22) -- node[nsivyk, above] {pradėti\\[turinys\\parengtas]} (e31);
+  \draw[nsrod] (e22.south east) -- node[nsivyk, above, sloped] {dalyviai} (e23.north west);
+  \draw[nsrod] (e23) -- node[nsivyk, above] {dalyvis} (e36);
+  \draw[nsrod] (e36) -- node[nsivyk, right] {sudaryti programą} (e38);
+  \draw[nsrod] (e37) -- node[nsivyk, above, pos=0.3] {atidaro} (e38);
+  \draw[nsrod] (e38.south west) -- node[nsivyk, below, sloped] {pridėti pratimą} (e35.north east);
+  \draw[nsrod] (e32) -- node[nsivyk, above] {atidaro} (e33);
+  \draw[nsrod] (e33) -- node[nsivyk, above] {pridėti} node[nsivyk, below] {pratimą} (e35);
+  \draw[nsrod] (e33) -- node[nsivyk, right] {versijos} (e34);
+  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+\end{tikzpicture}
+\caption{Trenerio ekranų navigacija}\label{fig:ns-treneris}
+\end{figure}
+
+Trenerio ir administratoriaus diagramos prasideda po prisijungimo (E-01,
+\ref{fig:ns-dalyvis}~pav.). Treneris užsiėmimą paleidžia per du veiksmus:
+pradžios ekrane atidaro užsiėmimo kortelę ir paspaudžia „Pradėti“ (NFR-15
+leidžia iki trijų). „Pradėti“ veikia tik tada, kai turinys jau atsisiųstas į
+grotuvą (PA-15); užsiėmimą keisti galima tik iki jo pradžios (PA-08). Pratimo
+parinkimas (E-35) yra dialogo langas: pasirinkus pratimą grįžtama į tą
+redaktorių, iš kurio jis atidarytas (\ref{fig:ns-treneris}~pav.).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[nsmeniu] (-1.5,0.7) rectangle (1.5,-11.2);
+  \node[nsivyk] at (0,0.95) {meniu (šoninis)};
+  \node[nspradzia] (i) at (-2.4,0) {};
+  \nsEkranas{e40}{0,0}{E-40}{Pradžia}
+  \nsEkranas{e41}{0,-1.5}{E-41}{Naudotojai}
+  \nsEkranas{e43}{0,-3}{E-43}{Sporto erdvės}
+  \nsEkranas{e46}{0,-4.5}{E-46}{Mokomoji medžiaga}
+  \nsEkranas{e47}{0,-6}{E-47}{Pratimų katalogas}
+  \nsEkranas{e20}{0,-7.5}{E-20}{Tvarkaraštis}
+  \nsEkranas{e24}{0,-9}{E-24}{Ataskaitos}
+  \nsEkranas{e04}{0,-10.5}{E-04}{Mano profilis}
+  \nsEkranas{e49}{4,0}{E-49}{Sutrikimai ir žurnalas}
+  \nsEkranas{e42}{4,-1.5}{E-42}{Naudotojo kortelė}
+  \nsEkranas{e44}{4,-3}{E-44}{Sporto erdvės kortelė}
+  \nsEkranas{e48}{4,-6}{E-48}{Pratimo forma}
+  \nsEkranas{e22}{4,-7.5}{E-22}{Užsiėmimo kortelė}
+  \nsEkranas{e21}{4,-9}{E-21}{Užsiėmimo forma}
+  \node[nskomp] (k01) at (8,0) {\textbf{K-01}\\Sutrikimo juosta};
+  \nsEkranas{e45}{8,-3}{E-45}{Įrenginio nustatymai}
+  \nsEkranas{e23}{8,-7.5}{E-23}{Dalyviai}
+  \node[nspabaiga] (f) at (3,-10.5) {};
+  \draw[nsrod] (i) -- (e40);
+  \draw[nsrod] (e40) -- node[nsivyk, above] {sutrikimas} (e49);
+  \draw[nsrod] (k01) -- node[nsivyk, above] {peržiūrėti} (e49);
+  \draw[nsrod] (e41) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar naujas} (e42);
+  \draw[nsrod] (e43) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar nauja} (e44);
+  \draw[nsrod] (e44) -- node[nsivyk, above] {įrenginys} (e45);
+  \draw[nsrod] (e47) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar naujas} (e48);
+  \draw[nsrod] (e48.north west) -- node[nsivyk, above, sloped] {parinkti mediją} (e46.east);
+  \draw[nsrod] (e20) -- node[nsivyk, above] {atidaro} (e22);
+  \draw[nsrod] (e20.south east) -- node[nsivyk, below, sloped] {naujas} (e21.north west);
+  \draw[nsrod] (e22) -- node[nsivyk, right] {keisti [neprasidėjo]} (e21);
+  \draw[nsrod] (e22) -- node[nsivyk, above] {dalyviai} (e23);
+  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+\end{tikzpicture}
+\caption{Administratoriaus ekranų navigacija}\label{fig:ns-admin}
+\end{figure}
+
+Sutrikimo juosta (K-01) rodoma visuose administratoriaus ekranuose, todėl
+budintis darbuotojas pastebi ryšio su grotuvu nutrūkimą, kad ir kuriame ekrane
+dirbtų (PA-16). Pratimo formoje parenkant demonstracinę medžiagą, mokomosios
+medžiagos sąrašas (E-46) atidaromas pasirinkimo režimu ir, pasirinkus failą,
+grįžtama į formą (\ref{fig:ns-admin}~pav.).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[nspradzia] (i) at (-3,0) {};
+  \nsEkranas{e50}{0,0}{E-50}{Laukimas}
+  \nsEkranas{e51}{4,0}{E-51}{Vykdomas etapas}
+  \nsEkranas{e54}{8,0}{E-54}{Užsiėmimas baigtas}
+  \nsEkranas{e52}{4,-2.4}{E-52}{Pristabdyta}
+  \nsEkranas{e53}{8,-2.4}{E-53}{Nėra ryšio}
+  \node[nspabaiga] (f) at (8,1.4) {};
+  \draw[nsrod] (i) -- node[nsivyk, above] {turinys} node[nsivyk, below] {atsisiųstas} (e50);
+  \draw[nsrod] (e50) -- node[nsivyk, above] {pradėti} (e51);
+  \draw[nsrod] (e51) -- node[nsivyk, above] {užbaigti arba} node[nsivyk, below] {programa baigta} (e54);
+  \draw[nsrod] (e54) -- (f);
+  \draw[nsrod] ([xshift=-4mm]e51.south) -- node[nsivyk, left] {pauzė} ([xshift=-4mm]e52.north);
+  \draw[nsrod] ([xshift=4mm]e52.north) -- node[nsivyk, right] {tęsti} ([xshift=4mm]e51.south);
+  \draw[nsrod] (e51.south east) -- node[nsivyk, above, sloped] {ryšys nutrūko} (e53.north west);
+  \draw[nsrod] ([xshift=6mm]e53.north west) -- node[nsivyk, below, sloped] {tęsti [ryšys atkurtas]} ([xshift=6mm]e51.south east);
+  \draw[nsrod] (e52) -- node[nsivyk, below] {ryšys nutrūko} (e53);
+  \draw[nsrod] (e53) -- node[nsivyk, right] {užbaigti} (e54);
+  \draw[nsrod] (e52.south) -- ++(0,-0.6) -| node[nsivyk, below, pos=0.25] {užbaigti} ([xshift=7mm]e54.east) -- (e54.east);
+\end{tikzpicture}
+\caption{Grotuvo ekrano būsenos}\label{fig:ns-grotuvas}
+\end{figure}
+
+Grotuvo ekranas pats nevaldomas: perėjimus sukelia valdymo pulto (E-31)
+komandos arba ryšio būsena, kaip nustato užsiėmimo gyvavimo ciklas. Užsiėmimo
+nepavyks pradėti, kol turinys neatsisiųstas (NFR-18). Nutrūkus ryšiui grotuvas
+baigia pradėtą etapą iš vietinio turinio, naujo nepradeda ir rodo „Laukiama
+trenerio“; tęsiama tik atkūrus ryšį ir treneriui paspaudus „Tęsti“. Be ryšio
+užsiėmimą galima tik užbaigti (PA-15, FR-73, \ref{fig:ns-grotuvas}~pav.).
+
+\subsubsection{Ekranų sąrašas}
+
+\ref{tab:ns-ekranai}~lentelėje kiekvienam ekranui nurodyta, kas jame yra, kuriuos
+panaudojimo atvejus ir funkcinius reikalavimus jis įgyvendina ir kurie
+nefunkciniai reikalavimai jam keliami. Laukai, validavimo taisyklės, tuščios ir
+klaidų būsenos aprašomos kiekvieno ekrano apraše.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\caption{Ekranai ir jų sąsaja su reikalavimais}\label{tab:ns-ekranai}\\
+\toprule
+\textbf{ID} & \textbf{Ekranas ir jo turinys} & \textbf{PA} & \textbf{FR} & \textbf{NFR} \\
+\endfirsthead
+\caption[]{Ekranai ir jų sąsaja su reikalavimais (tęsinys)}\\
+\toprule
+\textbf{ID} & \textbf{Ekranas ir jo turinys} & \textbf{PA} & \textbf{FR} & \textbf{NFR} \\
+\endhead
+\midrule
+\multicolumn{5}{@{}l}{\textit{Bendri ekranai (visi naudotojai)}} \\
+\midrule
+E-01 & \textbf{Prisijungimas}\newline El. paštas, slaptažodis, nuorodos „Pamiršau slaptažodį“ ir „Registruotis“. Po prisijungimo atidaromas vaidmens pradinis ekranas. Po 5 klaidų paskyra užrakinama 15 min. & PA-01 & FR-02, FR-06 & NFR-02 \\
+E-02 & \textbf{Registracija}\newline Vardas, pavardė, el. paštas, telefonas (neprivalomas), slaptažodis ir jo pakartojimas, sutikimas su privatumo politika. Registruojasi tik dalyvis. & PA-01 & FR-01 & NFR-03, NFR-06 \\
+E-03 & \textbf{Slaptažodžio atkūrimas}\newline Dvi būsenos: el. pašto įvedimas, tada naujo slaptažodžio nustatymas pagal nuorodą iš laiško. Pasibaigusi nuoroda – pasiūloma prašyti naujos. & PA-01 & FR-03 & NFR-04 \\
+E-04 & \textbf{Mano profilis}\newline Savo duomenų peržiūra ir keitimas (kontaktai; dalyviui – plaukimo lygis ir tikslai), slaptažodžio keitimas. Vaidmens keisti negalima. & PA-01 & FR-04, FR-05 & NFR-03 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Dalyvis (telefonas)}} \\
+\midrule
+E-10 & \textbf{Tvarkaraštis}\newline Užsiėmimai pagal dienas. Filtrai: laikotarpis, erdvė, treneris, tipas. Kiekvienas įrašas: laikas, pavadinimas, erdvė, treneris arba „Virtualus treneris“, laisvų vietų skaičius. & PA-09 & FR-50 & NFR-19, NFR-28 \\
+E-11 & \textbf{Užsiėmimo informacija}\newline Laikas, trukmė, erdvė, režimas, treneris, laisvos vietos ir mygtukas „Rezervuoti“. Jei vietų nėra ar dalyvis jau užsiregistravęs, mygtuko vietoje rodoma priežastis. Po rezervacijos – patvirtinimas. & PA-09 & FR-51 & NFR-20, NFR-25 \\
+E-12 & \textbf{Mano rezervacijos}\newline Skirtukai „Būsimos“ ir „Praėjusios“, rezervacijos būsena. Prie būsimų – „Atšaukti“ su patvirtinimu, kol užsiėmimas neprasidėjo. & PA-09,\newline PA-10 & FR-52, FR-53 & -- \\
+E-13 & \textbf{Mano lankomumas}\newline Laikotarpio pasirinkimas ir sąrašas: data, užsiėmimas, žyma „dalyvavo“, „nedalyvavo“ arba „nepažymėta“. & PA-12 & FR-60 & -- \\
+E-14 & \textbf{Mano programos}\newline Galiojanti asmeninė programa viršuje, žemiau užbaigtos ir archyvuotos. & PA-14 & FR-70 & NFR-30 \\
+E-15 & \textbf{Asmeninė programa}\newline Pratimai su serijomis, pakartojimais ir demonstracija, pasiruošimo rekomendacijos, namų užduotys su terminais. Tik peržiūra. & PA-14 & FR-63--FR-65, FR-71 & NFR-30 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Treneris ir administratorius (kompiuteris; treneriui E-20, E-22, E-23 ir telefone)}} \\
+\midrule
+E-20 & \textbf{Užsiėmimų tvarkaraštis}\newline Savaitės vaizdas su užsiėmimų būsenomis, mygtukas „Naujas užsiėmimas“. Treneris mato savo ir virtualaus trenerio užsiėmimus, administratorius – visus. & PA-06,\newline PA-08 & FR-36, FR-37 & -- \\
+E-21 & \textbf{Užsiėmimo forma}\newline Pavadinimas, data, pradžia, trukmė, erdvė, programa, tipas (individualiam – 1 vieta), vietų skaičius, vaizdo ir garso nustatymai (numatytieji iš erdvės). Administratorius dar parenka trenerį arba „Virtualus treneris“. Ta pati forma planavimui ir keitimui. & PA-06--PA-08 & FR-36--FR-39 & -- \\
+E-22 & \textbf{Užsiėmimo kortelė}\newline Duomenys, būsena, užimtos vietos, ar turinys parengtas grotuve. Veiksmai: „Keisti“, „Atšaukti užsiėmimą“ (su patvirtinimu), „Dalyviai“; treneriui – „Pradėti“. & PA-08,\newline PA-15 & FR-39--FR-42 & NFR-18 \\
+E-23 & \textbf{Dalyviai ir lankomumas}\newline Dalyvių sąrašas su paieška, „Priskirti“ pagal el. paštą, „Pašalinti“. Prasidėjus užsiėmimui treneris žymi „dalyvavo“ / „nedalyvavo“ ir spaudžia „Išsaugoti“. Administratorius lankomumo nežymi. & PA-11,\newline PA-12 & FR-54--FR-57, FR-59 & NFR-26 \\
+E-24 & \textbf{Istorija ir ataskaitos}\newline Laikotarpis ir tipas: užsiėmimų istorija, lankomumas (užsiregistravę, dalyvavę, nepažymėti, procentas), erdvių užimtumas. Treneris mato tik savo užsiėmimus. & PA-17 & FR-76--FR-78 & NFR-41 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Treneris (kompiuteris; E-30 ir telefone; E-31 -- planšetė)}} \\
+\midrule
+E-30 & \textbf{Trenerio pradžia}\newline Šiandienos ir artimiausi mano užsiėmimai bei virtualaus trenerio užsiėmimai, kuriuos gali pradėti bet kuris treneris. Prie kiekvieno – „Pradėti“. & PA-06,\newline PA-15 & FR-42, FR-49 & NFR-15 \\
+E-31 & \textbf{Valdymo pultas}\newline Dabartinis ir kitas etapas, likęs laikas, būsena, ryšys su grotuvu. Mygtukai: „Pauzė“ / „Tęsti“, „Praleisti etapą“, pereiti į pasirinktą etapą, $\pm$~laikas, garsumas, mikrofono indikatorius, „Užbaigti“. & PA-15,\newline PA-16 & FR-42--FR-48, FR-74, FR-75 & NFR-14, NFR-15 \\
+E-32 & \textbf{Programos}\newline Aktyvios ir archyvuotos programos, paieška, „Nauja programa“, „Archyvuoti“. & PA-05 & FR-28, FR-29, FR-35 & -- \\
+E-33 & \textbf{Programos redaktorius}\newline Pavadinimas, aprašymas ir etapai: trukmė, instrukcija, pratimai, garso instrukcija. Etapus galima pridėti, perkelti ir šalinti. „Išsaugoti“ sukuria naują versiją. & PA-05 & FR-28, FR-30--FR-33 & -- \\
+E-34 & \textbf{Versijų istorija}\newline Versijos numeris, autorius, data; senesnės versijos peržiūra. & PA-05 & FR-34 & -- \\
+E-35 & \textbf{Pratimo parinkimas}\newline Dialogo langas: katalogo paieška pagal pavadinimą ir raumenų grupę, demonstracijos peržiūra, „Pridėti“. Naudojamas E-33 ir E-38. & PA-05,\newline PA-13 & FR-27, FR-30, FR-65 & NFR-11 \\
+E-36 & \textbf{Dalyvio kortelė}\newline Dalyvio duomenys, plaukimo lygis, tikslai, lankomumas mano užsiėmimuose, įvertinimai ir asmeninės programos. „Naujas įvertinimas“, „Sudaryti programą“. & PA-11,\newline PA-13 & FR-58, FR-60, FR-62 & NFR-24 \\
+E-37 & \textbf{Asmeninės programos}\newline Mano sudarytos programos su dalyviu ir būsena, filtras pagal būseną. & PA-13,\newline PA-14 & FR-70 & -- \\
+E-38 & \textbf{Asmeninės programos redaktorius}\newline Įvertinimas, pratimai su serijomis ir pakartojimais, rekomendacijos, namų užduotys su terminais. „Išsaugoti“ (dalyviui pranešama), „Užbaigti“, „Archyvuoti“. & PA-13 & FR-62--FR-69, FR-71 & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Administratorius (kompiuteris)}} \\
+\midrule
+E-40 & \textbf{Administratoriaus pradžia}\newline Aktyvūs ryšio su grotuvu sutrikimai, šiandienos užsiėmimai pagal erdves, greitos nuorodos. & PA-16 & FR-73 & NFR-17 \\
+E-41 & \textbf{Naudotojai}\newline Sąrašas, filtrai pagal vaidmenį ir būseną, paieška, „Naujas naudotojas“. & PA-02 & FR-10 & NFR-21 \\
+E-42 & \textbf{Naudotojo kortelė}\newline Duomenys, vaidmuo, būsena. Kurti, keisti, „Deaktyvuoti“ (dalyviui – perspėjimas, kad būsimos rezervacijos bus atšauktos; trenerio su būsimais užsiėmimais – neleidžiama), „Aktyvuoti“. & PA-02 & FR-06--FR-09, FR-11 & NFR-05 \\
+E-43 & \textbf{Sporto erdvės}\newline Erdvių sąrašas, „Nauja erdvė“, „Šalinti“ (neleidžiama, jei yra užsiėmimų ar įrangos). & PA-03 & FR-12, FR-14, FR-15 & -- \\
+E-44 & \textbf{Sporto erdvės kortelė}\newline Pavadinimas, adresas, vietų skaičius, vaizdo ir garso profilis, įrangos sąrašas su būsenomis, „Pridėti įrenginį“, „Šalinti įrenginį“. & PA-03 & FR-13, FR-16, FR-19 & -- \\
+E-45 & \textbf{Įrenginio nustatymai}\newline Tipas, pavadinimas, būsena (naudojamas, taisomas, grąžintas), PĮ versija, IP adresas, vaizdo ir garso nustatymai. & PA-03 & FR-17, FR-18 & -- \\
+E-46 & \textbf{Mokomoji medžiaga}\newline Vaizdo ir garso failų sąrašas; įkėlimas su metaduomenimis ir šaltiniu ar licencija; peržiūra ir perklausa; metaduomenų keitimas; šalinimas (neleidžiamas, jei naudojama). & PA-04 & FR-20--FR-23 & NFR-12, NFR-13 \\
+E-47 & \textbf{Pratimų katalogas}\newline Paieška, sąrašas su demonstracijos miniatiūra, „Naujas pratimas“, „Šalinti“ (neleidžiama, jei naudojamas). & PA-04 & FR-26, FR-27 & NFR-21 \\
+E-48 & \textbf{Pratimo forma}\newline Pavadinimas, aprašymas, raumenų grupė, demonstracinė medžiaga iš E-46. & PA-04 & FR-24, FR-25 & -- \\
+E-49 & \textbf{Sutrikimai ir vykdymo žurnalas}\newline Sutrikimo informacija: užsiėmimas, erdvė, grotuvas, paskutinis signalas, ar ryšys atkurtas; užsiėmimo vykdymo įvykiai. & PA-16,\newline PA-17 & FR-73, FR-76 & NFR-17 \\
+K-01 & \textbf{Sutrikimo juosta}\newline Ne ekranas, o komponentas visuose administratoriaus ekranuose: „Erdvė X: nėra ryšio su grotuvu“ su nuoroda į E-49. & PA-16 & FR-73 & NFR-17 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Grotuvo ekranas (televizorius)}} \\
+\midrule
+E-50 & \textbf{Laukimas}\newline Užsiėmimo pavadinimas, pradžios laikas, ar turinys parengtas. & PA-15 & FR-72 & NFR-18 \\
+E-51 & \textbf{Vykdomas etapas}\newline Pratimo vaizdas, pavadinimas, instrukcija, didelis laikmatis, kito etapo anonsas. & PA-15 & FR-49, FR-72, FR-74 & NFR-31, NFR-32 \\
+E-52 & \textbf{Pristabdyta}\newline Sustabdytas kadras ir užrašas „Pauzė“. & PA-15 & FR-44, FR-45 & -- \\
+E-53 & \textbf{Nėra ryšio}\newline Grotuvas baigia pradėtą etapą, tada rodo „Laukiama trenerio“ ir naujo etapo nepradeda. & PA-15,\newline PA-16 & FR-73 & NFR-17 \\
+E-54 & \textbf{Užsiėmimas baigtas}\newline Pabaigos užrašas. & PA-15 & FR-43 & -- \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{El. laiškai}} \\
+\midrule
+L-01 & \textbf{Slaptažodžio atkūrimas}\newline Vienkartinė nuoroda, galioja 1 val. & PA-01 & FR-03 & NFR-04 \\
+L-02 & \textbf{Priminimas apie užsiėmimą}\newline Vardas, data, laikas, užsiėmimas, vieta. Be reklamos. & PA-18 & FR-61 & NFR-23, NFR-29 \\
+L-03 & \textbf{Užsiėmimas pakeistas}\newline Kas pasikeitė ir nauji duomenys. & PA-08 & FR-40 & -- \\
+L-04 & \textbf{Užsiėmimas atšauktas}\newline Atšauktas užsiėmimas ir nuoroda į tvarkaraštį. & PA-08 & FR-41 & -- \\
+L-05 & \textbf{Asmeninė programa atnaujinta}\newline Pranešimas ir nuoroda į E-15. & PA-13 & FR-66, FR-67 & -- \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsubsection{Panaudojimo atvejų aprėptis}
+
+Kiekvienas panaudojimo atvejis turi bent vieną ekraną ar el. laišką
+(\ref{tab:ns-pa}~lentelė), o kiekvienas iš 78 funkcinių reikalavimų nurodytas
+bent prie vieno ekrano ar laiško (\ref{tab:ns-ekranai}~lentelė).
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\caption{Panaudojimo atvejai ir juos įgyvendinantys ekranai}\label{tab:ns-pa}\\
+\toprule
+\textbf{PA} & \textbf{Panaudojimo atvejis} & \textbf{Ekranai ir laiškai} \\
+\midrule
+\endfirsthead
+\caption[]{Panaudojimo atvejai ir juos įgyvendinantys ekranai (tęsinys)}\\
+\toprule
+\textbf{PA} & \textbf{Panaudojimo atvejis} & \textbf{Ekranai ir laiškai} \\
+\midrule
+\endhead
+PA-01 & Registruotis ir valdyti savo paskyrą & E-01, E-02, E-03, E-04, L-01 \\
+PA-02 & Administruoti naudotojus ir vaidmenis & E-41, E-42 \\
+PA-03 & Tvarkyti sporto erdves ir įrangą & E-43, E-44, E-45 \\
+PA-04 & Tvarkyti pratimus ir mokomąją medžiagą & E-46, E-47, E-48 \\
+PA-05 & Sudaryti ir keisti užsiėmimo programą & E-32, E-33, E-34, E-35 \\
+PA-06 & Suplanuoti užsiėmimą su treneriu & E-20, E-21, E-30 \\
+PA-07 & Suplanuoti virtualaus trenerio užsiėmimą & E-21 \\
+PA-08 & Keisti arba atšaukti užsiėmimą & E-20, E-21, E-22, L-03, L-04 \\
+PA-09 & Rezervuoti vietą užsiėmime & E-10, E-11, E-12 \\
+PA-10 & Atšaukti savo rezervaciją & E-12 \\
+PA-11 & Priskirti arba pašalinti užsiėmimo dalyvį & E-23, E-36 \\
+PA-12 & Fiksuoti lankomumą ir peržiūrėti istoriją & E-13, E-23 \\
+PA-13 & Sudaryti ir nuotoliniu būdu keisti asmeninę programą & E-35, E-36, E-37, E-38, L-05 \\
+PA-14 & Peržiūrėti asmeninę programą ir namų užduotis & E-14, E-15, E-37 \\
+PA-15 & Vykdyti ir valdyti užsiėmimą & E-22, E-30, E-31, E-50, E-51, E-52, E-53, E-54 \\
+PA-16 & Peržiūrėti veikimo sutrikimą & E-31, E-40, E-49, K-01, E-53 \\
+PA-17 & Peržiūrėti istoriją ir ataskaitas & E-24, E-49 \\
+PA-18 & Gauti priminimą apie užsiėmimą & L-02 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsubsection{Projektavimo sprendimai}\label{sec:ns-sprendimai}
+
+Šių dalykų ankstesni dokumentai vienareikšmiškai nenustatė, todėl sąsaja
+projektuojama taip:
+\begin{itemize}
+  \item \textbf{Trenerio ataskaitos.} Treneris mato tik savo vestų ar valdytų
+    užsiėmimų istoriją ir lankomumo ataskaitą; erdvių užimtumo ataskaitą mato tik
+    administratorius. Taip nustato PA-17 ir duomenų srautų procesų specifikacija;
+    FR-78 formuluotė bus su jomis suderinta.
+  \item \textbf{Grotuvo ekranas.} Tai, ką rodo televizorius ar baseino ekranas
+    (E-50--E-54), yra naudotojo sąsajos dalis. Grotuvo ryšys su kitais
+    komponentais aprašomas architektūros skyriuje.
+  \item \textbf{El. laiškai.} Laiškams (L-01--L-05) aprašoma tik tai, kas juose
+    rašoma ir kada jie siunčiami; jų grafinis dizainas neprojektuojamas.
+  \item \textbf{Dalyvio duomenys administratoriui.} Atskiro ekrano nėra:
+    administratorius dalyvius mato naudotojų sąraše (E-41) su filtru „Dalyvis“,
+    naudotojo kortelėje (E-42) ir užsiėmimo dalyvių sąraše (E-23).
+  \item \textbf{Įrenginiai.} Dalyvis naudoja telefoną, administratorius --
+    kompiuterį, valdymo pultas skirtas planšetei. Treneris dirba kompiuteriu, o
+    telefone turi ekranus E-20, E-22, E-23 ir E-30 (\ref{tab:ns-grupes}~lentelė).
+  \item \textbf{Priminimo laikas.} Priminimas (L-02) siunčiamas vieną kartą,
+    dieną prieš užsiėmimą, 12:00. Toks laikas pasirinktas, kad priminimą gautų
+    ir tie, kurie rezervavo vietą tos dienos rytą. Vienas priminimas atitinka
+    PA-18 ir esamą duomenų modelį (viena žyma „priminimas išsiųstas“).
+    NFR-23 dar nurodo 9:00, o FR-61 -- „likus 2 val.“; šie reikalavimai bus
+    suderinti su 12:00.
+\end{itemize}
+
+% =====================================================================
+\subsection{Ekranų aprašai}\label{sec:ns-aprasai}
+
+Kiekvienam ekranui pateikiamas eskizas, laukai su validavimo taisyklėmis ir
+klaidų pranešimais, veiksmai bei tuščios ir klaidų būsenos. Eskizai yra pilki
+karkasiniai brėžiniai (angl. \textit{wireframe}): jie rodo išdėstymą ir turinį,
+o ne galutinį vizualinį stilių. Visi eskizai sujungti į paspaudžiamą prototipą
+(\texttt{prototipas/index.html}), kurį galima atidaryti naršyklėje.
+
+Bendrosios taisyklės, galiojančios visiems ekranams:
+\begin{itemize}
+  \item Visi pranešimai lietuvių kalba ir be techninių kodų (NFR-50, NFR-54).
+  \item Formos laukai tikrinami palikus lauką ir dar kartą siunčiant formą;
+    serveris tikrina visas taisykles iš naujo. Klaida rodoma tekstu po lauku,
+    ne vien spalva (NFR-51).
+  \item Sėkmė rodoma tik gavus serverio patvirtinimą. Nepavykus išsaugoti dėl
+    ryšio: „Nepavyko išsaugoti. Patikrinkite ryšį ir bandykite dar kartą.“;
+    įvesti duomenys išlieka.
+  \item Pasibaigus sesijai (90 min neveiklumo, NFR-02) atidaromas E-01 su
+    pranešimu „Sesija baigėsi. Prisijunkite iš naujo.“; prisijungus grįžtama į
+    tą patį ekraną.
+  \item Atidarius ekraną be teisės ar neegzistuojantį įrašą: „Puslapis nerastas
+    arba neturite teisės jo matyti.“ ir mygtukas į pradinį ekraną.
+  \item Telefono ekranai veikia nuo 360~px pločio be horizontalaus slinkimo
+    (NFR-30). Datos rodomos Lietuvos laiku (NFR-55).
+\end{itemize}
+
+\input{Sistemos Projektas/Naudotojo sąsaja/ekranai_bendri_dalyvis}
+\input{Sistemos Projektas/Naudotojo sąsaja/ekranai_treneris}
+\input{Sistemos Projektas/Naudotojo sąsaja/ekranai_admin_grotuvas}
