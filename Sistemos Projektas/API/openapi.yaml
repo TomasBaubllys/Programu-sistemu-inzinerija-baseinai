@@ -1,0 +1,2870 @@
+openapi: 3.1.0
+info:
+  title: Individual and Group Session Management System API
+  version: 1.0.0
+  description: Tomas Baublys API and component interface contract. Normative DTOs, RBAC, WebSocket events,
+    and domain rules are specified in the English interface document.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Auth
+- name: Profile
+- name: Admin
+- name: Spaces
+- name: Devices
+- name: Media
+- name: Exercises
+- name: Programs
+- name: Sessions
+- name: Reservations
+- name: Attendance
+- name: Personal programs
+- name: History
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      security: []
+      summary: Register participant account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-01
+      x-required-roles:
+      - public
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      security: []
+      summary: Authenticate user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated; refresh token is set in secure HttpOnly cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+      x-requirement-ids:
+      - FR-02
+      x-required-roles:
+      - public
+  /auth/refresh:
+    post:
+      tags:
+      - Auth
+      security: []
+      summary: Rotate refresh token and issue access token
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+      x-requirement-ids:
+      - FR-02
+      x-required-roles:
+      - refresh-cookie
+  /auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Revoke refresh token and clear cookie
+      responses:
+        '204':
+          description: Logged out
+      x-requirement-ids:
+      - FR-02
+      x-required-roles:
+      - authenticated
+  /auth/password-reset:
+    post:
+      tags:
+      - Auth
+      security: []
+      summary: Request password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '202':
+          description: Generic accepted response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptedResponse'
+      x-requirement-ids:
+      - FR-03
+      x-required-roles:
+      - public
+  /auth/password-reset/confirm:
+    post:
+      tags:
+      - Auth
+      security: []
+      summary: Set password using one-time reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - newPassword
+              properties:
+                token:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 10
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          $ref: '#/components/responses/ValidationError'
+      x-requirement-ids:
+      - FR-03
+      x-required-roles:
+      - public
+  /me:
+    get:
+      tags:
+      - Profile
+      summary: Get current user profile
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-04
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+    patch:
+      tags:
+      - Profile
+      summary: Update current user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-05
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+  /me/password:
+    patch:
+      tags:
+      - Profile
+      summary: Change current password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - currentPassword
+              - newPassword
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 10
+      responses:
+        '204':
+          description: Password changed
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+      x-requirement-ids:
+      - FR-05
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+  /admin/users:
+    get:
+      tags:
+      - Admin
+      summary: List users (administrator)
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageUsers'
+      x-requirement-ids:
+      - FR-10
+      x-required-roles:
+      - admin
+    post:
+      tags:
+      - Admin
+      summary: Create user (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUser'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-07
+      x-required-roles:
+      - admin
+  /admin/users/{userId}:
+    parameters:
+    - $ref: '#/components/parameters/UserId'
+    get:
+      tags:
+      - Admin
+      summary: Get user (administrator)
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-11
+      x-required-roles:
+      - admin
+    patch:
+      tags:
+      - Admin
+      summary: Update user role, status or account data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserPatch'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-08
+      - FR-09
+      x-required-roles:
+      - admin
+  /spaces:
+    get:
+      tags:
+      - Spaces
+      summary: List spaces
+      responses:
+        '200':
+          description: Space list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageSpaces'
+      x-requirement-ids:
+      - FR-14
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+    post:
+      tags:
+      - Spaces
+      summary: Create space (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpaceInput'
+      responses:
+        '201':
+          description: Space created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+      x-requirement-ids:
+      - FR-12
+      x-required-roles:
+      - admin
+  /spaces/{spaceId}:
+    parameters:
+    - $ref: '#/components/parameters/SpaceId'
+    get:
+      tags:
+      - Spaces
+      summary: Get space
+      responses:
+        '200':
+          description: Space details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+      x-requirement-ids:
+      - FR-14
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+    patch:
+      tags:
+      - Spaces
+      summary: Update space (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpaceInput'
+      responses:
+        '200':
+          description: Space updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Space'
+      x-requirement-ids:
+      - FR-13
+      x-required-roles:
+      - admin
+    delete:
+      tags:
+      - Spaces
+      summary: Delete space if it has no dependent sessions or devices
+      responses:
+        '204':
+          description: Space deleted
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-15
+      x-required-roles:
+      - admin
+  /spaces/{spaceId}/devices:
+    parameters:
+    - $ref: '#/components/parameters/SpaceId'
+    get:
+      tags:
+      - Devices
+      summary: List devices in space
+      responses:
+        '200':
+          description: Device list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDevices'
+      x-requirement-ids:
+      - FR-18
+      x-required-roles:
+      - admin
+    post:
+      tags:
+      - Devices
+      summary: Register device (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '201':
+          description: Device registered; device credential issued securely
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+      x-requirement-ids:
+      - FR-16
+      x-required-roles:
+      - admin
+  /devices/{deviceId}:
+    parameters:
+    - $ref: '#/components/parameters/DeviceId'
+    get:
+      tags:
+      - Devices
+      summary: Get device
+      responses:
+        '200':
+          description: Device details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+      x-requirement-ids:
+      - FR-18
+      x-required-roles:
+      - admin
+    patch:
+      tags:
+      - Devices
+      summary: Update device (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '200':
+          description: Device updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+      x-requirement-ids:
+      - FR-17
+      x-required-roles:
+      - admin
+    delete:
+      tags:
+      - Devices
+      summary: Remove device (administrator)
+      responses:
+        '204':
+          description: Device removed
+      x-requirement-ids:
+      - FR-19
+      x-required-roles:
+      - admin
+  /devices/{deviceId}/settings:
+    parameters:
+    - $ref: '#/components/parameters/DeviceId'
+    patch:
+      tags:
+      - Devices
+      summary: Update audio/video device settings (administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceSettings'
+      responses:
+        '200':
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+      x-requirement-ids:
+      - FR-17
+      x-required-roles:
+      - admin
+  /media:
+    get:
+      tags:
+      - Media
+      summary: List approved media
+      responses:
+        '200':
+          description: Media list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageMedia'
+      x-requirement-ids:
+      - FR-21
+      x-required-roles:
+      - admin
+      - coach
+    post:
+      tags:
+      - Media
+      summary: Upload media (administrator)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              - title
+              - mediaType
+              properties:
+                file:
+                  type: string
+                  format: binary
+                title:
+                  type: string
+                mediaType:
+                  type: string
+                  enum:
+                  - video
+                  - audio
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Media uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+      x-requirement-ids:
+      - FR-20
+      x-required-roles:
+      - admin
+  /media/{mediaId}:
+    parameters:
+    - $ref: '#/components/parameters/MediaId'
+    get:
+      tags:
+      - Media
+      summary: Get media metadata
+      responses:
+        '200':
+          description: Media metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+      x-requirement-ids:
+      - FR-21
+      x-required-roles:
+      - admin
+      - coach
+    patch:
+      tags:
+      - Media
+      summary: Update media metadata (administrator)
+      responses:
+        '200':
+          description: Metadata updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Media'
+      x-requirement-ids:
+      - FR-22
+      x-required-roles:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaMetadataPatch'
+    delete:
+      tags:
+      - Media
+      summary: Delete media if unused
+      responses:
+        '204':
+          description: Media deleted
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-23
+      x-required-roles:
+      - admin
+  /media/{mediaId}/content:
+    parameters:
+    - $ref: '#/components/parameters/MediaId'
+    get:
+      tags:
+      - Media
+      summary: Get authorized media stream or signed URL
+      responses:
+        '200':
+          description: Media stream
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '302':
+          description: Redirect to short-lived signed media URL
+      x-requirement-ids:
+      - FR-21
+      - FR-72
+      x-required-roles:
+      - admin
+      - coach
+      - participant
+  /exercises:
+    get:
+      tags:
+      - Exercises
+      summary: List exercises
+      responses:
+        '200':
+          description: Exercise list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageExercises'
+      x-requirement-ids:
+      - FR-27
+      x-required-roles:
+      - admin
+      - coach
+    post:
+      tags:
+      - Exercises
+      summary: Create exercise from approved media (coach)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseInput'
+      responses:
+        '201':
+          description: Exercise created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+      x-requirement-ids:
+      - FR-24
+      x-required-roles:
+      - admin
+  /exercises/{exerciseId}:
+    parameters:
+    - $ref: '#/components/parameters/ExerciseId'
+    get:
+      tags:
+      - Exercises
+      summary: Get exercise
+      responses:
+        '200':
+          description: Exercise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+      x-requirement-ids:
+      - FR-27
+      x-required-roles:
+      - admin
+      - coach
+    patch:
+      tags:
+      - Exercises
+      summary: Update exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseInput'
+      responses:
+        '200':
+          description: Exercise updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+      x-requirement-ids:
+      - FR-25
+      x-required-roles:
+      - admin
+    delete:
+      tags:
+      - Exercises
+      summary: Delete exercise if unused
+      responses:
+        '204':
+          description: Exercise deleted
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-26
+      x-required-roles:
+      - admin
+  /programs:
+    get:
+      tags:
+      - Programs
+      summary: List programs
+      responses:
+        '200':
+          description: Program list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePrograms'
+      x-requirement-ids:
+      - FR-29
+      x-required-roles:
+      - coach
+      - admin
+    post:
+      tags:
+      - Programs
+      summary: Create program (coach)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramInput'
+      responses:
+        '201':
+          description: Program created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+      x-requirement-ids:
+      - FR-28
+      x-required-roles:
+      - coach
+  /programs/{programId}:
+    parameters:
+    - $ref: '#/components/parameters/ProgramId'
+    get:
+      tags:
+      - Programs
+      summary: Get program and current version
+      responses:
+        '200':
+          description: Program
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+      x-requirement-ids:
+      - FR-29
+      x-required-roles:
+      - coach
+      - admin
+    patch:
+      tags:
+      - Programs
+      summary: Update program metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramInput'
+      responses:
+        '200':
+          description: Program updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+      x-requirement-ids:
+      - FR-30
+      - FR-31
+      - FR-32
+      x-required-roles:
+      - coach
+      - admin
+  /programs/{programId}/versions:
+    parameters:
+    - $ref: '#/components/parameters/ProgramId'
+    post:
+      tags:
+      - Programs
+      summary: Create immutable program version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramVersionInput'
+      responses:
+        '201':
+          description: New program version created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgramVersion'
+      x-requirement-ids:
+      - FR-33
+      - FR-34
+      x-required-roles:
+      - coach
+      - admin
+  /programs/{programId}/archive:
+    parameters:
+    - $ref: '#/components/parameters/ProgramId'
+    post:
+      tags:
+      - Programs
+      summary: Archive program
+      responses:
+        '204':
+          description: Program archived
+      x-requirement-ids:
+      - FR-35
+      x-required-roles:
+      - coach
+      - admin
+  /sessions:
+    get:
+      tags:
+      - Sessions
+      summary: Search schedule
+      parameters:
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: spaceId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: mode
+        in: query
+        schema:
+          type: string
+          enum:
+          - group
+          - individual
+          - virtual
+      responses:
+        '200':
+          description: Schedule with availablePlaces
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageSessions'
+      x-requirement-ids:
+      - FR-50
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+    post:
+      tags:
+      - Sessions
+      summary: Create coach-led session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionInput'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-36
+      - FR-37
+      x-required-roles:
+      - coach
+      - admin
+  /admin/virtual-sessions:
+    post:
+      tags:
+      - Sessions
+      summary: Create virtual-coach session (administrator only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VirtualSessionInput'
+      responses:
+        '201':
+          description: Virtual session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+      x-requirement-ids:
+      - FR-38
+      x-required-roles:
+      - admin
+  /sessions/{sessionId}:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    get:
+      tags:
+      - Sessions
+      summary: Get session
+      responses:
+        '200':
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+      x-requirement-ids:
+      - FR-48
+      - FR-50
+      x-required-roles:
+      - participant
+      - coach
+      - admin
+    patch:
+      tags:
+      - Sessions
+      summary: Update planned session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionPatch'
+      responses:
+        '200':
+          description: Session updated; participants notified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-39
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/cancel:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Cancel session and active reservations
+      responses:
+        '204':
+          description: Session cancelled; reservation history retained
+      x-requirement-ids:
+      - FR-40
+      - FR-41
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/start:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Start session
+      responses:
+        '202':
+          description: Start command accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+        '503':
+          $ref: '#/components/responses/PlayerUnavailable'
+      x-requirement-ids:
+      - FR-42
+      - FR-49
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/pause:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Pause session
+      responses:
+        '202':
+          description: Pause command accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+      x-requirement-ids:
+      - FR-44
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/resume:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Resume session
+      responses:
+        '202':
+          description: Resume command accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+      x-requirement-ids:
+      - FR-45
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/skip-stage:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Skip current stage
+      responses:
+        '202':
+          description: Skip command accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+      x-requirement-ids:
+      - FR-46
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/next-stage:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Sessions
+      summary: Move to next stage
+      responses:
+        '202':
+          description: Next-stage command accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+      x-requirement-ids:
+      - FR-46
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/execution:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    get:
+      tags:
+      - Sessions
+      summary: Get live execution state
+      responses:
+        '200':
+          description: Current execution state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionState'
+      x-requirement-ids:
+      - FR-48
+      - FR-72
+      - FR-76
+      x-required-roles:
+      - coach
+      - admin
+      - participant
+  /me/reservations:
+    get:
+      tags:
+      - Reservations
+      summary: List own reservations and history
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageReservations'
+      x-requirement-ids:
+      - FR-53
+      x-required-roles:
+      - participant
+  /sessions/{sessionId}/reservations:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Reservations
+      summary: Reserve a place for current participant (atomic capacity check)
+      responses:
+        '201':
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      x-requirement-ids:
+      - FR-51
+      x-required-roles:
+      - participant
+    get:
+      tags:
+      - Reservations
+      summary: List session reservations (coach of session or administrator)
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageReservations'
+      x-requirement-ids:
+      - FR-50
+      - FR-53
+      x-required-roles:
+      - coach
+      - admin
+  /reservations/{reservationId}:
+    parameters:
+    - $ref: '#/components/parameters/ReservationId'
+    delete:
+      tags:
+      - Reservations
+      summary: Cancel own reservation
+      responses:
+        '204':
+          description: Reservation cancelled
+      x-requirement-ids:
+      - FR-52
+      x-required-roles:
+      - participant
+  /sessions/{sessionId}/participants:
+    parameters:
+    - $ref: '#/components/parameters/SessionId'
+    post:
+      tags:
+      - Reservations
+      summary: Assign participant to session (coach of session or administrator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - participantId
+              properties:
+                participantId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Participant assigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+      x-requirement-ids:
+      - FR-54
+      x-required-roles:
+      - coach
+      - admin
+    get:
+      tags:
+      - Reservations
+      summary: Search participants of coach's sessions
+      parameters:
+      - name: search
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Participant list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageParticipants'
+      x-requirement-ids:
+      - FR-56
+      - FR-57
+      x-required-roles:
+      - coach
+      - admin
+  /sessions/{sessionId}/participants/{participantId}:
+    parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: participantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    delete:
+      tags:
+      - Reservations
+      summary: Remove participant; preserve reservation history
+      responses:
+        '204':
+          description: Participant removed
+      x-requirement-ids:
+      - FR-55
+      x-required-roles:
+      - coach
+      - admin
+  /participants/{participantId}/card:
+    parameters:
+    - name: participantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - Reservations
+      summary: Participant card for authorized coach or administrator
+      responses:
+        '200':
+          description: Participant information card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+      x-requirement-ids:
+      - FR-58
+      x-required-roles:
+      - coach
+      - admin
+  /reservations/{reservationId}/attendance:
+    parameters:
+    - $ref: '#/components/parameters/ReservationId'
+    put:
+      tags:
+      - Attendance
+      summary: Mark or update attendance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - attendance
+              properties:
+                attendance:
+                  type: string
+                  enum:
+                  - attended
+                  - absent
+      responses:
+        '200':
+          description: Attendance saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+      x-requirement-ids:
+      - FR-59
+      x-required-roles:
+      - coach
+      - admin
+  /me/attendance:
+    get:
+      tags:
+      - Attendance
+      summary: Get own attendance history
+      responses:
+        '200':
+          description: Attendance history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAttendance'
+      x-requirement-ids:
+      - FR-60
+      x-required-roles:
+      - participant
+  /coach/attendance:
+    get:
+      tags:
+      - Attendance
+      summary: Get attendance history for coach's participants
+      responses:
+        '200':
+          description: Attendance history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAttendance'
+      x-requirement-ids:
+      - FR-60
+      x-required-roles:
+      - coach
+      - admin
+  /participants/{participantId}/personal-programs:
+    parameters:
+    - name: participantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      tags:
+      - Personal programs
+      summary: Create personal program for participant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalProgramInput'
+      responses:
+        '201':
+          description: Personal program created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalProgram'
+      x-requirement-ids:
+      - FR-62
+      - FR-63
+      - FR-64
+      x-required-roles:
+      - coach
+  /me/personal-program:
+    get:
+      tags:
+      - Personal programs
+      summary: Get own current personal program
+      responses:
+        '200':
+          description: Personal program
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePersonalPrograms'
+      x-requirement-ids:
+      - FR-70
+      - FR-71
+      x-required-roles:
+      - participant
+  /personal-programs/{programId}:
+    parameters:
+    - $ref: '#/components/parameters/PersonalProgramId'
+    get:
+      tags:
+      - Personal programs
+      summary: Get personal program
+      responses:
+        '200':
+          description: Personal program
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalProgram'
+      x-requirement-ids:
+      - FR-71
+      x-required-roles:
+      - participant
+      - coach
+    patch:
+      tags:
+      - Personal programs
+      summary: Update personal program (authorized coach)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalProgramInput'
+      responses:
+        '200':
+          description: Personal program updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalProgram'
+      x-requirement-ids:
+      - FR-66
+      - FR-68
+      x-required-roles:
+      - coach
+  /personal-programs/{programId}/home-tasks:
+    parameters:
+    - $ref: '#/components/parameters/PersonalProgramId'
+    post:
+      tags:
+      - Personal programs
+      summary: Add home task (coach)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HomeTaskInput'
+      responses:
+        '201':
+          description: Home task created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeTask'
+      x-requirement-ids:
+      - FR-65
+      x-required-roles:
+      - coach
+  /home-tasks/{taskId}:
+    parameters:
+    - name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    patch:
+      tags:
+      - Personal programs
+      summary: Update task or mark completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                description:
+                  type: string
+                dueDate:
+                  type: string
+                  format: date
+                status:
+                  type: string
+                  enum:
+                  - open
+                  - completed
+      responses:
+        '200':
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeTask'
+      x-requirement-ids:
+      - FR-67
+      - FR-69
+      x-required-roles:
+      - coach
+  /me/home-tasks:
+    get:
+      tags:
+      - Personal programs
+      summary: Get own home tasks
+      responses:
+        '200':
+          description: Home tasks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageHomeTasks'
+      x-requirement-ids:
+      - FR-65
+      - FR-70
+      x-required-roles:
+      - participant
+  /me/history:
+    get:
+      tags:
+      - History
+      summary: Get own reservation and attendance history
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageExecutionLogs'
+      x-requirement-ids:
+      - FR-76
+      x-required-roles:
+      - participant
+  /coach/history:
+    get:
+      tags:
+      - History
+      summary: Get coach's participant history within access boundary
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageExecutionLogs'
+      x-requirement-ids:
+      - FR-76
+      x-required-roles:
+      - coach
+      - admin
+  /admin/reports:
+    get:
+      tags:
+      - History
+      summary: Get administrative reports
+      responses:
+        '200':
+          description: Report data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+      x-requirement-ids:
+      - FR-77
+      - FR-78
+      x-required-roles:
+      - admin
+      - coach
+  /admin/execution-logs:
+    get:
+      tags:
+      - History
+      summary: List execution and device-disconnection logs
+      responses:
+        '200':
+          description: Execution logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageExecutionLogs'
+      x-requirement-ids:
+      - FR-76
+      - FR-77
+      - FR-78
+      x-required-roles:
+      - admin
+  /admin/execution-logs/{logId}:
+    parameters:
+    - name: logId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      tags:
+      - History
+      summary: Get execution log details
+      responses:
+        '200':
+          description: Execution log details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionLog'
+      x-requirement-ids:
+      - FR-76
+      x-required-roles:
+      - admin
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SpaceId:
+      name: spaceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MediaId:
+      name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ExerciseId:
+      name: exerciseId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProgramId:
+      name: programId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReservationId:
+      name: reservationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PersonalProgramId:
+      name: programId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: Invalid request DTO
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthenticated:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Domain rule or state conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    PlayerUnavailable:
+      description: Local player unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - details
+          - correlationId
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            correlationId:
+              type: string
+              format: uuid
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      - firstName
+      - lastName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        firstName:
+          type: string
+          minLength: 1
+        lastName:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthResponse:
+      type: object
+      required:
+      - user
+      - accessToken
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+    AccessTokenResponse:
+      type: object
+      required:
+      - accessToken
+      properties:
+        accessToken:
+          type: string
+    User:
+      type: object
+      required:
+      - id
+      - email
+      - firstName
+      - lastName
+      - role
+      - status
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum:
+          - participant
+          - coach
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+        createdAt:
+          type: string
+          format: date-time
+    ProfilePatch:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        swimmingLevel:
+          type: string
+        goals:
+          type: string
+        coachNotes:
+          type: string
+    AdminCreateUser:
+      allOf:
+      - $ref: '#/components/schemas/RegisterRequest'
+      - type: object
+        required:
+        - role
+        properties:
+          role:
+            type: string
+            enum:
+            - participant
+            - coach
+            - admin
+    AdminUserPatch:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum:
+          - participant
+          - coach
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    PageUsers:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    SpaceInput:
+      type: object
+      required:
+      - name
+      - address
+      - capacity
+      - timeZone
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        capacity:
+          type: integer
+          minimum: 1
+        timeZone:
+          type: string
+        status:
+          type: string
+    DeviceInput:
+      type: object
+      required:
+      - deviceType
+      - name
+      properties:
+        deviceType:
+          type: string
+          enum:
+          - androidPlayer
+          - display
+          - audio
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - inUse
+          - repair
+          - returned
+        softwareVersion:
+          type: string
+    DeviceSettings:
+      type: object
+      properties:
+        resolution:
+          type: string
+          enum:
+          - 1920x1080
+          - 1280x720
+        brightness:
+          type: integer
+          minimum: 0
+          maximum: 100
+        volume:
+          type: integer
+          minimum: 0
+          maximum: 100
+        audioOutput:
+          type: string
+    ExerciseInput:
+      type: object
+      required:
+      - name
+      - mediaIds
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        muscleGroup:
+          type: string
+        mediaIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    ProgramInput:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    ProgramVersionInput:
+      type: object
+      required:
+      - stages
+      properties:
+        stages:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - order
+            - durationSeconds
+            - exerciseIds
+            properties:
+              order:
+                type: integer
+                minimum: 1
+              durationSeconds:
+                type: integer
+                minimum: 1
+              instruction:
+                type: string
+              exerciseIds:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+              audioMediaId:
+                type: string
+                format: uuid
+    SessionInput:
+      type: object
+      required:
+      - name
+      - mode
+      - coachId
+      - spaceId
+      - programVersionId
+      - startsAt
+      - durationMinutes
+      - capacity
+      properties:
+        name:
+          type: string
+        mode:
+          type: string
+          enum:
+          - group
+          - individual
+        coachId:
+          type: string
+          format: uuid
+        spaceId:
+          type: string
+          format: uuid
+        programVersionId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 1
+        capacity:
+          type: integer
+          minimum: 1
+        settings:
+          type: object
+    VirtualSessionInput:
+      type: object
+      required:
+      - name
+      - sessionType
+      - spaceId
+      - programVersionId
+      - startsAt
+      - durationMinutes
+      - capacity
+      properties:
+        name:
+          type: string
+        sessionType:
+          type: string
+          enum:
+          - group
+          - individual
+        spaceId:
+          type: string
+          format: uuid
+        programVersionId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 1
+        capacity:
+          type: integer
+          minimum: 1
+        settings:
+          type: object
+      description: Server sets mode to virtual and coachId to null. For an individual virtual session
+        capacity must equal 1.
+    SessionPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          minimum: 1
+        spaceId:
+          type: string
+          format: uuid
+        capacity:
+          type: integer
+          minimum: 1
+        programVersionId:
+          type: string
+          format: uuid
+    PersonalProgramInput:
+      type: object
+      required:
+      - exercises
+      properties:
+        recommendations:
+          type: string
+        exercises:
+          type: array
+          items:
+            type: object
+            required:
+            - exerciseId
+            - order
+            properties:
+              exerciseId:
+                type: string
+                format: uuid
+              order:
+                type: integer
+                minimum: 1
+              sets:
+                type: integer
+                minimum: 1
+              repetitions:
+                type: integer
+                minimum: 1
+        status:
+          type: string
+          enum:
+          - valid
+          - completed
+          - archived
+    HomeTaskInput:
+      type: object
+      required:
+      - exerciseId
+      - description
+      properties:
+        exerciseId:
+          type: string
+          format: uuid
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+    Space:
+      type: object
+      properties:
+        id: &id001
+          type: string
+          format: uuid
+        name:
+          type: string
+        address:
+          type: string
+        capacity:
+          type: integer
+          minimum: 1
+        timeZone:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - address
+      - capacity
+      - timeZone
+      - status
+    Device:
+      type: object
+      properties:
+        id: *id001
+        spaceId: *id001
+        deviceType:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - inUse
+          - repair
+          - returned
+        softwareVersion:
+          type: string
+        lastSeenAt: &id002
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - spaceId
+      - deviceType
+      - name
+      - status
+    Media:
+      type: object
+      properties:
+        id: *id001
+        title:
+          type: string
+        mediaType:
+          type: string
+          enum:
+          - video
+          - audio
+        mimeType:
+          type: string
+        durationSeconds:
+          type: integer
+          minimum: 0
+        fileSizeBytes:
+          type: integer
+          minimum: 0
+        resolution:
+          type: string
+        status:
+          type: string
+        createdAt: *id002
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - mediaType
+      - mimeType
+      - fileSizeBytes
+      - status
+      - createdAt
+    Exercise:
+      type: object
+      properties:
+        id: *id001
+        name:
+          type: string
+        description:
+          type: string
+        muscleGroup:
+          type: string
+        mediaIds:
+          type: array
+          items: *id001
+        status:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - mediaIds
+      - status
+    Program:
+      type: object
+      properties:
+        id: *id001
+        name:
+          type: string
+        description:
+          type: string
+        currentVersionId: *id001
+        status:
+          type: string
+        createdBy: *id001
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - currentVersionId
+      - status
+      - createdBy
+    ProgramStage:
+      type: object
+      properties:
+        id: *id001
+        order:
+          type: integer
+          minimum: 1
+        durationSeconds:
+          type: integer
+          minimum: 1
+        instruction:
+          type: string
+        exerciseIds:
+          type: array
+          items: *id001
+        audioMediaId: *id001
+      additionalProperties: false
+      required:
+      - id
+      - order
+      - durationSeconds
+      - exerciseIds
+    ProgramVersion:
+      type: object
+      properties:
+        id: *id001
+        programId: *id001
+        versionNumber:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgramStage'
+        createdAt: *id002
+        createdBy: *id001
+      additionalProperties: false
+      required:
+      - id
+      - programId
+      - versionNumber
+      - status
+      - stages
+      - createdAt
+      - createdBy
+    Session:
+      type: object
+      properties:
+        id: *id001
+        name:
+          type: string
+        mode:
+          type: string
+          enum:
+          - group
+          - individual
+          - virtual
+        coachId: *id001
+        spaceId: *id001
+        programVersionId: *id001
+        startsAt: *id002
+        durationMinutes:
+          type: integer
+          minimum: 1
+        capacity:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+        settings:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - id
+      - mode
+      - spaceId
+      - programVersionId
+      - startsAt
+      - durationMinutes
+      - capacity
+      - status
+    Reservation:
+      type: object
+      properties:
+        id: *id001
+        sessionId: *id001
+        participantId: *id001
+        status:
+          type: string
+          enum:
+          - active
+          - cancelled
+          - removed
+          - completed
+        reservedAt: *id002
+        createdBy: *id001
+        cancelledAt: *id002
+      additionalProperties: false
+      required:
+      - id
+      - sessionId
+      - participantId
+      - status
+      - reservedAt
+      - createdBy
+    Attendance:
+      type: object
+      properties:
+        reservationId: *id001
+        attendance:
+          type: string
+          enum:
+          - attended
+          - absent
+        markedBy: *id001
+        markedAt: *id002
+        updatedAt: *id002
+      additionalProperties: false
+      required:
+      - reservationId
+    PersonalProgram:
+      type: object
+      properties:
+        id: *id001
+        participantId: *id001
+        coachId: *id001
+        status:
+          type: string
+          enum:
+          - valid
+          - completed
+          - archived
+        recommendations:
+          type: string
+        exercises:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        homeTasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeTask'
+      additionalProperties: false
+      required:
+      - id
+      - participantId
+      - coachId
+      - status
+    HomeTask:
+      type: object
+      properties:
+        id: *id001
+        exerciseId: *id001
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        status:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - exerciseId
+      - status
+    ExecutionState:
+      type: object
+      properties:
+        sessionId: *id001
+        state:
+          type: string
+        stateVersion:
+          type: integer
+          minimum: 0
+        currentStage:
+          type: object
+          additionalProperties: true
+        nextStage:
+          type: object
+          additionalProperties: true
+        remainingSeconds:
+          type: integer
+          minimum: 0
+        spaceOccupancy:
+          type: object
+          additionalProperties: true
+        updatedAt: *id002
+      additionalProperties: false
+      required:
+      - sessionId
+      - state
+      - stateVersion
+      - updatedAt
+    ExecutionLog:
+      type: object
+      properties:
+        id: *id001
+        sessionId: *id001
+        eventType:
+          type: string
+        occurredAt: *id002
+        coachId: *id001
+        deviceId: *id001
+        details:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+      required:
+      - id
+      - sessionId
+      - eventType
+      - occurredAt
+    Report:
+      type: object
+      properties:
+        reportType:
+          type: string
+          enum:
+          - attendance
+          - spaceUtilization
+          - equipmentUtilization
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: false
+      required:
+      - reportType
+      - from
+      - to
+      - rows
+    AcceptedResponse:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+        message:
+          type: string
+      additionalProperties: false
+      required:
+      - accepted
+    ActionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        stateVersion:
+          type: integer
+          minimum: 0
+        message:
+          type: string
+      additionalProperties: false
+      required:
+      - success
+    PageSpaces:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Space'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageDevices:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageMedia:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageExercises:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Exercise'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PagePrograms:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Program'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageSessions:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageReservations:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reservation'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageParticipants:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageAttendance:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attendance'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PagePersonalPrograms:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonalProgram'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageHomeTasks:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeTask'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    PageExecutionLogs:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionLog'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - pageSize
+      - total
+    MediaMetadataPatch:
+      type: object
+      properties:
+        title:
+          type: string
+        mediaType:
+          type: string
+          enum:
+          - video
+          - audio
+        description:
+          type: string
+        durationSeconds:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+      description: Partial update of media metadata. File replacement is not supported by this operation.

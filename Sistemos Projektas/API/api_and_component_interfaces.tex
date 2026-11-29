@@ -1,0 +1,315 @@
+
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+\usepackage{longtable,booktabs,array,enumitem,hyperref,xurl,listings}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{nosep}
+\lstdefinestyle{json}{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible}
+\title{API and Component Interface Contract\\\large Individual and Group Session Management System}
+\author{Tomas Baublys}
+\date{English reviewed draft --- 29 November 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\section{Purpose, scope, and authority}
+This document defines the developer-facing interfaces between the responsive web client, central application server, and the local session player used in a sports space. It covers REST operations, DTOs, role-based access, player real-time events, error handling, and requirement traceability.
+
+The contract is based on the repository's system vision, functional requirements FR-01--FR-78, use cases PA-01--PA-18, and analysis/domain models. The source documents are Lithuanian; this interface document and the accompanying OpenAPI file are in English. Requirement IDs and their intent are retained.
+
+The central system is described in the source vision as a cloud-hosted monolithic application with a web client, a central server, relational data storage, and a separate local player. The proposed technology stack is Node.js/NestJS, React, PostgreSQL, Redis, REST, and WebSockets. The system vision labels parts of the architecture and technology choices as preliminary; the team must confirm them before implementation.
+
+\subsection{Normative versus proposed decisions}
+\begin{itemize}
+\item \textbf{Source requirement:} a behavior explicitly stated in FR or PA, or in the system vision/domain model.
+\item \textbf{Contract decision:} a concrete route, JSON field name, status code, token lifetime, or event name introduced to make implementation possible. Treat these as proposed until the team approves them.
+\item \textbf{Open issue:} a behavior not uniquely determined by the source. Do not silently implement different interpretations in different components.
+\end{itemize}
+The OpenAPI file is the machine-readable REST contract. This document is authoritative for the player WebSocket protocol and domain rules not expressible in OpenAPI. Keep both files synchronized.
+
+\section{Components and responsibilities}
+\begin{longtable}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility / boundary}\\\midrule
+Web client & Responsive participant, coach, and administrator UI; form validation; REST and WebSocket clients. UI hiding is not authorization.\\
+Central server & Authentication, authorization, business rules, transactional reservation logic, DTO validation, REST controllers, event routing, notifications, and reporting.\\
+PostgreSQL & Authoritative persistence for accounts, programs, sessions, reservations, attendance, personal programs, and execution history.\\
+Redis (proposed) & Ephemeral session/player presence and real-time coordination only; not the source of truth for reservations or attendance.\\
+Local player & Registered space device; receives approved session commands, renders Full HD media and instructions, reports state, and continues the current stage from local cache during connection loss.\\
+Display and audio equipment & Player-controlled output devices. They do not call the REST API or access the database directly.\\
+\bottomrule
+\end{longtable}
+
+\section{REST conventions}
+\begin{itemize}
+\item Base path: \texttt{/api/v1}; route paths in this document omit that prefix.
+\item JSON uses UTF-8 and \texttt{application/json}, except media upload.
+\item IDs are UUID strings unless the implementation repository defines a different canonical type.
+\item Timestamps use ISO 8601 UTC strings ending in \texttt{Z}. Convert to the relevant sports-space time zone for display.
+\item List endpoints use \texttt{page} (1-based, default 1), \texttt{pageSize} (default 20, maximum 100), optional \texttt{sort}, and documented filters. Proposed list response: \texttt{\{items, page, pageSize, total\}}.
+\item Create operations normally return \texttt{201 Created}; reads and updates return \texttt{200 OK}; successful no-body actions return \texttt{204 No Content}. The exact status for each operation is listed in OpenAPI.
+\item The server is authoritative for reservation availability, session state, and execution time. Clients must not infer a successful booking or state transition from a local UI update.
+\end{itemize}
+
+\section{Authentication and session contract}
+Authenticated REST requests use:
+\begin{lstlisting}[style=json]
+Authorization: Bearer <accessToken>
+\end{lstlisting}
+Public endpoints are registration, login, and password-reset initiation/confirmation.
+
+Proposed token policy: short-lived access JWT (15 minutes) and rotating refresh token (30 days) in an \texttt{HttpOnly; Secure; SameSite} cookie. These lifetimes and cookie settings are design choices to approve. The token must identify the user and role; the server must check account status and permissions on every protected request. Passwords must never appear in response DTOs and must be stored using a strong one-way password hash.
+
+\begin{longtable}{@{}p{0.34\textwidth}p{0.60\textwidth}@{}}
+\toprule
+\textbf{Operation} & \textbf{Contract}\\\midrule
+\texttt{POST /auth/register} & Required: email, password, firstName, lastName; phone optional. Creates a Participant account. FR-01.\\
+\texttt{POST /auth/login} & Required: email, password. Returns user and access token; sets refresh cookie. FR-02.\\
+\texttt{POST /auth/refresh} & Requires refresh cookie; rotates refresh token and returns a new access token.\\
+\texttt{POST /auth/logout} & Revokes refresh token and clears cookie.\\
+\texttt{POST /auth/password-reset} & Required email. Return a generic response regardless of account existence to prevent account enumeration. FR-03.\\
+\texttt{POST /auth/password-reset/confirm} & Required one-time token and newPassword. Token is single-use. FR-03.\\
+\texttt{GET /me} & Returns the authenticated account and the caller's role-specific profile. FR-04.\\
+\texttt{PATCH /me} & Updates allowed self-profile/contact fields only; cannot change role or account status. FR-05.\\
+\texttt{PATCH /me/password} & Requires currentPassword and newPassword. FR-05.\\
+\bottomrule
+\end{longtable}
+
+\section{DTOs and domain contract}
+DTOs are API transfer objects, not direct ORM entities. Never expose password hashes, refresh tokens, storage credentials, or internal secrets.
+\begin{longtable}{@{}p{0.24\textwidth}p{0.39\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{DTO} & \textbf{Fields (proposed wire names)} & \textbf{Rules}\\\midrule
+UserDto & id, email, firstName, lastName, phone?, role, status, createdAt & role: participant/coach/admin; status: active/inactive.\\
+ParticipantProfileDto & userId, swimmingLevel?, goals? & Private to participant, authorized session coach, and administrator.\\
+CoachProfileDto & userId, bio? & One-to-one with user account.\\
+SpaceDto & id, name, address, capacity, timeZone, status & capacity positive; timeZone is IANA.\\
+DeviceDto & id, spaceId, deviceType, name, status, softwareVersion?, lastSeenAt? & Device is assigned to a sports space. Confirm status enum against ER model.\\
+MediaDto & id, title, mediaType, mimeType, durationSeconds?, fileSizeBytes, resolution?, status, createdAt & mediaType video/audio; Full HD maximum (1920x1080) per system vision.\\
+ExerciseDto & id, name, description, muscleGroup?, mediaIds[], status & Cannot delete while referenced by a program; reject or archive.\\
+ProgramDto & id, name, description?, currentVersionId, status, createdBy & Archive rather than destructive removal when in use.\\
+ProgramVersionDto & id, programId, versionNumber, status, stages[], createdAt & Version history records author; published version should be immutable. Confirm immutability rule.\\
+ProgramStageDto & id, order, durationSeconds, instruction?, exerciseIds[], audioMediaId? & order unique within version; duration positive.\\
+SessionDto & id, name, mode, coachId?, spaceId, programVersionId, startsAt, durationMinutes, capacity, status, settings & mode group/individual/virtual; individual capacity=1. Virtual coachId may be null; confirm exact virtual-session subtype.\\
+ReservationDto & id, sessionId, participantId, status, reservedAt, createdBy, cancelledAt? & active/cancelled/removed/completed. No duplicate active reservation for same participant/session.\\
+AttendanceDto & reservationId, attendance?, markedBy?, markedAt?, updatedAt? & attendance attended/absent. Unmarked is not absent.\\
+PersonalProgramDto & id, participantId, coachId, status, recommendations?, exercises[], homeTasks[] & status valid/completed/archived. Participant sees own program only.\\
+HomeTaskDto & id, exerciseId, description, dueDate?, status & Belongs to a participant's personal program.\\
+ExecutionLogDto & id, sessionId, eventType, occurredAt, coachId?, deviceId?, details? & System/device events may have no coach actor.\\
+\bottomrule
+\end{longtable}
+
+\section{REST operation catalogue}
+The complete operation definitions, parameters, request bodies, response codes, and reusable schemas are in \texttt{openapi.yaml}. The route catalogue below groups operations by domain and cites source requirements. Role names are Participant, Coach, and Administrator unless a row says otherwise.
+
+\subsection{Accounts, spaces, and equipment (P0)}
+\begin{longtable}{@{}p{0.32\textwidth}p{0.56\textwidth}p{0.08\textwidth}@{}}
+\toprule
+\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
+\texttt{/admin/users} GET, POST & List/filter users; administrator creates account and assigns role. & 07,10\\
+\texttt{/admin/users/\{userId\}} GET, PATCH & Read account card; update account fields/role/status. Admin only. Deactivation rules must be enforced. & 08,09,11\\
+\texttt{/spaces} GET, POST & List spaces; administrator creates. & 12,14\\
+\texttt{/spaces/\{spaceId\}} GET, PATCH, DELETE & Read/update/delete space. Reject deletion when scheduled sessions or dependent devices exist. & 13--15\\
+\texttt{/spaces/\{spaceId\}/devices} GET, POST & List and assign/register equipment in a space. & 16,18\\
+\texttt{/devices/\{deviceId\}} GET, PATCH, DELETE & Read/configure/remove equipment. Admin only. & 17--19\\
+\texttt{/devices/\{deviceId\}/settings} PATCH & Change video/audio output settings. Validate supported device capabilities. & 17\\
+\bottomrule
+\end{longtable}
+
+\subsection{Media, exercise catalogue, and session programs (P1)}
+\begin{longtable}{@{}p{0.36\textwidth}p{0.51\textwidth}p{0.09\textwidth}@{}}
+\toprule
+\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
+\texttt{/media} GET, POST & List media; administrator uploads media with metadata using multipart form data. & 20,21\\
+\texttt{/media/\{mediaId\}} GET, PATCH, DELETE & Read/update metadata; reject deletion if media is used by an exercise. & 21--23\\
+\texttt{/media/\{mediaId\}/content} GET & Authorized media stream or short-lived signed URL. & 21,72\\
+\texttt{/exercises} GET, POST & Search/list exercises; create exercise from catalogue media. & 24,27\\
+\texttt{/exercises/\{exerciseId\}} GET, PATCH, DELETE & Read/update; reject deletion when referenced by a program. & 25,26\\
+\texttt{/programs} GET, POST & Coach lists and creates session programs. & 28,29\\
+\texttt{/programs/\{programId\}} GET, PATCH & Read and edit program stages, duration, instructions, exercise/media assignment, and order. & 29--32\\
+\texttt{/programs/\{programId\}/versions} POST & Create and list a new version/history as specified in OpenAPI; record author. & 33,34\\
+\texttt{/programs/\{programId\}/archive} POST & Archive unused program. & 35\\
+\bottomrule
+\end{longtable}
+
+\subsection{Scheduling, execution, and reservations (P2--P3)}
+\begin{longtable}{@{}p{0.38\textwidth}p{0.49\textwidth}p{0.09\textwidth}@{}}
+\toprule
+\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
+\texttt{/sessions} GET, POST & Schedule group or individual session; browse schedule and availability. Coach/admin create. & 36,37,50\\
+\texttt{/admin/virtual-sessions} POST & Administrator schedules virtual coach session. & 38\\
+\texttt{/sessions/\{sessionId\}} GET, PATCH & Read/update scheduled session fields. Validate space/time/capacity conflicts transactionally. & 39,48,50\\
+\texttt{/sessions/\{sessionId\}/cancel} POST & Cancel session, cancel all active reservations, notify affected participants. & 40,41\\
+\texttt{/sessions/\{sessionId\}/start} POST & Start scheduled session; player receives start command. & 42,49\\
+\texttt{/sessions/\{sessionId\}/pause} POST; \texttt{/resume} POST & Pause/resume execution. & 44,45\\
+\texttt{/sessions/\{sessionId\}/skip-stage} POST; \texttt{/next-stage} POST & Skip current stage or advance to selected/next stage. Define exact selection payload before implementation. & 46\\
+\texttt{/sessions/\{sessionId\}/execution} GET & Current execution state, current/next stage, remaining time, occupancy/status. & 48,72,76\\
+\texttt{/me/reservations} GET & Participant's active and past reservations. & 53\\
+\texttt{/sessions/\{sessionId\}/reservations} GET, POST & List reservations and book a place. Server must enforce capacity and no duplicate active booking atomically. & 50,51,53\\
+\texttt{/reservations/\{reservationId\}} DELETE & Participant cancels own future reservation before session start. & 52\\
+\texttt{/sessions/\{sessionId\}/participants} GET, POST & Coach/admin manually adds participant; individual session allows one participant. & 54,56,57\\
+\texttt{/sessions/\{sessionId\}/participants/\{participantId\}} DELETE & Remove participant from session roster. & 55\\
+\texttt{/participants/\{participantId\}/card} GET & Coach reads participant card only within an authorized session relationship; admin access as approved. & 58\\
+\texttt{/reservations/\{reservationId\}/attendance} PUT & Coach marks/corrects attended/absent for a reservation. & 59\\
+\texttt{/me/attendance}; \texttt{/coach/attendance} GET & Participant reads own attendance; coach reads attendance for own clients/sessions. & 60\\
+\bottomrule
+\end{longtable}
+
+\subsection{Personal programs, history, and reports (P4--P7)}
+\begin{longtable}{@{}p{0.41\textwidth}p{0.46\textwidth}p{0.09\textwidth}@{}}
+\toprule
+\textbf{Route} & \textbf{Purpose / permission} & \textbf{FR}\\\midrule
+\texttt{/participants/\{participantId\}/personal-programs} POST & Coach records assessment and creates participant-specific program/recommendations. & 62--64\\
+\texttt{/me/personal-program} GET & Participant lists/reads own personal programs. & 70,71\\
+\texttt{/personal-programs/\{programId\}} GET, PATCH & Read/update program remotely; complete/archive. & 66,68,71\\
+\texttt{/personal-programs/\{programId\}/home-tasks} POST & Assign home exercise/task from catalogue. & 65\\
+\texttt{/home-tasks/\{taskId\}} PATCH; \texttt{/me/home-tasks} GET & Coach updates/removes tasks; participant lists own tasks. & 65,67,69,70\\
+\texttt{/me/history}; \texttt{/coach/history} GET & Participant reads own session history; coach reads authorized execution history. & 76\\
+\texttt{/admin/reports} GET & Generate attendance and space/equipment utilization reports for date range. & 77,78\\
+\texttt{/admin/execution-logs} GET; \texttt{/\{logId\}} GET & Read execution logs and details; admin only. & 76\\
+\bottomrule
+\end{longtable}
+
+\section{Role-based access control}
+The functional requirements define three primary roles: Participant, Coach, and Administrator. Enforce authorization server-side for every REST operation and WebSocket command.
+\begin{itemize}
+\item Participant: own account/profile, schedule and availability, own reservations, own attendance/history, own personal program and home tasks.
+\item Coach: own programs and sessions; roster and participant card only for sessions the coach is authorized to lead; attendance for own sessions; personal programs/home tasks for participants under the source-defined relationship.
+\item Administrator: user/role administration, spaces/equipment, media management, session scheduling including virtual sessions, system reports and execution logs.
+\end{itemize}
+\textbf{Source conflict:} the system vision mentions a Marketing user as an extension, while FR-06 explicitly defines three roles. Marketing permissions are not included in this base API. Confirm whether the extension is in scope before adding a fourth role.
+
+\section{Local player WebSocket contract}
+WebSocket is used for live session execution and player synchronization. The player is a registered system device, not an anonymous external client. The exact authentication/credential lifecycle must be specified before implementation; do not reuse a participant's bearer token as a device credential.
+
+\subsection{Proposed message envelope}
+\begin{lstlisting}[style=json]
+{
+  "event": "player.command",
+  "messageId": "uuid",
+  "sessionId": "uuid",
+  "deviceId": "uuid",
+  "stateVersion": 12,
+  "sentAt": "2026-11-29T14:00:00Z",
+  "payload": {
+    "command": "start",
+    "programVersionId": "uuid"
+  }
+}
+\end{lstlisting}
+Player-to-server acknowledgement:
+\begin{lstlisting}[style=json]
+{
+  "event": "player.ack",
+  "messageId": "uuid",
+  "sessionId": "uuid",
+  "deviceId": "uuid",
+  "stateVersion": 12,
+  "sentAt": "2026-11-29T14:00:01Z",
+  "payload": {
+    "result": "accepted",
+    "playerState": "playing"
+  }
+}
+\end{lstlisting}
+These event names and fields are proposed wire-level decisions. Use the same \texttt{stateVersion} field in commands, acknowledgements, and state updates. Server commands must be idempotent by \texttt{messageId}; stale state versions must be rejected or reconciled, not applied silently.
+
+\subsection{Required player behaviors}
+\begin{itemize}
+\item On start, player loads the approved program version and reports the resulting state.
+\item Player reports stage start/end, remaining time, playback state, device health, and command acknowledgements.
+\item The player renders Full HD media and audio instructions (FR-72, FR-74). Coach voice transmission with background audio ducking (FR-75) requires a separately agreed audio transport and device capability contract; WebSocket should carry control/signaling, not raw audio.
+\item On server connection loss, player completes the already-started stage from local cache, must not start a new stage, and alerts the responsible staff member (FR-73). Reconnection must report the last completed stage and state version before accepting further commands.
+\item Virtual coach execution must proceed autonomously after launch (FR-49), subject to the offline rule above.
+\end{itemize}
+
+\section{Error response and validation}
+All API errors use a consistent envelope:
+\begin{lstlisting}[style=json]
+{
+  "error": {
+    "code": "RESERVATION_FULL",
+    "message": "No places are available for this session.",
+    "details": [],
+    "requestId": "uuid"
+  }
+}
+\end{lstlisting}
+The \texttt{ErrorResponse} schema is defined in OpenAPI. \texttt{message} is safe for display; \texttt{details} may contain field-level validation errors but must not expose stack traces or private data.
+
+Common status codes:
+\begin{itemize}
+\item 400 -- malformed request or validation failure;
+\item 401 -- missing, invalid, expired, or revoked authentication;
+\item 403 -- authenticated caller lacks permission;
+\item 404 -- resource not found or intentionally hidden from unauthorized caller;
+\item 409 -- state conflict, duplicate booking, full session, deletion of referenced resource, or invalid transition;
+\item 413 -- media upload exceeds configured size;
+\item 415 -- unsupported media type;
+\item 429 -- rate limit exceeded;
+\item 500 -- unexpected server error with requestId only.
+\end{itemize}
+
+\section{Domain invariants and concurrency}
+\begin{enumerate}
+\item A participant can have at most one active reservation for a session.
+\item Booking must be a database transaction: lock or conditionally update capacity and insert reservation atomically. Concurrent requests must not overbook.
+\item Individual session capacity is exactly one (FR-37). Manual assignment must obey the same constraint (FR-54).
+\item Cancelling a session cancels all active reservations and triggers notifications (FR-41).
+\item A participant can cancel their own future reservation only before session start (FR-52).
+\item Deactivating a participant cancels future reservations; deactivating a coach is rejected while future sessions remain (FR-09).
+\item A space cannot be deleted while scheduled sessions exist (FR-15). Media/exercises cannot be deleted while referenced (FR-23, FR-26).
+\item Attendance is an explicit attended/absent value. Missing attendance means not yet marked, not absent (FR-59).
+\item Program edits create version history and record the author (FR-33, FR-34).
+\item Server session state and player state are versioned; only valid state transitions are accepted.
+\end{enumerate}
+
+\section{Notifications and scheduled jobs}
+FR-40 and FR-41 require notifications after session changes/cancellation. FR-61 requires a background process to email participants with active reservations before a session. The source does not specify exact reminder lead time, template, retry policy, or deduplication key. Proposed implementation should use a durable job/outbox and idempotency key such as \texttt{reservationId + reminderType + scheduledAt}; confirm timing and delivery failure policy with the team.
+
+\section{Requirement traceability}
+The following mapping is based on the repository's functional requirements and use-case registry. It replaces the previous unverified FR placeholder.
+\begin{longtable}{@{}p{0.16\textwidth}p{0.22\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Use case} & \textbf{Requirement IDs} & \textbf{API / interface area}\\\midrule
+PA-01 Account registration and self-service & FR-01--FR-06 & \texttt{/auth/*}, \texttt{/me}, RBAC\\
+PA-02 Administer accounts & FR-06--FR-11 & \texttt{/admin/users*}\\
+PA-03 Manage spaces/equipment & FR-12--FR-19 & \texttt{/spaces*}, \texttt{/devices*}\\
+PA-04 Manage exercises/media & FR-20--FR-27 & \texttt{/media*}, \texttt{/exercises*}\\
+PA-05 Create/edit session program & FR-28--FR-35 & \texttt{/programs*}, versions, archive\\
+PA-06 Schedule group/individual session & FR-36, FR-37 & \texttt{/sessions}\\
+PA-07 Schedule virtual coach & FR-38, FR-49 & \texttt{/admin/virtual-sessions}, player\\
+PA-08 Change/cancel session & FR-39--FR-41 & \texttt{/sessions/\{sessionId\}*}, notifications\\
+PA-09 Browse/book session & FR-50, FR-51, FR-53 & schedule and reservations\\
+PA-10 Cancel reservation & FR-52 & reservation delete\\
+PA-11 Assign/remove/list participants & FR-54--FR-58 & session participants and card\\
+PA-12 Record/review attendance & FR-59, FR-60 & attendance endpoints\\
+PA-13 Create/manage personal program & FR-62--FR-64, FR-66, FR-68, FR-70, FR-71 & personal program endpoints\\
+PA-14 Manage home tasks & FR-65, FR-67, FR-69, FR-70, FR-71 & home-task endpoints\\
+PA-15 Run/control session & FR-42--FR-48, FR-72, FR-74, FR-75 & execution REST + player WebSocket/audio\\
+PA-16 Handle player connectivity issue & FR-73 & player offline/reconnect protocol\\
+PA-17 History and reports & FR-76--FR-78 & history, reports, execution logs\\
+PA-18 Session reminders & FR-61 & background notification job\\
+\bottomrule
+\end{longtable}
+
+\section{Open issues to resolve before implementation}
+\begin{enumerate}
+\item Confirm technology choices and whether the local player platform is Android; the system vision presents architecture/stack as preliminary.
+\item Define player device enrollment, credential issue/rotation/revocation, connection authentication, reconnect behavior, heartbeat interval, acknowledgement timeout, retry/backoff, and command deduplication.
+\item Define the complete session state machine, including whether \texttt{stop/end} exists, what happens on timeout, and allowed transitions for scheduled/playing/paused/completed/cancelled.
+\item Specify exact payload for selecting a stage, state version conflict behavior, and authoritative timer behavior.
+\item Specify FR-61 reminder lead time, time zone rules, email template, retry policy, and deduplication.
+\item Confirm whether Marketing user is in scope; FR-06 says three roles while the vision describes Marketing as an extension.
+\item Confirm DTO fields and enum values against the ER diagram and analysis class model before generating database migrations.
+\item Complete response schemas for every successful OpenAPI operation. A previous audit found many operations with no machine-readable 2xx DTO; this is a blocker for code generation and independent implementation.
+\item Confirm API decisions introduced in this document: pagination, JWT lifetimes, refresh cookie policy, UUID wire format, list response shape, and exact HTTP statuses.
+\end{enumerate}
+
+\section{Acceptance criteria for this interface document}
+A developer who did not author this document should be able to implement the REST client/server boundaries and player message parsing without asking for undocumented field names or routes. For every operation, OpenAPI must define method, path, auth, role, path/query parameters, request schema, success response schema/status, and error responses. Player messages must define envelope, event names, payload schema, acknowledgement, idempotency, and reconnect behavior. Any unresolved item in the previous section must be decided and recorded before implementation is considered complete.
+
+\end{document}
