@@ -2,12 +2,18 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[lithuanian]{babel}
+\IfFileExists{lithuanian.ldf}{\usepackage[lithuanian]{babel}}{\usepackage[provide=*,lithuanian]{babel}}
 \usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{longtable}
-\usepackage{booktabs}
+\usepackage{booktabs,array,amsmath,amssymb,listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\lstset{breaklines=true,literate=
+{ą}{{\k{a}}}1 {č}{{\v{c}}}1 {ę}{{\k{e}}}1 {ė}{{\.{e}}}1 {į}{{\k{i}}}1 {š}{{\v{s}}}1 {ų}{{\k{u}}}1 {ū}{{\={u}}}1 {ž}{{\v{z}}}1 {Ą}{{\k{A}}}1 {Č}{{\v{C}}}1 {Ę}{{\k{E}}}1 {Ė}{{\.{E}}}1 {Į}{{\k{I}}}1 {Š}{{\v{S}}}1 {Ų}{{\k{U}}}1 {Ū}{{\={U}}}1 {Ž}{{\v{Z}}}1
+}
+
 
 \geometry{margin=2.5cm}
 
@@ -17,13 +23,13 @@
     \centering
     \vspace*{2cm}
 
-    {\Large Software Engineering Project\par}
+    {\Large Programų sistemų inžinerija\par}
     \vspace{1.5cm}
 
-    {\huge\bfseries System Project\par}
+    {\huge\bfseries Sistemos projektas\par}
     \vspace{2cm}
 
-    {\large Swimming Pool Management System\par}
+    {\large Baseino užsiėmimų valdymo sistema\par}
 
     \vfill
 
@@ -33,14 +39,20 @@
 \tableofcontents
 \clearpage
 
-\chapter{Introduction}
-% Describe the purpose, scope, and objectives of the system.
+\chapter{Įvadas}
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/Architektūra/ivadas}
+\par\endgroup
 
-\chapter{System Architecture}
-% Describe the overall architecture and architectural decisions.
+\chapter{Sistemos architektūra}
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/Architektūra/architektura}
+\par\endgroup
 
-\chapter{System Components}
-% Describe components, responsibilities, and dependencies.
+\chapter{Sistemos komponentai}
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/Architektūra/komponentai}
+\par\endgroup
 
 \chapter{Data Model}
 % Include the approved domain model and database design.
@@ -51,10 +63,14 @@
 \chapter{System Behaviour}
 % Describe the main system workflows and use-case realizations.
 
-\chapter{Security and Non-functional Requirements}
-% Describe authentication, authorization, reliability, and performance.
+\chapter{Saugumas ir nefunkciniai reikalavimai}
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/Architektūra/eksploatavimas}
+\par\endgroup
 
-\chapter{Open Issues}
-% List unresolved design decisions and assumptions.
+\chapter{Atviri diegimo klausimai}
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/Architektūra/atviri}
+\par\endgroup
 
 \end{document}

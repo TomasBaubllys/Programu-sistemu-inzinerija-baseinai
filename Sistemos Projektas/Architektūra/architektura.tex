@@ -1,0 +1,141 @@
+\section{Sistemos kontekstas}
+
+Dalyvis, treneris ir administratorius jungiasi per adaptyvią interneto
+sąsają. Trenerio pultas yra tos pačios „React“ programos dalis.
+„NestJS“ serveris debesijoje vykdo verslo taisykles ir valdo sistemos
+duomenis. Kiekvienas vietinis grotuvas prie serverio jungiasi savo
+įrenginio tapatybe. El.~paštas siunčiamas per išorinį tiekėją (IF-6).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  archbox/.style={draw, rounded corners=3pt, align=center,
+    minimum height=0.9cm, text width=3.0cm, font=\small},
+  archlink/.style={-{Stealth[length=2mm]}, thick},
+  archnote/.style={font=\footnotesize, align=center}]
+  \node[archbox] (web) at (0,0) {Dalyvis, treneris,\\administratorius\\„React“ naršyklėje};
+  \node[archbox] (api) at (5,0) {„NestJS“\\centrinis serveris};
+  \node[archbox] (mail) at (10,0) {El.~pašto\\paslauga};
+  \node[archbox] (db) at (4,-2.5) {„PostgreSQL“\\ir „Redis“};
+  \node[archbox] (media) at (8,-2.5) {Privati medijos\\saugykla};
+  \node[archbox] (player) at (0,-5) {„Android“ grotuvas\\ir vietinė kopija D10};
+  \node[archbox] (av) at (5,-5) {Ekranas ir\\garso įranga};
+  \draw[archlink,<->] (web) -- node[archnote,above]{IF-1, IF-2} (api);
+  \draw[archlink] (api) -- node[archnote,above]{IF-6} (mail);
+  \draw[archlink] (api) -- (db);
+  \draw[archlink] (api) -- (media);
+  \draw[archlink,<->] (player.north) -- (0,-3.3) -- (2,-3.3)
+    -- node[archnote,left]{IF-3, IF-4} (2,-1.05) -| (api.south west);
+  \draw[archlink] (player) -- node[archnote,above]{IF-5} (av);
+\end{tikzpicture}
+\caption{Sistemos kontekstas, komponentai ir pagrindinės sąsajos.
+Grotuvo ir išvesties įrangos pora diegiama kiekvienoje sporto erdvėje.}
+\label{fig:arch-kontekstas}
+\end{figure}
+
+\section{Serverio architektūra ir sluoksniai}
+\label{arch:sluoksniai}
+
+Centrinė dalis diegiama kaip modulinis monolitas. Vienas „NestJS“
+procesas aptarnauja REST, WebSocket ir suplanuotus fono darbus.
+Vidaus moduliai turi aiškias atsakomybes ir bendrą reliacinę DB.
+Taip rezervavimą, užsiėmimo atšaukimą ir jų susijusius pakeitimus
+galima vykdyti vienoje transakcijoje.
+
+\begin{longtable}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Sluoksnis} & \textbf{Atsakomybė} \\
+\midrule
+Pateikimas & „React“ ekranai, formos ir valdymo pultas. Sąsaja rodo
+serverio patvirtintus rezultatus ir klaidas bei gauna vykdymo būseną per IF-2. \\
+Transportas & „NestJS“ REST valdikliai ir WebSocket vartai tikrina
+įvesties formatą, tapatybę ir vaidmenį, susieja DTO su naudojimo scenarijais
+ir verčia rezultatus į API atsakymus. \\
+Taikomoji ir domeno logika & Taikomosios paslaugos vykdo scenarijus ir
+apibrėžia transakcijų ribas. Domeno taisyklės tikrina objekto prieigą,
+talpą ir leistinus būsenų perėjimus. Pranešimai apie patvirtintą pakeitimą
+skelbiami po transakcijos. \\
+Duomenų prieiga ir infrastruktūra & Saugyklų realizacijos vykdo
+„PostgreSQL“ užklausas, adapteriai teikia prieigą prie „Redis“, medijos
+saugyklos ir el.~pašto tiekėjo. Kiti moduliai kviečia modulio paslaugas,
+o bendras transakcijas koordinuoja scenarijaus taikomoji paslauga. \\
+\bottomrule
+\end{longtable}
+
+\section{Duomenų saugojimas ir skaidymas}
+
+„PostgreSQL“ debesijoje yra autoritetingas D1--D9 reliacinių duomenų
+šaltinis. Grotuvo turinio kopija D10 saugoma sporto erdvėje. „Redis“
+naudojamas laikinai informacijai: sesijos aktyvumui, grotuvų ryšio
+žymoms ir prenumeratoms. Vykdymo būsena ir istorija saugomos DB.
+Medijos metaduomenys ir nuorodos saugomi DB, o failai -- privačioje
+debesijos objektų saugykloje. Naršyklė ir grotuvas gauna failus per
+serverio sąsajas su atitinkama prieigos patikra (IF-1 ir IF-3).
+
+Bazinėje versijoje lentelės fiziškai neskaidomos. NFR-10 ir NFR-44
+apimtis yra vienas centras, dvi erdvės, 500 registruotų ir iki 100
+vienu metu prisijungusių naudotojų. Užklausoms naudojami pagal
+duomenų modelį parinkti indeksai, o išlaikymas valdomas šalinimo ir
+anonimizavimo darbais. Sprendimas peržiūrimas pagal apkrovos bandymus
+ir faktinį istorijos bei žurnalų augimą. Rezervacijos talpos patikra
+ir įrašymas vykdomi vienoje transakcijoje, kurios metu pasirinkto
+užsiėmimo eilutė užrakinama; susiję rezervacijų pakeitimai turi naudoti
+tą pačią užsiėmimo eilutę nuosekliam prieigos eiliškumui užtikrinti.
+
+\section{Diegimo topologija}
+\label{arch:diegimas}
+
+Diegimas hibridinis. Debesija centralizuoja duomenų valdymą, o sporto
+erdvėje iš anksto atsisiųsto turinio atkūrimas vyksta vietoje.
+Debesijos tiekėjas pasirenkamas diegimo metu pagal šias sąlygas.
+
+\begin{longtable}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Mazgas} & \textbf{Diegimas ir ryšiai}\\
+\midrule
+Viešasis įėjimas & Vienas HTTPS adresas „React“ statiniams failams,
+\texttt{/api/v1} ir WebSocket maršrutams. Tarpinis serveris užbaigia
+TLS 1.2 ar naujesnę sesiją ir perduoda WebSocket ryšį aplikacijai.
+Viešas įėjimas per 443 prievadą; HTTP naudojamas nukreipimui į HTTPS. \\
+Privatus debesijos tinklas & „NestJS“, „PostgreSQL“ ir „Redis“.
+DB, „Redis“ bei aplikacijos vidinis prievadas nepasiekiami iš interneto.
+Aplikacija jungiasi prie privačios medijos saugyklos ir išorinio
+el.~pašto tiekėjo. Raktai bei slaptažodžiai pateikiami per diegimo
+paslapčių saugyklą. \\
+Baseinas ir salė & Po vieną registruotą „Android“ grotuvą su vietine
+failų saugykla. Išeinantis HTTPS/WSS ryšys per laidinį tinklą arba
+„Wi-Fi“. Grotuvas su ekranu jungiamas per HDMI, su garso įranga --
+per vietinę garso išvestį (IF-5). Trenerio įrenginys naudoja
+naršyklę ir jungiasi prie to paties viešo adreso. \\
+\bottomrule
+\end{longtable}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  archzone/.style={draw, rounded corners=3pt, align=center,
+    minimum height=1.15cm, text width=5.1cm, font=\small},
+  archconn/.style={-{Stealth[length=2mm]}, thick}]
+  \node[archzone] (clients) at (0,0) {\textbf{Naudotojų įrenginiai}\\
+    Naršyklės ir trenerio pultas};
+  \node[archzone] (rooms) at (7.5,0) {\textbf{Sporto centras}\\
+    Baseinas ir salė: po „Android“ grotuvą,\\D10, ekraną ir garso išvestį};
+  \node[archzone, text width=7.5cm] (edge) at (3.75,-2.1)
+    {\textbf{Viešasis debesijos įėjimas}\\
+     TLS, „React“ failai, REST ir WSS maršrutai};
+  \node[archzone, text width=7.5cm] (private) at (3.75,-4.05)
+    {\textbf{Privati debesijos aplinka}\\
+     „NestJS“, „PostgreSQL“, „Redis“, medijos saugykla};
+  \draw[archconn] (clients.south) -- node[midway,above,sloped, font=\footnotesize]{HTTPS/WSS} (edge.north west);
+  \draw[archconn] (rooms.south) -- node[midway,above,sloped, font=\footnotesize]{HTTPS/WSS} (edge.north east);
+  \draw[archconn] (edge) -- node[midway,right, font=\footnotesize]{Privatus ryšys} (private);
+\end{tikzpicture}
+\caption{Hibridinio diegimo mazgai ir tinklo ribos}
+\end{figure}
+
+Diegiant pirmiausia parengiami privatieji duomenų komponentai ir
+pritaikomos DB migracijos, paleidžiamas serveris ir įjungiamas
+HTTPS/WSS įėjimas. Tada kiekvienoje erdvėje užregistruojamas grotuvas,
+įvedamas įrenginio raktas, patikrinamas medijos atsisiuntimas,
+valdymo pultas ir išvestis. Konkrečių įrangos modelių klausimai pateikti
+skyriuje \ref{arch:atviri}.

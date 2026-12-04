@@ -1,0 +1,66 @@
+\label{arch:komponentai}
+\section{Serverio moduliai ir priklausomybės}
+
+Moduliai kviečia kitų modulių viešas paslaugas. Užsiėmimo atšaukimą
+ir rezervacijų pakeitimus koordinuoja atskiras taikomasis scenarijus,
+kuris kviečia P2 ir P3 toje pačioje transakcijoje. Sąsajų maršrutai, DTO ir
+klaidų kodai apibrėžti skyriuje \ref{api:komponentai} ir susijusiuose
+API poskyriuose.
+
+\begin{longtable}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Modulis} & \textbf{Atsakomybė ir priklausomybės}\\
+\midrule
+Paskyros (P0) & Valdo paskyras, vaidmenis ir prisijungimo sesijas.
+Slaptažodžio atkūrimo laiškus perduoda pranešimų adapteriui. \\
+Erdvės ir įranga (P0) & Valdo erdves, talpą, įrenginių registraciją
+ir raktus. Grotuvo tapatybę susieja su konkrečia erdve. \\
+Turinys ir programos (P1) & Valdo pratimų katalogą, mediją ir
+programų versijas. Failams naudoja medijos adapterį. \\
+Planavimas (P2) & Sudaro tvarkaraštį. Tikrina erdvę ir jos talpą,
+trenerio užimtumą bei susieja užsiėmimą su programos versija.
+Atšaukiant kartu atnaujina susijusias rezervacijas. \\
+Rezervacijos ir lankomumas (P3) & Valdo registraciją ir lankomumą;
+naudoja paskyrų ir planavimo modulių duomenis teisėms, laikui ir
+laisvoms vietoms tikrinti. \\
+Asmeninės programos (P4) & Valdo įvertinimus ir individualias
+programas. Naudoja P0 tapatybes, P3 dalyvio ir trenerio ryšio
+duomenis bei P1 pratimų katalogą. \\
+Vykdymo variklis (P2, S1) & Naudoja P0 įrenginių priskyrimą, P1
+versijuotą turinį ir P2 užsiėmimą. Rengia turinio paketus, siunčia
+komandas, saugo serverio vykdymo būseną ir įvykius. \\
+Istorija ir ataskaitos (P7) & Skaito užsiėmimų, vykdymo žurnalų,
+rezervacijų ir lankomumo duomenis. \\
+Pranešimai ir fono darbai (S4) & Siunčia el.~laiškus per IF-6,
+stebi grotuvų ryšį, vykdo API skyriuje numatytus suplanuotus darbus.
+Darbai, kurie gali būti kartojami, tikrina įrašytą rezultatą prieš
+pritaikydami pakeitimą dar kartą. \\
+\bottomrule
+\end{longtable}
+
+\section{Vietinis grotuvas ir išvesties įranga (P5--P6, S2--S3)}
+
+Grotuvas turi keturias atsakomybes: ryšys su serveriu, turinio
+parengimas, vykdymas pagal vietinį laikmatį ir išvestis į ekraną
+bei garso įrangą. Informacija tarp jų perduodama tokia seka.
+
+\begin{enumerate}
+\item Grotuvas per IF-3 atsisiunčia savo erdvės tvarkaraštį ir
+užsiėmimų paketus. Jis patikrina paketo ir trūkstamų failų maišas,
+saugo turinį D10 ir serveriui patvirtina parengtumą. Serveris
+leidžia pradėti tik parengus aktualų paketą (NFR-18).
+\item Trenerio komanda keliauja per IF-1 į vykdymo variklį.
+Serveris patikrina prieigą ir būseną, per IF-4 komandą perduoda
+registruotam grotuvui, o pultui per IF-2 skelbia patvirtintą būseną.
+Grotuvas tikrina komandos galiojimą ir būsenos versiją, valdo iki
+1920~$\times$~1080 vaizdo atkūrimą, garsą bei laikmatį.
+\item Dingus ryšiui grotuvas užbaigia vykdomą etapą iš D10, sustoja
+prieš kitą ir kaupia įvykius pakartotiniam perdavimui. Prisijungęs
+juos persiunčia su tais pačiais identifikatoriais; serveris apdoroja
+vieną kartą. Tęsimą inicijuoja treneris, kaip aprašyta API ryšio atkūrimo
+scenarijuje (PA-15, PA-16).
+\end{enumerate}
+
+Trenerio mikrofono signalas perduodamas į garso įrangą tiesiogiai
+ir neįrašomas (NFR-40). Grotuvas atsakingas už programos garso
+instrukcijas bei jų sinchronizaciją su ekranu.

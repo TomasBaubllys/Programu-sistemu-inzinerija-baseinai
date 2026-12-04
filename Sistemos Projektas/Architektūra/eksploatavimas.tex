@@ -1,0 +1,53 @@
+\section{Saugumo ir eksploatavimo sprendimai}
+
+Autentifikacijos ir autorizacijos taisyklės įgyvendinamos pagal
+API skyrių \ref{api:auth}. Serveris tikrina naudotojo aktyvią
+sesiją, vaidmenį ir teisę į konkretų objektą. Grotuvo raktas
+suteikia prieigą tik prie jo erdvės turinio ir valdymo kanalo.
+Slaptažodžiai saugomi kaip maišos, jautrūs duomenys ir atsarginės
+kopijos šifruojami saugyklose. Žurnaluose nerašomi slaptažodžiai,
+žetonai, įrenginių raktai ar užklausų laukai su jautriais duomenimis.
+
+Viešo įėjimo ir serverio stebėsena matuoja atsako laiką, klaidas ir
+pasiekiamumą. Užklausos identifikatorius susieja kliento klaidą
+su serverio įrašu. Kritiniai sutrikimai signalizuojami per valandą,
+techniniai klaidų žurnalai saugomi 90 dienų (NFR-53).
+Veiksmų audito ir vykdymo žurnalams taikomi jų atskiri saugojimo
+terminai. Mėnesinis pasiekiamumas matuojamas centro darbo valandomis,
+neįtraukiant planuotų priežiūros darbų (NFR-48).
+
+Kasdien sukuriama šifruota DB ir susijusios medijos atkūrimo kopija.
+Kopijos laikomos atskirai nuo veikiančios aplinkos ir šalinamos po
+90 dienų. Atkūrimas tikrinamas atskiroje aplinkoje pagal NFR-49
+(RPO iki 24 val., RTO iki 2 val.). Prieš atveriant atkurtą sistemą
+naudotojams iš naujo pritaikomi jau įvykdyti duomenų ištrynimo
+prašymai (NFR-08); todėl įvykdytų prašymų registras laikomas
+atskirai nuo atkuriamos kopijos su ribota prieiga.
+
+\section{Architektūros sprendimų atsekamumas}
+
+\begin{longtable}{@{}p{0.29\linewidth}p{0.64\linewidth}@{}}
+\toprule
+\textbf{Šaltinis} & \textbf{Sprendimas ir priėmimo patikra}\\
+\midrule
+NFR-10, NFR-33--34, PA-03 & Užregistruoti po vieną grotuvą baseinui
+ir salei. Patikrinti, kad abu atkuria tik savo erdvės turinį ir
+kad pasirinkta įranga atitinka aplinkos reikalavimus. \\
+FR-72--FR-74, NFR-14, NFR-17--18, NFR-31, PA-15--PA-16
+& Patikrinti, kad iki pradžios likus 10 min. aktualus paketas
+parengtas, be aktualaus paketo pradžia neleidžiama, komandos
+poveikis ekranui ir garsui matomas per 0,5 s, o laikmačio nuokrypis
+neviršija 0,5 s. Atjungus ryšį, pradėtas etapas baigiamas,
+kitas laukia trenerio, sutrikimas užregistruojamas ir apie jį
+pranešama per 20 s nuo paskutinio signalo. \\
+NFR-20, NFR-44, PA-09 & Vienu metu pateikti dvi rezervacijas
+į paskutinę vietą: patvirtinama viena. Atsako trukmę tikrinti
+apkrovos bandyme su 100 vienalaikių naudotojų. \\
+NFR-37, NFR-45--46 & Patikrinti šifruotą ryšį, bandymą
+pasiekti kitos erdvės paketą bei bandymą gauti objektą
+neturint prieigos teisės. \\
+NFR-08, NFR-48--49, NFR-53 & Patikrinti pasiekiamumo
+matavimą, įspėjimą apie sutrikimą ir duomenų atkūrimą;
+įsitikinti, kad įvykdyti ištrynimai vėl pritaikyti. \\
+\bottomrule
+\end{longtable}

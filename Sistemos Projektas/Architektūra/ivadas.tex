@@ -1,0 +1,35 @@
+\section{Paskirtis ir apimtis}
+
+Šis dokumentas apibrėžia, kaip įgyvendinama baseino užsiėmimų valdymo
+sistema. Bazinė versija aptarnauja vieną centrą su dviem sporto erdvėmis
+(baseinu ir sale), po vieną grotuvą kiekvienoje erdvėje (NFR-10).
+Dalyviai naudojasi tvarkaraščiu, rezervacijomis ir asmeninėmis programomis,
+treneriai planuoja bei veda užsiėmimus, administratoriai valdo paskyras,
+erdves, įrangą ir turinį. Grotuvai sporto erdvėse atkuria užsiėmimo
+vaizdą ir garsą.
+
+\section{Projektavimo metodika ir dokumento sandara}
+
+Projektas remiasi sistemos vizija, reikalavimų specifikacija ir analizės
+modeliu. Išlaikomi FR-01--FR-78, NFR-01--NFR-55, PA-01--PA-18 bei
+P0--P7 ir S1--S4 identifikatoriai. Objektiniu projektavimu (OOD) analizės
+objektams priskiriamos įgyvendinimo atsakomybės, o sąsajų ir saugojimo
+modeliai detalizuojami atitinkamuose projekto skyriuose.
+
+\begin{description}
+  \item[Loginis vaizdas] Duomenų modelis, verslo taisyklės ir būsenos.
+  \item[Kūrimo vaizdas] Programiniai komponentai, sluoksniai ir modulių
+    priklausomybės (skyriai \ref{arch:sluoksniai} ir \ref{arch:komponentai}).
+  \item[Procesų vaizdas] Komandų, būsenų ir duomenų seka vykdymo metu,
+    aprašyta sistemos elgsenos ir API skyriuose.
+  \item[Fizinis vaizdas] Diegimo mazgai, tinklo ribos ir vietinė įranga
+    (skyrius \ref{arch:diegimas}).
+  \item[Panaudojimo atvejai (+1)] Ankstesni PA susieja vaizdus su
+    ekranais, sąsajomis, duomenimis ir priėmimo patikromis.
+\end{description}
+
+4+1 vaizdai naudojami kaip dokumento struktūra. Sudėtingų scenarijų
+sekose atskiriamos sąsajos, valdymo ir domeno atsakomybės pagal ICONIX
+principą. Baigtumas vertinamas praktiškai: programuotojas, remdamasis
+projekto skyriais, gali suplanuoti įgyvendinimą ir nustatyti laukiamą
+rezultatą sėkmės bei klaidų atvejais.
