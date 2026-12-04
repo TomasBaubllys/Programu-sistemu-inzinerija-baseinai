@@ -138,7 +138,7 @@ Nuoroda negalioja & praėjo 1 val. arba nuoroda jau panaudota (NFR-04) & vietoje
 \subsubsection{E-04 Mano profilis}
 
 \textbf{Vaidmuo:} visi. \textbf{PA:} PA-01. \textbf{FR:} FR-04, FR-05.
-\textbf{NFR:} NFR-03, NFR-09. Naudotojas peržiūri ir keičia savo duomenis.
+\textbf{NFR:} NFR-03, NFR-08, NFR-09. Naudotojas peržiūri ir keičia savo duomenis.
 Rodomi laukai priklauso nuo vaidmens: dalyvis turi dalyvio profilio laukus,
 treneris -- aprašymą, administratorius -- tik bendrus laukus. Čia pat
 keičiamas slaptažodis ir atsijungiama (\ref{fig:ns-e04}~pav.).
@@ -186,6 +186,8 @@ Aprašymas (treneris) & ne & iki 1000 simbolių & „Tekstas per ilgas: daugiaus
 Išėjimas neišsaugojus & yra neišsaugotų pakeitimų & patvirtinimo langas „Išeiti neišsaugojus pakeitimų?“ su „Išeiti“ ir „Likti“ \\
 „Keisti slaptažodį“ & -- & langas su laukais „Dabartinis slaptažodis“, „Naujas slaptažodis“ (NFR-03) ir „Pakartokite“; neteisingas dabartinis -- „Dabartinis slaptažodis neteisingas.“; sėkmė -- „Slaptažodis pakeistas.“ \\
 „Atsijungti“ & -- & sesija baigiama, atidaromas E-01 \\
+„Atsisiųsti mano duomenis“ & tik dalyvis & parsisiunčiamas failas \texttt{mano-duomenys.json} su paskyra, profiliu, rezervacijomis, lankomumu, įvertinimais ir asmeninėmis programomis (NFR-08) \\
+„Prašyti ištrinti paskyrą“ & tik dalyvis & patvirtinimas „Prašyti ištrinti paskyrą? Administratorius ištrins jūsų duomenis per 14 dienų. Lankomumo statistika liks be jūsų vardo.“; pateikus -- „Prašymas pateiktas.“, nuoroda pakeičiama užrašu „Prašymas ištrinti pateiktas \textit{data}“; pakartotinai -- „Prašymas ištrinti duomenis jau pateiktas.“ \\
 \bottomrule
 \end{longtable}
 \endgroup

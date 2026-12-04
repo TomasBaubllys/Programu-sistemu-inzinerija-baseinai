@@ -1,0 +1,97 @@
+% Ekranų ryšys su API operacijomis ir klaidų rodymo taisyklės.
+% Lentelės eilutės sugeneruotos iš API/openapi.yaml (patikrinta: visos operacijos priskirtos ekranams).
+
+\subsection{Ekranų ryšys su API operacijomis}\label{sec:ns-api}
+
+Lentelėje nurodyta, kurias REST operacijas (\texttt{operationId} iš
+\texttt{API/openapi.yaml}) kiekvienas ekranas kviečia duomenims gauti ir
+veiksmams atlikti, ir kokius WebSocket pranešimus jis prenumeruoja. Lentelė
+apima visas API operacijas: kiekviena jų naudojama bent viename ekrane.
+Laiškai L-01--L-05 siunčiami fono darbais ir naudotojo sąsaja jų nekviečia.
+
+\paragraph{Realaus laiko atnaujinimai.} Kai atidarytas E-22 arba E-31, žiniatinklio
+klientas prenumeruoja kanalą \texttt{session:<id>} ir gauna
+\texttt{session.state} (pulto būsena, ne rečiau kaip kas 3~s vykdymo metu) bei
+\texttt{session.content} (turinio parengtumas). Administratoriaus ekranai
+prenumeruoja kanalą \texttt{alerts}: \texttt{alert.connection\_lost} parodo
+K-01 juostą, \texttt{alert.connection\_restored} ją paslepia. Nutrūkus
+WebSocket ryšiui klientas jungiasi iš naujo ir dar kartą nuskaito
+\texttt{getExecutionState} ir \texttt{listIncidents}, kad nepraleistų pokyčių.
+Kiti ekranai duomenis atnaujina atidarant ir po kiekvieno veiksmo.
+
+\paragraph{Klaidų rodymas.} Sąsaja pirmiausia pati patikrina laukus pagal
+ekranų lenteles ir rodo jų pranešimus; serveris visas taisykles tikrina iš
+naujo. Serverio klaidos atsakyme \texttt{code} naudojamas tik sąsajos logikai,
+o naudotojui rodomas lietuviškas \texttt{message} (NFR-50, NFR-54). Kai ekrano
+lentelėje nurodytas pranešimas su papildomu kontekstu (pvz., kurio užsiėmimo
+laikas kertasi), sąsaja jį sudaro iš API pranešimo ir \texttt{details}.
+Pranešimo vieta priklauso nuo klaidos:
+\begin{itemize}
+  \item \texttt{400 VALIDATION\_ERROR} -- \texttt{details.fields} pranešimai
+    rodomi po atitinkamais laukais, virš formos -- „Patikrinkite pažymėtus
+    laukus.“;
+  \item kitos \texttt{400}, \texttt{409}, \texttt{413}, \texttt{415}
+    klaidos -- raudona juosta virš formos arba dialogo lange, kuriame atliktas
+    veiksmas; įvesti duomenys išlieka;
+  \item \texttt{401 SESSION\_EXPIRED}, \texttt{UNAUTHENTICATED} -- atidaromas
+    E-01 su API pranešimu; prisijungus grįžtama į tą patį ekraną;
+  \item \texttt{403}, \texttt{404} -- bendroji taisyklė „Puslapis nerastas
+    arba neturite teisės jo matyti.“;
+  \item \texttt{423 ACCOUNT\_LOCKED}, \texttt{429 RATE\_LIMITED} -- juosta virš
+    formos, mygtukas neaktyvus nurodytą laiką;
+  \item \texttt{500}, ryšio klaida -- „Nepavyko išsaugoti. Patikrinkite ryšį ir
+    bandykite dar kartą.“; \texttt{requestId} naudotojui nerodomas;
+  \item \texttt{503 PLAYER\_NO\_RESPONSE} -- E-22 ir E-31 pranešimas
+    „Grotuvas neatsako. Patikrinkite grotuvo ryšį.“.
+\end{itemize}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\caption{Ekranų ryšys su API operacijomis}\label{tab:ns-api}\\
+\toprule
+\textbf{Ekranas} & \textbf{Duomenims gauti} & \textbf{Veiksmams atlikti} & \textbf{Pastabos} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ekranas} & \textbf{Duomenims gauti} & \textbf{Veiksmams atlikti} & \textbf{Pastabos} \\
+\midrule
+\endhead
+E-01 & -- & \texttt{login} & -- \\
+E-02 & -- & \texttt{register} & -- \\
+E-03 & -- & \texttt{requestPasswordReset},\newline \texttt{confirmPasswordReset} & -- \\
+E-04 & \texttt{getMe} & \texttt{updateMe},\newline \texttt{changePassword},\newline \texttt{logout},\newline \texttt{exportMyData},\newline \texttt{requestErasure} & -- \\
+E-10 & \texttt{listSessions} & -- & Erdvių ir trenerių filtrų reikšmės imamos iš tvarkaraščio duomenų: dalyvis neturi teisės į listSpaces. \\
+E-11 & \texttt{getSession} & \texttt{reserveSeat} & -- \\
+E-12 & \texttt{listMyReservations} & \texttt{cancelReservation} & -- \\
+E-13 & \texttt{listMyAttendance} & -- & -- \\
+E-14 & \texttt{listMyPersonalPrograms} & -- & -- \\
+E-15 & \texttt{getPersonalProgram},\newline \texttt{listMyHomeTasks},\newline \texttt{getMediaContent} & -- & -- \\
+E-20 & \texttt{listSessions},\newline \texttt{listSpaces},\newline \texttt{listUsers} & -- & listUsers (role = coach) -- tik administratoriaus trenerio filtrui. \\
+E-21 & \texttt{getSession},\newline \texttt{listSpaces},\newline \texttt{listPrograms},\newline \texttt{listUsers} & \texttt{createSession},\newline \texttt{updateSession} & -- \\
+E-22 & \texttt{getSession} & \texttt{cancelSession},\newline \texttt{sendSessionCommand} & WS session.content -- turinio parengtumas; sendSessionCommand -- start. \\
+E-23 & \texttt{listSessionParticipants},\newline \texttt{getSessionAttendance} & \texttt{assignParticipant},\newline \texttt{removeParticipant},\newline \texttt{markAttendance} & getSessionAttendance ir markAttendance -- tik treneriui. \\
+E-24 & \texttt{listSessionHistory},\newline \texttt{getSessionHistory},\newline \texttt{getAttendanceReport},\newline \texttt{getOccupancyReport} & -- & -- \\
+E-30 & \texttt{listSessions},\newline \texttt{getAttendanceReport} & \texttt{sendSessionCommand} & „Reikia pažymėti lankomumą“ -- iš getAttendanceReport nepažymėtų skaičiaus; WS session.content. \\
+E-31 & \texttt{getExecutionState} & \texttt{sendSessionCommand} & WS session.state. Komandos: pause, resume, skip\_stage, go\_to\_stage, adjust\_duration, set\_volume, mute\_instructions, unmute\_instructions, end; baseStateVersion -- iš paskutinės būsenos. \\
+E-32 & \texttt{listPrograms} & \texttt{archiveProgram},\newline \texttt{deleteProgram} & -- \\
+E-33 & \texttt{getProgram},\newline \texttt{listMedia} & \texttt{createProgram},\newline \texttt{updateProgram},\newline \texttt{createProgramVersion} & Vienas „Išsaugoti“ = viena createProgramVersion su visais etapais (API N-7). \\
+E-34 & \texttt{listProgramVersions},\newline \texttt{getProgramVersion} & -- & -- \\
+E-35 & \texttt{listExercises},\newline \texttt{getExercise},\newline \texttt{getMediaContent} & -- & -- \\
+E-36 & \texttt{getParticipantCard},\newline \texttt{listAssessments},\newline \texttt{listPersonalPrograms},\newline \texttt{listCoachAttendance} & \texttt{createAssessment} & -- \\
+E-37 & \texttt{listPersonalPrograms},\newline \texttt{listCoachParticipants} & -- & listCoachParticipants -- dalyvio parinkimo langui. \\
+E-38 & \texttt{getPersonalProgram},\newline \texttt{listAssessments} & \texttt{createPersonalProgram},\newline \texttt{updatePersonalProgram},\newline \texttt{completePersonalProgram},\newline \texttt{archivePersonalProgram},\newline \texttt{createHomeTask},\newline \texttt{updateHomeTask},\newline \texttt{deleteHomeTask} & -- \\
+E-40, K-01 & \texttt{listSessions},\newline \texttt{listSpaces},\newline \texttt{listIncidents} & -- & WS alerts: alert.connection\_lost, alert.connection\_restored. \\
+E-41 & \texttt{listUsers} & -- & -- \\
+E-42 & \texttt{getUser},\newline \texttt{listAuditLog} & \texttt{createUser},\newline \texttt{updateUser},\newline \texttt{deactivateUser},\newline \texttt{activateUser},\newline \texttt{eraseUser} & -- \\
+E-43 & \texttt{listSpaces} & \texttt{deleteSpace} & -- \\
+E-44 & \texttt{getSpace},\newline \texttt{listSpaceDevices} & \texttt{createSpace},\newline \texttt{updateSpace},\newline \texttt{deleteDevice} & -- \\
+E-45 & \texttt{getDevice} & \texttt{createDevice},\newline \texttt{updateDevice},\newline \texttt{replaceDeviceSettings},\newline \texttt{rotateDeviceKey} & -- \\
+E-46 & \texttt{listMedia},\newline \texttt{getMedia},\newline \texttt{getMediaContent} & \texttt{uploadMedia},\newline \texttt{updateMedia},\newline \texttt{deleteMedia} & -- \\
+E-47 & \texttt{listExercises} & \texttt{deleteExercise} & -- \\
+E-48 & \texttt{getExercise},\newline \texttt{listMedia} & \texttt{createExercise},\newline \texttt{updateExercise} & -- \\
+E-49 & \texttt{listIncidents},\newline \texttt{listExecutionLogs},\newline \texttt{getSessionHistory} & -- & WS alerts. \\
+E-50--E-54 & \texttt{playerMe},\newline \texttt{playerSchedule},\newline \texttt{playerGetPackage},\newline \texttt{playerGetMedia} & \texttt{playerContentStatus} & Grotuvo programa; būseną gauna per WS /ws/player. \\
+Visi ekranai & -- & \texttt{refreshToken} & Prieigos žetonas atnaujinamas automatiškai; nepavykus -- E-01 (SESSION\_EXPIRED). \\
+\bottomrule
+\end{longtable}
+\endgroup

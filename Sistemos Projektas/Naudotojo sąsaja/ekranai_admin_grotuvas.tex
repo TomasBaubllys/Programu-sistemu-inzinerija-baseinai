@@ -52,7 +52,7 @@ Tuščia & Šiandien užsiėmimų nėra -- erdvės kortelėje „Šiandien užsi
 \caption{E-41 elementai, veiksmai ir būsenos}\label{tab:ns-e41}\\
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
 Paieška & -- & pagal vardą, pavardę ar el. paštą; rezultatai per 1~s (NFR-21) \\
-Filtrai & -- & vaidmuo: „Visi“, „Dalyviai“, „Treneriai“, „Administratoriai“ (FR-10); būsena: „Aktyvūs“ (numatyta), „Neaktyvūs“, „Visi“ \\
+Filtrai & -- & vaidmuo: „Visi“, „Dalyviai“, „Treneriai“, „Administratoriai“ (FR-10); būsena: „Aktyvūs“ (numatyta), „Neaktyvūs“, „Visi“; žymimasis langelis „Tik prašę ištrinti duomenis“ (NFR-08) \\
 Sąrašas & -- & vardas ir pavardė (nuoroda į E-42), el. paštas, vaidmuo, būsena, sukūrimo data; po 25 eilutes puslapyje; rodoma „Rodoma \textit{a}--\textit{b} iš \textit{N}“ \\
 „Naujas naudotojas“ & -- & atidaromas tuščias E-42 \\
 Tuščia & pagal filtrus nieko nėra & „Naudotojų pagal pasirinktus filtrus nerasta.“ ir „Išvalyti filtrus“ \\
@@ -80,7 +80,7 @@ keitimas, deaktyvavimas ir aktyvavimas (\ref{fig:ns-e42}~pav.).
 Vardas, pavardė & taip & kaip E-02 & kaip E-02 \\
 El. paštas & taip & el. pašto formatas; unikalus & „Įveskite teisingą el. pašto adresą.“; „Šis el. paštas jau naudojamas kitos paskyros.“ \\
 Telefonas & ne & kaip E-02 & kaip E-02 \\
-Vaidmuo & taip & „Dalyvis“, „Treneris“, „Administratorius“. Trenerio su būsimais užsiėmimais vaidmens keisti negalima; savo vaidmens administratorius keisti negali & „Treneris turi būsimų užsiėmimų -- pirmiausia juos priskirkite kitam treneriui.“; „Savo vaidmens keisti negalima.“ \\
+Vaidmuo & taip & „Dalyvis“, „Treneris“, „Administratorius“. Vaidmens keisti negalima, jei naudotojas turi būsimų užsiėmimų ar aktyvių rezervacijų; savo paskyros vaidmens keisti negalima & „Vaidmens pakeisti negalima: naudotojas turi būsimų užsiėmimų ar rezervacijų.“; „Šio veiksmo negalima atlikti su savo paskyra.“ \\
 Dalyvio laukai & ne & rodomi, kai vaidmuo „Dalyvis“: gimimo data, plaukimo lygis, tikslai, pastabos treneriui -- kaip E-04 & kaip E-04 \\
 Trenerio aprašymas & ne & rodomas, kai vaidmuo „Treneris“; iki 1000 simbolių & kaip E-04 \\
 Slaptažodis (tik kuriant) & -- & administratorius slaptažodžio neįveda: išsaugojus naudotojui siunčiamas laiškas su nuoroda slaptažodžiui nustatyti (kaip L-01) & -- \\
@@ -98,6 +98,8 @@ Slaptažodis (tik kuriant) & -- & administratorius slaptažodžio neįveda: išs
 Deaktyvuota & -- & žyma „Neaktyvi“; vietoje „Deaktyvuoti“ rodomas „Aktyvuoti“ (PA-02, 2c); naudotojas nebegali prisijungti (E-01) \\
 „Aktyvuoti“ & paskyra neaktyvi & „Paskyra aktyvuota.“; atšauktos rezervacijos neatkuriamos \\
 Paskyros žurnalas & -- & dešinėje: kas, kada ir ką keitė (NFR-05) \\
+Prašymas ištrinti & dalyvis pateikė prašymą E-04 & virš formos „Naudotojas \textit{data} paprašė ištrinti duomenis. Prašymą reikia įvykdyti per 14 dienų.“ \\
+„Ištrinti duomenis“ & -- & patvirtinimas „Ištrinti naudotojo duomenis? Paskyra bus ištrinta, rezervacijos ir lankomumas liks be asmens duomenų. Veiksmo atšaukti negalima.“; sėkmė -- E-41 su „Naudotojo duomenys ištrinti.“; trenerio su būsimais užsiėmimais -- ta pati klaida kaip deaktyvuojant (NFR-07, NFR-08) \\
 Išėjimas neišsaugojus & yra pakeitimų & „Išeiti neišsaugojus pakeitimų?“ \\
 \bottomrule
 \end{longtable}
@@ -147,7 +149,7 @@ FR-16, FR-19. Erdvės duomenys, vaizdo ir garso profilis bei įranga
 \nsLaukaiGalva\endfirsthead\nsLaukaiGalva\endhead
 Pavadinimas & taip & 1--50 simbolių; unikalus & „Įveskite pavadinimą.“; „Erdvė tokiu pavadinimu jau yra.“ \\
 Adresas & taip & 1--200 simbolių & „Įveskite adresą.“ \\
-Vietų skaičius & taip & sveikas skaičius 1--200; užsiėmimo vietų skaičius neturi viršyti erdvės vietų & „Įveskite vietų skaičių nuo 1 iki 200.“ \\
+Vietų skaičius & taip & sveikas skaičius 1--200; užsiėmimo vietų skaičius neturi viršyti erdvės vietų, todėl mažinti galima tik iki didžiausio suplanuoto užsiėmimo vietų skaičiaus & „Įveskite vietų skaičių nuo 1 iki 200.“; „Erdvėje suplanuoti užsiėmimai turi daugiau vietų.“ \\
 Vaizdo raiška & taip & sąrašas, didžiausia 1920$\times$1080 (NFR-13) & -- \\
 Garsas & taip & sąrašas: „Belaidės ausinės“, „Kolonėlės“, „Ausinės ir kolonėlės“ & -- \\
 \bottomrule
@@ -184,9 +186,9 @@ FR-18. Įrenginio registravimas ir vaizdo bei garso parametrai
 \nsLaukaiGalva\endfirsthead\nsLaukaiGalva\endhead
 Pavadinimas & taip & 1--50 simbolių & „Įveskite pavadinimą.“ \\
 Tipas & taip & „Grotuvas“, „Ekranas“, „Garso siųstuvas“ (FR-16); erdvėje gali būti tik vienas grotuvas (NFR-16) & „Šioje erdvėje grotuvas jau yra.“ \\
-Būsena & taip & „Naudojamas“, „Taisomas“, „Grąžintas“ & -- \\
-PĮ versija & ne & iki 20 simbolių & -- \\
-IP adresas & taip & IPv4 formatas; unikalus & „Įveskite IP adresą, pvz., 10.0.1.21“; „Šis IP adresas jau priskirtas kitam įrenginiui.“ \\
+Būsena & taip & „Naudojamas“, „Taisomas“, „Grąžintas“; sąraše rodomi tik leidžiami perėjimai: naudojamas $\leftrightarrow$ taisomas, naudojamas $\leftrightarrow$ grąžintas & „Tokio būsenos pakeitimo atlikti negalima.“ \\
+PĮ versija & ne & iki 20 simbolių; grotuvas ją praneša pats prisijungdamas & -- \\
+IP adresas & ne & IPv4 formatas; grotuvas jį praneša pats prisijungdamas & „Įveskite IP adresą, pvz., 10.0.1.21“ \\
 Vaizdo raiška (grotuvas, ekranas) & taip & ne didesnė nei 1920$\times$1080 & -- \\
 Ryškumas, \% (grotuvas, ekranas) & ne & sveikas skaičius 0--100 & „Įveskite nuo 0 iki 100.“ \\
 Garso išvestis (grotuvas, garso siųstuvas) & taip & erdvės garso siųstuvai arba „Kolonėlės“ & -- \\
@@ -201,6 +203,8 @@ Tipo pasirinkimas & -- & rodomi tik tam tipui tinkami vaizdo ir garso laukai \\
 „Išsaugoti“ & laukai teisingi & atidaromas E-44 su pranešimu „Įrenginys išsaugotas.“ (FR-17) \\
 Netinkami nustatymai (PA-03, 4a) & -- & klaidos po laukais; pakeitimai neišsaugomi \\
 Būsena „Taisomas“ & įrenginys -- erdvės grotuvas & įspėjimas „Kol grotuvas taisomas, šioje erdvėje užsiėmimų pradėti nepavyks.“ \\
+Naujas grotuvas išsaugotas & tipas „Grotuvas“ & langas su grotuvo raktu, mygtuku „Kopijuoti“ ir įspėjimu „Raktas rodomas tik dabar. Įveskite jį grotuvo nustatymuose.“ (NFR-37) \\
+„Išduoti naują raktą“ & tik grotuvui & patvirtinimas „Senasis raktas nustos galioti ir grotuvas atsijungs, kol jame neįvesite naujo rakto.“; tada -- tas pats rakto langas \\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -223,7 +227,8 @@ Medžiagą įkelia tik administratorius, treneris ją tik naudoja
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \caption{E-46 įkėlimo ir metaduomenų laukai}\label{tab:ns-e46-laukai}\\
 \nsLaukaiGalva\endfirsthead\nsLaukaiGalva\endhead
-Failas & taip & vaizdas MP4 (H.264) arba garsas MP3; iki 500~MB; vaizdo raiška ne didesnė nei 1920$\times$1080 (NFR-13) & „Failas atmestas: vaizdo raiška didesnė nei 1920$\times$1080. Įkelkite Full HD arba mažesnės raiškos failą.“; „Netinkamas failo formatas. Galima įkelti MP4 arba MP3.“; „Failas per didelis: daugiausia 500~MB.“ \\
+Failas & taip & vaizdas MP4 arba garsas MP3, M4A; iki 2~GB; vaizdo raiška ne didesnė nei 1920$\times$1080 (NFR-13). Tipą, trukmę ir raišką nustato serveris & „Vaizdo raiška didesnė nei 1920$\times$1080. Įkelkite Full HD failą.“; „Nepalaikomas failo formatas (MP4, MP3 arba M4A).“; „Failas per didelis (daugiausia 2~GB).“ \\
+Tipas & taip & „Vaizdas“ arba „Garsas“; numatytas pagal pasirinkto failo plėtinį & „Failo tipas neatitinka pasirinkto (vaizdas ar garsas).“ \\
 Pavadinimas & taip & 1--100 simbolių; numatytas -- failo vardas & „Įveskite pavadinimą.“ \\
 Šaltinis arba licencija & taip & 1--200 simbolių (NFR-12) & „Nurodykite šaltinį arba licenciją -- be jų failo įkelti negalima.“ \\
 \bottomrule
@@ -428,7 +433,8 @@ dalyvius); „skait.“ -- tik peržiūra; „--“ -- negali.
 \multicolumn{5}{@{}l}{\textit{Paskyra}} \\
 Registruotis & + & -- & -- & E-02 \\
 Prisijungti, atkurti slaptažodį, keisti savo profilį & + & + & + & E-01, E-03, E-04 \\
-Kurti, keisti, deaktyvuoti ir aktyvuoti paskyras, keisti vaidmenį & -- & -- & + & E-41, E-42 \\
+Kurti, keisti, deaktyvuoti ir aktyvuoti paskyras, keisti vaidmenį, ištrinti duomenis & -- & -- & + & E-41, E-42 \\
+Atsisiųsti savo duomenis, prašyti ištrinti paskyrą & + & -- & -- & E-04 \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Erdvės, įranga, turinys}} \\
 Tvarkyti erdves ir įrangą & -- & -- & + & E-43--E-45 \\
@@ -439,22 +445,23 @@ Kurti, keisti ir archyvuoti užsiėmimų programas & -- & + & -- & E-32--E-34 \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Užsiėmimai}} \\
 Peržiūrėti tvarkaraštį ir laisvas vietas & + & + & + & E-10, E-20 \\
-Planuoti užsiėmimą su treneriu & -- & sav. & + & E-21 \\
+Planuoti užsiėmimą su treneriu & -- & sav.\textsuperscript{c} & + & E-21 \\
 Planuoti virtualaus trenerio užsiėmimą & -- & -- & + & E-21 \\
-Keisti ir atšaukti užsiėmimą & -- & sav. & + & E-21, E-22 \\
+Keisti ir atšaukti užsiėmimą & -- & sav.\textsuperscript{c} & + & E-21, E-22 \\
 Pradėti ir valdyti užsiėmimą & -- & sav.\textsuperscript{a} & -- & E-30, E-31 \\
+Stebėti vykstantį užsiėmimą (pultas be valdymo) & -- & -- & skait. & E-31 \\
 Peržiūrėti sutrikimus ir vykdymo žurnalą & -- & -- & + & E-40, E-49 \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Rezervacijos ir lankomumas}} \\
 Rezervuoti vietą ir atšaukti savo rezervaciją & + & -- & -- & E-11, E-12 \\
 Priskirti ir pašalinti dalyvį & -- & sav. & + & E-23 \\
 Peržiūrėti dalyvių sąrašą ir ieškoti dalyvio & -- & sav. & + & E-23 \\
-Žymėti ir taisyti lankomumą & -- & sav. & skait. & E-23 \\
+Žymėti ir taisyti lankomumą & -- & sav. & -- & E-23 \\
 Peržiūrėti savo lankomumą & + & -- & -- & E-13 \\
 Peržiūrėti dalyvio kortelę & -- & sav. & + & E-36, E-42 \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Asmeninės programos}} \\
-Įrašyti įvertinimą, sudaryti ir keisti asmeninę programą & -- & sav. & -- & E-36--E-38 \\
+Įrašyti įvertinimą, sudaryti ir keisti asmeninę programą & -- & sav.\textsuperscript{c} & -- & E-36--E-38 \\
 Peržiūrėti savo asmeninę programą ir namų užduotis & + & -- & -- & E-14, E-15 \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Istorija ir ataskaitos}} \\
@@ -465,4 +472,5 @@ Erdvių užimtumo ataskaita & -- & --\textsuperscript{b} & + & E-24 \\
 \endgroup
 
 \noindent\textsuperscript{a} Virtualaus trenerio užsiėmimą gali pradėti ir valdyti bet kuris treneris (PA-07).\\
-\textsuperscript{b} Pagal PA-17 ir DFD; FR-78 kol kas leidžia ir treneriui, žr. \ref{sec:ns-sprendimai}~skyrelį.
+\textsuperscript{b} Pagal PA-17 ir DFD; FR-78 ir API (N-3) kol kas leidžia ir treneriui, žr. \ref{sec:ns-sprendimai}~skyrelį.\\
+\textsuperscript{c} Tik paties vedami užsiėmimai ir jų dalyviai; virtualaus trenerio užsiėmimai neįskaičiuojami.

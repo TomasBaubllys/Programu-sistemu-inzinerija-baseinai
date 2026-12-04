@@ -1,0 +1,49 @@
+% Atskira „Naudotojo sąsajos“ TRUMPOSIOS versijos peržiūra (Goda Gutparakytė).
+% Kompiliuoti pdfLaTeX iš saugyklos šaknies, kaip ir kitus dokumentus (žr. README):
+%   pdflatex "Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_trumpa_perziura.tex"
+% Overleaf: Menu -> Main document -> šis failas.
+\documentclass[a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*]{babel}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+% babel lt: „1 lentelė“, „1 pav.“; lentelės pavadinimas virš lentelės, paveikslo – po paveikslu
+\captionsetup[table]{labelsep=period}
+\captionsetup[figure]{labelsep=space}
+
+\babelprovide[main, import]{lithuanian}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large \textbf{Vilniaus Universitetas}}\\[0.2cm]
+    {\small Matematikos ir informatikos fakultetas}\\[0.1cm]
+    {\small Informatikos katedra}\\[4cm]
+    {\huge \textbf{Sistemos projektas}}\\[0.4cm]
+    {\Large Naudotojo sąsaja}\\[4cm]
+    \begin{raggedleft}
+    \begin{minipage}{0.55\textwidth}
+        \textbf{Atliko:}\\
+        Goda Gutparakytė\\[0.8cm]
+    \end{minipage}
+    \end{raggedleft}
+    \vfill
+    Vilnius \\ \the\year
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+
+\input{Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_trumpa}
+
+\end{document}

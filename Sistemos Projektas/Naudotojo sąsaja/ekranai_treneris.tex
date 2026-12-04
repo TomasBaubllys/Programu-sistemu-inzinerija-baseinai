@@ -79,9 +79,9 @@ suplanuotam keisti (\ref{fig:ns-e21}~pav.).
 Treneris (tik administratorius) & taip & aktyvūs treneriai ir „Virtualus treneris“ (FR-38). Treneris šio lauko nemato -- užsiėmimas priskiriamas jam pačiam & „Pasirinkite trenerį.“ \\
 Pavadinimas & taip & 1--100 simbolių & „Įveskite pavadinimą.“ \\
 Tipas & taip & „Grupinis“ arba „Individualus“; numatytas „Grupinis“ & -- \\
-Vietų skaičius & taip & sveikas skaičius 1--100; individualiam -- visada 1, laukas neaktyvus. Keičiant -- ne mažiau nei aktyvių rezervacijų (PA-08, 2c) & „Įveskite vietų skaičių nuo 1 iki 100.“; „Užsiregistravę jau \textit{N} dalyviai, vietų negali būti mažiau.“ \\
+Vietų skaičius & taip & sveikas skaičius nuo 1 iki pasirinktos erdvės vietų skaičiaus; individualiam -- visada 1, laukas neaktyvus. Keičiant -- ne mažiau nei aktyvių rezervacijų (PA-08, 2c) & „Vietų skaičius viršija sporto erdvės vietų skaičių (\textit{N}).“; „Užsiregistravę jau \textit{N} dalyviai, vietų negali būti mažiau.“ \\
 Data & taip & data, ne ankstesnė nei šiandien & „Data negali būti praeityje.“ \\
-Pradžia & taip & HH:MM, 15~min žingsniu; data ir pradžia ateityje. Trenerio užsiėmimai neturi kirstis (FR-36, FR-37); virtualaus trenerio užsiėmimui netikrinama & „Pradžia negali būti praeityje.“; „Kertasi su kitu jūsų užsiėmimu“ (administratoriui -- „Treneris šiuo metu veda kitą užsiėmimą“) \\
+Pradžia & taip & HH:MM, 15~min žingsniu; data ir pradžia ateityje. Trenerio užsiėmimai neturi kirstis (FR-36, FR-37). Erdvė tuo metu neturi būti užimta kito užsiėmimo, taip pat ir virtualaus trenerio, nes erdvėje vienas grotuvas (API sprendimas N-8) & „Pradžia negali būti praeityje.“; „Kertasi su kitu jūsų užsiėmimu“ (administratoriui -- „Treneris šiuo metu veda kitą užsiėmimą“); „Erdvė tuo metu jau užimta kito užsiėmimo“ \\
 Trukmė, min & taip & sveikas skaičius 15--180; numatyta pagal programos trukmę & „Trukmė turi būti nuo 15 iki 180 min.“ \\
 Sporto erdvė & taip & aktyvios erdvės & „Pasirinkite sporto erdvę.“ \\
 Programa & taip & neužarchyvuotos programos; rodomas pavadinimas, aktuali versija ir trukmė. Jei programos trukmė ilgesnė už užsiėmimo -- įspėjimas „Programa (50 min) ilgesnė už užsiėmimą (45 min).“, bet išsaugoti leidžiama & „Pasirinkite programą.“ \\
@@ -93,7 +93,8 @@ Vaizdo ir garso nustatymai & ne & užpildomi iš erdvės profilio (PA-06, 1 žin
 \caption{E-21 veiksmai ir būsenos}\label{tab:ns-e21-veiksmai}\\
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
 „Išsaugoti“ (naujas) & laukai teisingi, konflikto nėra & atidaromas E-22 su pranešimu „Užsiėmimas suplanuotas.“; užsiėmimas iškart matomas dalyvių tvarkaraštyje \\
-„Išsaugoti“ (keitimas) & yra aktyvių rezervacijų & patvirtinimas „\textit{N} dalyviai gaus laišką apie pakeitimą. Išsaugoti?“; patvirtinus siunčiamas L-03 (FR-40) \\
+„Išsaugoti“ (keitimas) & yra aktyvių rezervacijų & patvirtinimas „\textit{N} dalyviai gaus laišką apie pakeitimą. Išsaugoti?“; patvirtinus siunčiamas L-03 (FR-40). Po bet kurio pakeitimo grotuvas turinį atsisiunčia iš naujo, todėl E-22 trumpam rodo „Atsisiunčiama“ \\
+Erdvės laiko konfliktas & erdvėje tuo metu kitas užsiėmimas & virš formos „Užsiėmimas neišsaugotas. Erdvė „\textit{erdvė}“ tuo metu užimta: „\textit{pavadinimas}“ (\textit{laikas}).“; pažymimi laukai „Pradžia“ ir „Sporto erdvė“ \\
 Laiko konfliktas (PA-06, 4a) & trenerio užsiėmimai kertasi & virš formos „Užsiėmimas neišsaugotas. Šiuo laiku jūs jau vedate „\textit{pavadinimas}“ (\textit{data, laikas, erdvė}).“; laukas „Pradžia“ pažymimas; duomenys išlieka \\
 Neužpildyti laukai (PA-06, 4b) & -- & klaidos po laukais, žymeklis pirmame klaidingame lauke \\
 Užsiėmimas prasidėjo ar atšauktas (PA-08, 2b) & kol forma buvo atidaryta & „Užsiėmimas jau prasidėjo arba atšauktas -- keisti nebegalima.“; atidaromas E-22 \\
@@ -137,8 +138,8 @@ Turinys grotuve & Grotuvo pavadinimas ir būsena: „Parengtas“ su atsisiuntim
 \textbf{Užsiėmimo būsena} & \textbf{Rodomi veiksmai} \\
 \midrule
 \endhead
-Suplanuotas & „Keisti“ (E-21), „Atšaukti užsiėmimą“, „Dalyviai“; treneriui -- „Pradėti“ (virtualaus trenerio užsiėmime -- bet kuriam treneriui). Administratorius „Pradėti“ nemato. \\
-Vykdomas, pristabdytas, be ryšio, laukiama tęsinio & „Dalyviai“ (lankomumo žymėjimas); užsiėmimą vykdančiam treneriui -- „Atidaryti valdymo pultą“ (E-31). Keisti ir atšaukti negalima (PA-08, 2b). \\
+Suplanuotas & „Keisti“ (E-21) ir „Atšaukti užsiėmimą“ -- administratoriui ir užsiėmimą vedančiam treneriui (virtualaus trenerio užsiėmimą keičia ir atšaukia tik administratorius); „Dalyviai“; treneriui -- „Pradėti“ (virtualaus trenerio užsiėmime -- bet kuriam treneriui), aktyvus nuo 15~min iki pradžios iki suplanuotos pabaigos. Administratorius „Pradėti“ nemato. \\
+Vykdomas, pristabdytas, be ryšio, laukiama tęsinio & „Dalyviai“ (lankomumo žymėjimas); užsiėmimą valdančiam treneriui -- „Atidaryti valdymo pultą“ (E-31); administratoriui -- „Stebėti“ (E-31 tik peržiūrai, visi mygtukai neaktyvūs, API sprendimas N-10). Keisti ir atšaukti negalima (PA-08, 2b). \\
 Užbaigtas, neįvykęs & „Dalyviai“ (lankomumo peržiūra ir taisymas), „Eigos istorija“ (E-24). \\
 Atšauktas & Tik peržiūra; „Dalyviai“ rodo atšauktas rezervacijas. \\
 \bottomrule
@@ -149,6 +150,8 @@ Atšauktas & Tik peržiūra; „Dalyviai“ rodo atšauktas rezervacijas. \\
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
 „Pradėti“ & turinys parengtas & atidaromas E-31, programa paleidžiama \\
 Turinys neparengtas (PA-15, 1a) & grotuvas neatsisiuntė turinio & „Pradėti“ neaktyvus; kortelėje „Pradėti bus galima, kai turinys bus atsisiųstas į grotuvą.“; užsiėmimas lieka suplanuotas (NFR-18) \\
+„Pradėti“ per anksti ar per vėlai & iki pradžios daugiau nei 15~min arba suplanuota pabaiga praėjo & mygtukas neaktyvus su užrašu „Pradėti bus galima nuo \textit{HH:MM}.“; pasibaigus laikui -- „Užsiėmimo laikas praėjo.“ (užsiėmimas automatiškai tampa „Neįvykęs“) \\
+Grotuvas neprisijungęs & paspaudus „Pradėti“ & „Grotuvas neatsako. Patikrinkite grotuvo ryšį.“; užsiėmimas lieka suplanuotas \\
 „Atšaukti užsiėmimą“ & užsiėmimas suplanuotas & patvirtinimo langas: „Atšaukti užsiėmimą?“, pavadinimas, laikas, „Bus atšauktos \textit{N} dalyvių rezervacijos, dalyviai gaus laišką. Atšaukto užsiėmimo atkurti negalima.“; mygtukai „Grįžti“ ir „Atšaukti užsiėmimą“ \\
 Atšaukimas patvirtintas & -- & būsena „Atšauktas“, rezervacijos atšaukiamos, siunčiamas L-04 (FR-41); atidaromas E-20 su pranešimu „Užsiėmimas atšauktas.“ \\
 Užsiėmimas prasidėjo, kol buvo tvirtinama & -- & „Užsiėmimas jau prasidėjo -- atšaukti nebegalima.“ \\
@@ -178,7 +181,7 @@ prasidėjus užsiėmimui -- žymimas lankomumas (\ref{fig:ns-e23}~pav.).
 Sąrašas & Dalyviai su aktyvia arba užbaigta rezervacija: vardas ir pavardė (nuoroda į E-36), el. paštas, rezervavimo laikas, kas užregistravo („pats dalyvis“ arba darbuotojo vardas). Pašalinti ir atšaukę dalyviai rodomi atskirai, sutraukiamame bloke „Atšaukė ar pašalinti (\textit{N})“. \\
 Paieška & Pagal vardą ar pavardę, rezultatai atnaujinami rašant (FR-57). \\
 Lankomumo stulpelis & Rodomas, kai užsiėmimas prasidėjo arba jo pradžios laikas jau atėjo (PA-12, 3b). Kiekvienam dalyviui -- „Dalyvavo“ / „Nedalyvavo“; nepažymėtas rodomas „nepažymėta“. Viršuje skaitiklis „Pažymėta \textit{N} iš \textit{M}“. \\
-Prieigos ribos & Treneris mato tik savo vedamų ir virtualaus trenerio užsiėmimų dalyvius (NFR-24). Administratorius mato visų užsiėmimų dalyvius, gali priskirti ir pašalinti, bet lankomumą mato tik skaitymui (PA-12). \\
+Prieigos ribos & Treneris mato tik savo vedamų ir virtualaus trenerio užsiėmimų dalyvius (NFR-24). Administratorius mato visų užsiėmimų dalyvius, gali priskirti ir pašalinti, bet lankomumo stulpelio nemato: lankomumą jis mato tik ataskaitose (E-24) (PA-12). \\
 \bottomrule
 \end{longtable}
 
@@ -227,7 +230,7 @@ Treneris (tik administratorius) & ne & visi, konkretus treneris arba „Virtualu
 \nsElementaiGalva\endfirsthead\nsElementaiGalva\endhead
 Užsiėmimų istorija & Įvykę, neįvykę ir atšaukti užsiėmimai: data, pavadinimas, erdvė, treneris, būsena, planuota ir faktinė trukmė. Paspaudus eilutę atsiveria vykdymo žurnalas: etapai su faktiniu pradžios ir pabaigos laiku, trenerio komandos, ryšio sutrikimai (FR-76). \\
 Lankomumas & Suvestinė: užsiėmimų, užsiregistravusių, dalyvavusių, nepažymėtų skaičius ir lankomumo procentas = dalyvavę / užsiregistravę $\times$ 100. Lentelė pagal užsiėmimus su tais pačiais stulpeliais. Nepažymėti rodomi atskirai, ne kaip „nedalyvavo“; po užsiėmimo pradžios priskirti dalyviai įskaičiuojami į užsiregistravusius (PA-17). \\
-Erdvių užimtumas & Tik administratoriui: kiekvienai erdvei užsiėmimų skaičius ir užimtumas = aktyvios rezervacijos / vietų skaičius $\times$ 100. Treneris šio skirtuko nemato -- taip nustato PA-17 ir DFD (FR-78 kol kas sako kitaip, žr. \ref{sec:ns-sprendimai}~skyrelį). \\
+Erdvių užimtumas & Tik administratoriui: kiekvienai erdvei užsiėmimų skaičius ir užimtumas = aktyvios rezervacijos / vietų skaičius $\times$ 100. Treneris šio skirtuko nemato -- taip nustato PA-17 ir DFD (FR-78 ir API sprendimas N-3 kol kas sako kitaip, žr. \ref{sec:ns-sprendimai}~skyrelį). \\
 Prieigos ribos & Treneris mato tik užsiėmimus, kuriuos vedė arba valdė (įskaitant virtualaus trenerio užsiėmimus, kuriuos jis pradėjo); administratorius -- visus. \\
 \bottomrule
 \end{longtable}
@@ -262,7 +265,7 @@ veiksmu po prisijungimo (\ref{fig:ns-e30}~pav.).
 \nsElementaiGalva\endfirsthead\nsElementaiGalva\endhead
 Šiandien & Šiandienos trenerio užsiėmimai ir visi šiandienos virtualaus trenerio užsiėmimai (juos gali pradėti bet kuris treneris, PA-07), surikiuoti pagal pradžią. Kortelėje: laikas, trukmė, pavadinimas, erdvė, užsiregistravusių skaičius, turinio būsena ir mygtukas. Paspaudus kortelę atidaromas E-22. \\
 Turinio būsena & „Turinys parengtas“; „Atsisiunčiama \textit{N}~\%“; „Turinio atsisiųsti nepavyko“ (raudona). Būsena atnaujinama kas 30~s, kol ekranas atidarytas. \\
-„Pradėti“ & Aktyvus, kai užsiėmimas suplanuotas ir turinys parengtas (NFR-18). Paspaudus atidaromas E-31 ir paleidžiama programa (FR-42). Kai turinys neparengtas, mygtukas neaktyvus, o paspaudus kortelę E-22 rodo priežastį. Jau vykstančiam užsiėmimui vietoje jo rodomas „Atidaryti pultą“. \\
+„Pradėti“ & Aktyvus, kai užsiėmimas suplanuotas, turinys parengtas (NFR-18) ir iki pradžios liko ne daugiau kaip 15~min (pradėti galima iki suplanuotos pabaigos). Paspaudus atidaromas E-31 ir paleidžiama programa (FR-42). Kai turinys neparengtas, mygtukas neaktyvus, o paspaudus kortelę E-22 rodo priežastį. Jau vykstančiam užsiėmimui vietoje jo rodomas „Atidaryti pultą“. \\
 Reikia pažymėti lankomumą & Pasibaigę trenerio ar jo valdyti užsiėmimai, kuriuose liko nepažymėtų dalyvių; „Žymėti“ atidaro E-23. Jei tokių nėra, blokas nerodomas. \\
 Artimiausi & Kitų 7 dienų užsiėmimai: data, laikas, pavadinimas, užimtos ir visos vietos. \\
 Tuščia & „Šiandien užsiėmimų neturite.“ ir nuoroda „Visas tvarkaraštis“ (E-20). \\
@@ -293,38 +296,40 @@ Antraštė & Pavadinimas, erdvė, laikas, dalyvių skaičius, būsenos žyma, gr
 Dabartinis etapas & „\textit{N} etapas iš \textit{M}“, bendras praėjęs ir planuotas laikas, etapo instrukcija, likęs etapo laikas dideliais skaitmenimis, eigos juosta, „$-$1~min“ ir „+1~min“ (FR-47). \\
 Kitas etapas & Kito etapo instrukcija ir trukmė (FR-48). \\
 Etapų sąrašas & Visi etapai: įvykę -- pilki, dabartinis -- paryškintas, būsimi -- su nuoroda „Pereiti“ (FR-46). \\
-Apatinė juosta & „Pauzė“ / „Tęsti“, „Praleisti etapą“, „Užbaigti“, garsumo slankiklis (0--100~\%), mikrofono indikatorius: „Kalbate -- instrukcijos prislopintos“, kai treneris kalba (FR-75). \\
+Apatinė juosta & „Pauzė“ / „Tęsti“, „Praleisti etapą“, „Užbaigti“, garsumo slankiklis (0--100~\%), „Nutildyti instrukcijas“ / „Įjungti instrukcijas“ (įrašytos garso instrukcijos). Trenerio balsą per mikrofoną perduoda garso siųstuvas ir pats prislopina foninį garsą -- sistema to nevaldo, todėl pulte mikrofono indikatoriaus nėra (FR-75, API sprendimas N-2). \\
+Administratoriaus vaizdas & Tas pats pultas tik peržiūrai: visi mygtukai neaktyvūs, viršuje užrašas „Stebite užsiėmimą. Valdo treneris.“ \\
 \bottomrule
 \end{longtable}
 
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}
 \caption{E-31 mygtukų būsenos pagal užsiėmimo būseną}\label{tab:ns-e31-busenos}\\
 \toprule
-\textbf{Būsena} & \textbf{Pauzė / Tęsti} & \textbf{Praleisti, Pereiti} & \textbf{$\pm$1~min} & \textbf{Garsumas} & \textbf{Užbaigti} \\
+\textbf{Būsena} & \textbf{Pauzė / Tęsti} & \textbf{Praleisti, Pereiti} & \textbf{$\pm$1~min} & \textbf{Garsumas, nutildymas} & \textbf{Užbaigti} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Būsena} & \textbf{Pauzė / Tęsti} & \textbf{Praleisti, Pereiti} & \textbf{$\pm$1~min} & \textbf{Garsumas} & \textbf{Užbaigti} \\
+\textbf{Būsena} & \textbf{Pauzė / Tęsti} & \textbf{Praleisti, Pereiti} & \textbf{$\pm$1~min} & \textbf{Garsumas, nutildymas} & \textbf{Užbaigti} \\
 \midrule
 \endhead
 Vykdomas & „Pauzė“ & taip & taip & taip & taip \\
-Pristabdytas & „Tęsti“ & taip & taip & taip & taip \\
+Pristabdytas & „Tęsti“ & ne & ne & taip & taip \\
 Vykdomas be ryšio & „Tęsti“ neaktyvus & ne & ne & ne & taip \\
-Laukiama tęsinio (ryšys atkurtas) & „Tęsti“ & ne & ne & taip & taip \\
+Laukiama tęsinio (ryšys atkurtas) & „Tęsti“ & ne & ne & ne & taip \\
 \bottomrule
 \end{longtable}
 
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
 \caption{E-31 veiksmai ir būsenos}\label{tab:ns-e31-veiksmai}\\
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
-Bet kuri komanda & -- & paspaustas mygtukas rodo „Vykdoma\ldots{}“, kol grotuvas patvirtina; pokytis ekrane ir ausinėse per 0,5~s (NFR-14). Negavus patvirtinimo per 3~s -- „Grotuvas nepatvirtino komandos. Bandykite dar kartą.“ \\
+Bet kuri komanda & -- & paspaustas mygtukas rodo „Vykdoma\ldots{}“, kol grotuvas patvirtina; pokytis ekrane ir ausinėse per 0,5~s (NFR-14). Negavus patvirtinimo per 3~s -- „Grotuvas neatsako. Patikrinkite grotuvo ryšį.“; būsena nepasikeičia (išskyrus „Užbaigti“, kuris užbaigia užsiėmimą ir be grotuvo) \\
+Būsena pasikeitė kitur & kitas treneris ar kitas langas davė komandą anksčiau & „Užsiėmimo būsena pasikeitė. Pultas atnaujintas, pakartokite veiksmą.“; pultas parodo naują būseną \\
 „Pauzė“ / „Tęsti“ & -- & sustabdo ir atnaujina vaizdą, garsą ir laikmatį nuo tos pačios vietos (FR-44, FR-45) \\
 „Praleisti etapą“, „Pereiti“ & yra kitas etapas & iškart pradedamas kitas ar pasirinktas etapas (FR-46); paskutiniame etape „Praleisti etapą“ neaktyvus \\
 „$-$1~min“ & likusio laiko daugiau nei 1~min & likęs laikas sutrumpinamas; kai liko mažiau nei 1~min, mygtukas neaktyvus \\
 „Užbaigti“ & -- & patvirtinimas „Užbaigti užsiėmimą? Liko \textit{N} etapai.“; patvirtinus būsena „Užbaigtas“ (FR-43) ir atidaromas E-23 su pranešimu „Užsiėmimas užbaigtas. Pažymėkite lankomumą.“ \\
 Programa baigėsi & paskutinis etapas pasibaigė & užsiėmimas užbaigiamas automatiškai, rodomas tas pats pranešimas \\
 Nutrūko ryšys (PA-15, 3--4a) & serveris negauna grotuvo signalo & raudona juosta „Ryšys su grotuvu nutrūko. Grotuvas baigs dabartinį etapą ir sustos. Budintis darbuotojas informuotas. Kai ryšys bus atkurtas, galėsite tęsti.“; būsena „Vykdomas be ryšio“; laikmatis pilkas (rodomi paskutiniai žinomi duomenys); prie kito etapo -- „neprasidės be ryšio“ \\
-Ryšys atkurtas (PA-16, 4a) & -- & juosta „Ryšys atkurtas. Paspauskite „Tęsti“, kad pradėtumėte kitą etapą.“; būsena „Laukiama tęsinio“ \\
+Ryšys atkurtas (PA-16, 4a) & -- & juosta „Ryšys atkurtas. Paspauskite „Tęsti“, kad pradėtumėte kitą etapą.“; būsena „Laukiama tęsinio“. Jei be ryšio buvo baigtas paskutinis etapas, vietoje to -- „Visi programos etapai baigti. Užbaikite užsiėmimą.“, „Tęsti“ neaktyvus \\
 Virtualaus trenerio užsiėmimas & -- & tas pats pultas; programa vyksta pati (FR-49), todėl treneris gali pultą uždaryti -- užsiėmimas nesustoja. Grįžti galima per E-30 ar E-22 („Atidaryti valdymo pultą“) \\
 Pultas uždarytas ar planšetė išsijungė & -- & užsiėmimas tęsiasi grotuve; vėl atidarius pultas rodo dabartinę būseną \\
 \bottomrule
@@ -350,8 +355,8 @@ FR-35. Užsiėmimų programų sąrašas (\ref{fig:ns-e32}~pav.).
 Skirtukai ir paieška & -- & „Aktyvios“ (numatytas) ir „Archyvuotos“; paieška pagal pavadinimą \\
 Sąrašas & -- & pavadinimas, etapų skaičius, bendra trukmė, aktuali versija, kada ir kas paskutinį kartą keitė, keliuose suplanuotuose užsiėmimuose naudojama \\
 „Nauja programa“, „Redaguoti“ & -- & atidaromas E-33 \\
-„Archyvuoti“ & programa nenaudojama suplanuotuose užsiėmimuose & patvirtinimas „Archyvuoti programą? Ji nebebus siūloma planuojant užsiėmimus, bet liks istorijoje.“; programa perkeliama į „Archyvuotos“ (FR-35) \\
-„Archyvuoti“ neaktyvus (PA-05, 1a) & programa naudojama suplanuotuose užsiėmimuose & užvedus pelę -- „Programa naudojama \textit{N} suplanuotuose užsiėmimuose. Pirmiausia pakeiskite arba atšaukite juos.“ \\
+„Archyvuoti“ & programa aktyvi & patvirtinimas „Archyvuoti programą? Ji nebebus siūloma planuojant naujus užsiėmimus. Jau suplanuoti užsiėmimai (\textit{N}) ją vykdys.“; programa perkeliama į „Archyvuotos“ (FR-35) \\
+„Šalinti“ (meniu „$\cdots$“) & -- & programa niekada nenaudota užsiėmime -- patvirtinimas „Ištrinti programą su visomis versijomis?“ ir ji ištrinama; naudota -- „Programa naudota užsiėmimuose, todėl bus archyvuota, o ne ištrinta.“ (PA-05, 1a) \\
 Archyvuota programa & -- & atidaroma tik peržiūrai \\
 Tuščia & programų nėra & „Programų dar nėra. Sukurkite pirmą programą.“ ir „Nauja programa“; paieška be rezultatų -- „Programų nerasta.“ \\
 \bottomrule
@@ -482,11 +487,13 @@ Išvados & taip & 1--2000 simbolių & „Įrašykite įvertinimo išvadas.“ \\
 \caption{E-36 elementai, veiksmai ir būsenos}\label{tab:ns-e36-veiksmai}\\
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
 Dalyvio duomenys & -- & el. paštas, telefonas, gimimo data, plaukimo lygis, tikslai, pastabos treneriui; tik skaitymui \\
+Jautrūs laukai & dalyvis neturi aktyvios rezervacijos trenerio užsiėmime & plaukimo lygio, tikslų ir pastabų vietoje -- „Matoma, kai dalyvis turi aktyvią rezervaciją jūsų užsiėmime.“ (NFR-09) \\
 Asmeninės programos & -- & šio trenerio sudarytos programos šiam dalyviui su būsena; paspaudus atidaromas E-38 \\
 Įvertinimai & -- & data ir išvados, naujausias viršuje \\
 Lankomumas mano užsiėmimuose & -- & tik šio trenerio vestų ar valdytų užsiėmimų įrašai ir suvestinė „\textit{N} iš \textit{M} (\textit{P}~\%)“ \\
 „Naujas įvertinimas“ & -- & langas su laukais „Data“ ir „Išvados“; išsaugojus įvertinimas atsiranda sąraše (FR-62) \\
 „Sudaryti programą“ & -- & atidaromas naujas E-38 su šiuo dalyviu \\
+„Naujas įvertinimas“ ir „Sudaryti programą“ nerodomi & dalyvis lankė tik virtualaus trenerio užsiėmimus & užrašas „Asmeninę programą galite sudaryti tik dalyviui, kuris lankė jūsų vedamą užsiėmimą.“ (PA-13, 1a) \\
 Neturi teisės (NFR-24) & dalyvis neturi ir neturėjo rezervacijos trenerio užsiėmime & bendroji taisyklė: „Puslapis nerastas arba neturite teisės jo matyti.“ \\
 Tušti blokai & -- & „Įvertinimų dar nėra.“; „Asmeninių programų nėra.“; „Šio dalyvio lankomumo jūsų užsiėmimuose dar nėra.“ \\
 \bottomrule
@@ -511,7 +518,7 @@ Trenerio sudarytų asmeninių programų sąrašas (\ref{fig:ns-e37}~pav.).
 \nsVeiksmaiGalva\endfirsthead\nsVeiksmaiGalva\endhead
 Filtras ir paieška & -- & būsena: „Galiojančios“ (numatyta), „Užbaigtos“, „Archyvuotos“, „Visos“; paieška pagal dalyvio vardą ar pavardę \\
 Sąrašas & -- & dalyvis, programa (nuoroda į E-38), būsena, pratimų skaičius, aktyvios namų užduotys (praėjus terminui -- „praėjęs terminas“), paskutinio pakeitimo data. Rodomos tik šio trenerio sudarytos programos (FR-70) \\
-„Nauja programa“ & -- & langas „Pasirinkite dalyvį“ su paieška tik tarp dalyvių, kurie turi ar turėjo rezervaciją trenerio užsiėmime (PA-13, 1a); pasirinkus atidaromas naujas E-38 \\
+„Nauja programa“ & -- & langas „Pasirinkite dalyvį“ su paieška tik tarp dalyvių, kurie turi ar turėjo rezervaciją trenerio vestame užsiėmime; virtualaus trenerio užsiėmimai neįskaičiuojami (PA-13, 1a); pasirinkus atidaromas naujas E-38 \\
 Tuščia & -- & „Galiojančių asmeninių programų nėra.“; „Pagal paiešką programų nerasta.“ \\
 \bottomrule
 \end{longtable}
@@ -534,7 +541,7 @@ programą mato E-15 (\ref{fig:ns-e38}~pav.).
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \caption{E-38 laukai}\label{tab:ns-e38-laukai}\\
 \nsLaukaiGalva\endfirsthead\nsLaukaiGalva\endhead
-Įvertinimas & taip & vienas iš dalyvio įvertinimų; numatytas naujausias. Jei įvertinimų nėra -- vietoje lauko „Pirmiausia įrašykite dalyvio įvertinimą.“ ir „Naujas įvertinimas“ (E-36 langas) & „Pasirinkite įvertinimą.“ \\
+Įvertinimas & taip & vienas iš šio trenerio įrašytų dalyvio įvertinimų, pagal kurį dar nesudaryta kita programa (vienas įvertinimas -- viena programa); numatytas naujausias. Jei tinkamų įvertinimų nėra -- vietoje lauko „Pirmiausia įrašykite dalyvio įvertinimą.“ ir „Naujas įvertinimas“ (E-36 langas) & „Pasirinkite įvertinimą.“; „Pagal šį įvertinimą programa jau sudaryta.“ \\
 Pavadinimas & taip & 1--100 simbolių & „Įveskite programos pavadinimą.“ \\
 Pasiruošimo rekomendacijos & ne & iki 2000 simbolių (FR-64) & „Tekstas per ilgas: daugiausia 2000 simbolių.“ \\
 Pratimai & taip & bent vienas, iš katalogo per E-35; eilė keičiama tempiant & „Pridėkite bent vieną pratimą.“ \\
