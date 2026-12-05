@@ -1260,7 +1260,7 @@ NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Eu
 \section{Šaltinių neatitikimai ir priimti sprendimai}\label{api:neatitikimai}
 \begingroup\small
 \begin{longtable}{@{}p{0.06\textwidth}p{0.42\textwidth}p{0.46\textwidth}@{}}
-\toprule\textbf{Nr.} & \textbf{Situacija šaltiniuose} & \textbf{Sprendimas šioje sąsajoje}\\\midrule\endhead
+\toprule\textbf{Nr.} & \textbf{Neatitikimai šaltiniuose} & \textbf{Sprendimas}\\\midrule\endhead
 N-1 & Vizija mini rinkodaros naudotoją; FR-06 apibrėžia tris vaidmenis; poreikių apraše reklama -- plėtinys 20. & Bazinėje API trys vaidmenys; rinkodaros vaidmuo ir reklama neįtraukti.\\
 N-2 & FR-75 reikalauja automatiškai prislopinti foninį garsą, kai treneris kalba; DFD nurodo, kad mikrofonas į siųstuvą patenka aplenkdamas sistemą, NFR-40 draudžia balso įrašus. & API balso neperduoda. Automatinį prislopinimą atlieka garso siųstuvas (S3) aparatūriškai; API suteikia rankinį \code{set\_volume} ir \code{mute\_instructions} (PA-15 alternatyva). Garso įrangos sąrašas -- diegimo dokumentuose (NFR-33).\\
 N-3 & FR-78: užimtumo ataskaitą generuoja administratorius ir treneris; PA-17 ir DFD 7: treneriui -- tik istorija ir lankomumas. & Treneriui leidžiama užimtumo ataskaita tik jo vestiems ar valdytiems užsiėmimams: tenkinamas FR-78 ir neatskleidžiami kitų trenerių duomenys.\\
