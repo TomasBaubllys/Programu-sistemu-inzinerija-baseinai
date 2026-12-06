@@ -415,9 +415,9 @@ PA-18 & Gauti priminimą apie užsiėmimą & L-02 \\
 projektuojama taip:
 \begin{itemize}
   \item \textbf{Trenerio ataskaitos.} Treneris mato tik savo vestų ar valdytų
-    užsiėmimų istoriją ir lankomumo ataskaitą; erdvių užimtumo ataskaitą mato tik
-    administratorius. Taip nustato PA-17 ir duomenų srautų procesų specifikacija;
-    FR-78 formuluotė bus su jomis suderinta.
+    užsiėmimų istoriją, lankomumo ir užimtumo ataskaitas; administratorius mato
+    visų užsiėmimų ir erdvių ataskaitas. Taip tenkinamas FR-78 ir neatskleidžiami
+    kitų trenerių duomenys (API sprendimas N-3).
   \item \textbf{Grotuvo ekranas.} Tai, ką rodo televizorius ar baseino ekranas
     (E-50--E-54), yra naudotojo sąsajos dalis. Grotuvo ryšys su kitais
     komponentais aprašomas architektūros skyriuje.
@@ -430,11 +430,8 @@ projektuojama taip:
     kompiuterį, valdymo pultas skirtas planšetei. Treneris dirba kompiuteriu, o
     telefone turi ekranus E-20, E-22, E-23 ir E-30 (\ref{tab:ns-grupes}~lentelė).
   \item \textbf{Priminimo laikas.} Priminimas (L-02) siunčiamas vieną kartą,
-    dieną prieš užsiėmimą, 12:00. Toks laikas pasirinktas, kad priminimą gautų
-    ir tie, kurie rezervavo vietą tos dienos rytą. Vienas priminimas atitinka
-    PA-18 ir esamą duomenų modelį (viena žyma „priminimas išsiųstas“).
-    NFR-23 dar nurodo 9:00, o FR-61 -- „likus 2 val.“; šie reikalavimai bus
-    suderinti su 12:00.
+    dieną prieš užsiėmimą, 9:00 Lietuvos laiku (NFR-23, FR-61). Vienas priminimas
+    atitinka PA-18 ir duomenų modelį (viena žyma „priminimas išsiųstas“).
 \end{itemize}
 
 % =====================================================================
