@@ -1,0 +1,303 @@
+% =====================================================================
+% Verslo taisyklės (sistemos projekto dalis „Sistemos elgsena“).
+% Įterpiama į skyrių, pvz.:  \chapter{System Behaviour}  \input{...verslo_taisykles}
+% Reikalingi paketai (jie jau yra Sistemos Projektas/main.tex):
+%   longtable, array, booktabs, amsmath (arba amssymb), fontenc T1.
+% Dokumentas nekeičia kitų failų ir nenaudoja \ref nuorodų į kitus failus.
+% =====================================================================
+
+% Pagalbinės komandos (providecommand: nesikerta su API skyriaus \code).
+\providecommand{\vtus}{\textunderscore\allowbreak}
+\providecommand{\vtk}[1]{{\ttfamily\let\_\vtus #1}}
+\providecommand{\vtgalva}{\toprule \textbf{ID} & \textbf{Taisyklė} & \textbf{Šaltinis} & \textbf{Sąsaja ir pažeidimo atvejis} \\ \midrule}
+
+\section{Verslo taisyklės}\label{sec:verslo-taisykles}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Šiame skyriuje surašyta, ką sistema leidžia ir ko neleidžia. Kiekviena taisyklė
+turi identifikatorių \textbf{VT-xx}, suformuluota kaip patikrinama sąlyga ir
+rezultatas, todėl pagal ją galima parašyti kodą ir testą. Stulpelyje
+„Šaltinis“ nurodyti reikalavimai (FR, NFR), panaudojimo atvejai (PA), duomenų
+srautų procesai (DFD), esybių gyvavimo ciklai ir ER; užrašas „API“ reiškia, kad
+reikšmę nustato API skyrius (šaltiniai jos nenurodo). Stulpelyje „Sąsaja“
+nurodytas ekranas (E-xx), kuriame taisyklė pasireiškia, ir klaida, kurią sistema
+grąžina ją pažeidus: kodas, HTTP būsena ir naudotojui rodomas pranešimas. Visas
+taisykles serveris tikrina iš naujo, net jei jas jau patikrino naršyklė.
+\par\endgroup
+
+\subsection{Sąvokos}
+
+\begin{itemize}
+  \item \textbf{Užsiėmimas prasidėjo} -- atėjo suplanuotas užsiėmimo pradžios laikas arba treneris pradėjo užsiėmimą.
+  \item \textbf{Aktyvi rezervacija} -- rezervacija, kurios būsena „aktyvi“;
+        tik ji užima vietą užsiėmime.
+  \item \textbf{Treneris valdo užsiėmimą} -- jį veda treneris arba tai virtualaus trenerio užsiėmimas (jį valdo bet kuris prisijungęs treneris).
+  \item \textbf{Būsimas trenerio užsiėmimas} -- trenerio užsiėmimas, kurio būsena „suplanuotas“, „vykdomas“, „pristabdytas“ arba „vykdomas be ryšio“.
+  \item \textbf{Užsiregistravęs dalyvis} -- dalyvis, turintis aktyvią arba užbaigtą šio užsiėmimo rezervaciją (taip pat gali būti priskirtas prasidėjus užsiėmimui).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Paskyros ir prieiga}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Paskyrų ir prieigos taisyklės}\label{tab:vt-paskyros}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-01 & Savarankiškai registruotis gali tik dalyvis. Trenerio ir administratoriaus paskyras sukuria tik administratorius. & FR-01, FR-07, PA-01, PA-02 & E-02 neturi vaidmens pasirinkimo. E-42: administratorius kuria paskyrą, naudotojui siunčiama nuoroda slaptažodžiui nustatyti. \\ \addlinespace[3pt]
+VT-02 & Vienas el.~paštas -- viena paskyra. El.~paštas turi būti teisingo formato ir unikalus; jeigu trūksta privalomų laukų -- paskyra nesukuriama. & FR-01, PA-01, DFD 1 & E-02: klaida po lauku. \vtk{409 EMAIL\_TAKEN} „Šis el. paštas jau naudojamas.“ \\ \addlinespace[3pt]
+VT-03 & Slaptažodis turi būti bent 8 simbolių ir nepriklausyti dažnai naudojamų slaptažodžių sąrašui. Taisyklė taikoma registruojantis, keičiant ir atkuriant slaptažodį bei administratoriui kuriant paskyrą. Slaptažodis saugomas tik kaip maiša. & NFR-01, NFR-03 & E-02, E-03, E-04. \vtk{400 WEAK\_PASSWORD} „Slaptažodis turi būti bent 8 simbolių ir negali būti dažnai naudojamas.“ \\ \addlinespace[3pt]
+VT-04 & Prisijungti gali tik aktyvi paskyra su teisingu el.~paštu ir slaptažodžiu. Deaktyvavus paskyrą, visos jos sesijos nutraukiamos iš karto. & FR-02, PA-01, DFD 1, API & E-01. \vtk{401 INVALID\_CREDENTIALS} „Neteisingas el. paštas arba slaptažodis.“ (nenurodoma, kuris laukas neteisingas). \vtk{403 ACCOUNT\_INACTIVE} „Paskyra neaktyvi.“ \\ \addlinespace[3pt]
+VT-05 & Po 5 nesėkmingų prisijungimų iš eilės paskyra užrakinama 15~min. Užrakinimo metu net teisingas slaptažodis atmetamas. Sėkmingas prisijungimas skaitiklį nunulina. & NFR-02 & E-01. \vtk{423 ACCOUNT\_LOCKED} „Per daug nesėkmingų bandymų. Bandykite po 15 min.“ \\ \addlinespace[3pt]
+VT-06 & Sesija baigiasi po 90~min neveiklumo. & NFR-02 & E-01 „Sesija baigėsi. Prisijunkite iš naujo.“; prisijungus grįžtama į tą patį ekraną. \vtk{401 SESSION\_EXPIRED}. \\ \addlinespace[3pt]
+VT-07 & Slaptažodžio atkūrimo nuoroda galioja 1~val. ir tik vieną kartą. Atsakymas į atkūrimo užklausą visada vienodas, kad neatskleistų, ar paskyra egzistuoja. Pasenus nuorodai ar ją panaudojus, slaptažodis nekeičiamas, o naudotojui siūloma pateikti naują užklausą. & FR-03, NFR-04 & E-03. \vtk{400 RESET\_TOKEN\_INVALID} „Nuoroda nebegalioja. Pateikite naują atkūrimo užklausą.“ \\ \addlinespace[3pt]
+VT-08 & Naudotojas keičia tik savo profilio duomenis. Vaidmenį ir paskyros būseną keičia tik administratorius. & FR-05, FR-08 & E-04: vaidmuo tik rodomas. Bandymas pakeisti kitą lauką -- \vtk{400 VALIDATION\_ERROR}. \\ \addlinespace[3pt]
+VT-09 & Dalyvis, treneris ir administratorius turi skirtingas funkcijų aibes. Neleistas veiksmas atmetamas serveryje, o ne tik paslepiamas sąsajoje. & FR-06, NFR-46 & \vtk{403 FORBIDDEN} „Neturite teisės atlikti šio veiksmo.“ Svetimam ar neegzistuojančiam įrašui -- „Puslapis nerastas arba neturite teisės jo matyti.“ \\ \addlinespace[3pt]
+VT-10 & Jautrūs dalyvio duomenys (plaukimo lygis, tikslai, pastabos treneriui) prieinami tik pačiam dalyviui, administratoriui ir treneriui, kurio valdomame užsiėmime dalyvis turi \emph{aktyvią} rezervaciją. Kitiems šie laukai negrąžinami. & NFR-09 & E-23, E-36--E-38: jautrių laukų nematyti, jei nėra aktyvios rezervacijos. \\ \addlinespace[3pt]
+VT-11 & Treneris mato tik savo vedamų ir virtualaus trenerio užsiėmimų dalyvius (sąrašą, paiešką, kortelę). Dalyvis mato tik savo rezervacijas, lankomumą ir programas. & FR-56--FR-58, NFR-24 & E-23 rodo tik tuos dalyvius. Svetimi duomenys -- \vtk{403}/\vtk{404}. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Paskyrų deaktyvavimas, ištrynimas ir duomenų saugojimas}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Deaktyvavimo, ištrynimo ir saugojimo taisyklės}\label{tab:vt-duomenys}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-12 & Administratorius negali deaktyvuoti savo paskyros ir keisti savo vaidmens. & API & E-42. Deaktyvavimas: \vtk{409 SELF\_ACTION\_FORBIDDEN} „Šio veiksmo negalima atlikti su savo paskyra.“ Vaidmens keitimas: \vtk{409 ROLE\_CHANGE\_BLOCKED}. \\ \addlinespace[3pt]
+VT-13 & Deaktyvuojant dalyvį, visos jo neprasidėjusių užsiėmimų aktyvios rezervacijos automatiškai atšaukiamos. Paskyros istorija neištrinama. & FR-09, PA-02, NFR-43 & E-42 patvirtinimo dialoge nurodoma, kiek rezervacijų bus atšaukta. \\ \addlinespace[3pt]
+VT-14 & Trenerio paskyrą galima deaktyvuoti tik tada, kai jis neturi būsimų užsiėmimų. Pirmiausia administratorius turi juos sutvarkyti. & FR-09, PA-02 & E-42. \vtk{409 COACH\_HAS\_FUTURE\_SESSIONS} „Trenerio deaktyvuoti negalima, kol jis turi būsimų užsiėmimų.“ (kartu pateikiamas užsiėmimų sąrašas). \\ \addlinespace[3pt]
+VT-15 & Vaidmens pakeisti negalima, jei treneris turi būsimų užsiėmimų arba dalyvis turi aktyvių rezervacijų neprasidėjusiems užsiėmimams. Pakeitus vaidmenį sukuriamas naujo vaidmens profilis, senasis lieka istorijai. & API, E-42 & \vtk{409 ROLE\_CHANGE\_BLOCKED} „Vaidmens pakeisti negalima: naudotojas turi būsimų užsiėmimų ar rezervacijų.“ \\ \addlinespace[3pt]
+VT-16 & Deaktyvuotą paskyrą iki ištrynimo administratorius gali vėl aktyvuoti. & PA-02, gyvavimo ciklai & E-42. \\ \addlinespace[3pt]
+VT-17 & Paskyra ir profilis ištrinami praėjus 3~mėn. po deaktyvavimo arba, dalyviui pateikus prašymą, per 14 dienų (prašymą įvykdo administratorius). Aktyvi paskyra pirmiausia deaktyvuojama pagal VT-13 ir VT-14. Ištrynimas negrįžtamas. Dalyvis taip pat gali gauti savo duomenų kopiją. & NFR-07, NFR-08 & \vtk{409 ERASURE\_ALREADY\_REQUESTED} „Prašymas ištrinti duomenis jau pateiktas.“ \\ \addlinespace[3pt]
+VT-18 & Ištrynus paskyrą, rezervacijų, lankomumo ir žurnalų įrašai neišmetami, o anonimizuojami taip, kad ataskaitų skaičiai nepasikeistų. Rezervacijos ir lankomumo įrašai neištrinami ir atšaukus užsiėmimą ar deaktyvavus paskyrą. & NFR-05, NFR-08, NFR-43 & E-24 rodo tuos pačius skaičius prieš ir po anonimizavimo. \\ \addlinespace[3pt]
+VT-19 & Saugojimo terminai: rezervacijų ir lankomumo įrašai -- 3 metai nuo užsiėmimo datos, po to anonimizuojami; asmeninės programos ir įvertinimai -- 3~mėn. po užbaigimo ar archyvavimo, po to ištrinami; administratoriaus veiksmų su paskyromis žurnalas -- bent 3 metai; klaidų žurnalas ir atsarginės kopijos -- 90 dienų. & NFR-05, NFR-07, NFR-42, NFR-49, NFR-53 & Vykdoma automatiškai (fono darbas), sąsajoje nematoma. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Sporto erdvės ir įranga}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Sporto erdvių ir įrangos taisyklės}\label{tab:vt-erdves}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-20 & Sporto erdvę galima pašalinti tik tada, kai joje nėra jokių užsiėmimų (įskaitant praėjusius ir atšauktus) ir jai nepriskirta įranga. & FR-15, PA-03, DFD 1 & E-43--E-45 parodo priklausomybių sąrašą. \vtk{409 SPACE\_HAS\_DEPENDENCIES} „Erdvės pašalinti negalima: joje yra užsiėmimų arba įrangos.“ \\ \addlinespace[3pt]
+VT-21 & Erdvės vietų skaičius yra nuo 1 iki 200 ir negali būti mažesnis už didžiausią joje suplanuoto užsiėmimo vietų skaičių. Erdvės pavadinimas unikalus. & E-44, API & \vtk{409 CAPACITY\_BELOW\_SESSIONS} „Erdvėje suplanuoti užsiėmimai turi daugiau vietų nei yra erdvėje.“ \vtk{409 NAME\_TAKEN} „Toks pavadinimas jau naudojamas.“ \\ \addlinespace[3pt]
+VT-22 & Erdvėje gali būti ne daugiau kaip vienas grotuvas. Bazinėje versijoje yra vienas centras su dviem erdvėmis (baseinu ir sale), kiekviena su savo grotuvu. & NFR-10, NFR-16 & E-45. \vtk{409 PLAYER\_ALREADY\_ASSIGNED} „Šioje erdvėje grotuvas jau užregistruotas.“ \\ \addlinespace[3pt]
+VT-23 & Įrenginio būseną galima keisti tik leidžiamais perėjimais: „naudojamas“ $\leftrightarrow$ „taisomas“ ir „naudojamas“ $\leftrightarrow$ „grąžintas“. Registraciją galima pašalinti iš bet kurios būsenos, bet grotuvo užsiėmimo metu šalinti negalima. Prie serverio jungiasi tik „naudojamas“ grotuvas. & FR-19, gyvavimo ciklai, E-43--E-45 & E-45. \vtk{409 INVALID\_STATUS\_TRANSITION} „Tokio būsenos pakeitimo atlikti negalima.“ \vtk{403 DEVICE\_NOT\_IN\_USE}. \\ \addlinespace[3pt]
+VT-24 & Erdvės vaizdo ir garso profilis taikomas užsiėmimams, kuriuose atitinkami nustatymai nenurodyti. Profilio pakeitimas taikomas tik vėliau kuriamiems užsiėmimams. & PA-06, DFD 3, API & E-21: nenurodyti nustatymai užpildomi iš erdvės profilio. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Pratimai, mokomoji medžiaga ir užsiėmimų programos}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Turinio ir programų taisyklės}\label{tab:vt-turinys}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-25 & Mokomąją medžiagą įkelia, keičia ir šalina tik administratorius. Treneris failų neįkelia, jis tik renkasi katalogo pratimus. & FR-20, PA-04 & E-46 prieinamas administratoriui. \\ \addlinespace[3pt]
+VT-26 & Vaizdo medžiaga ne didesnė kaip 1920$\times$1080 (Full HD); didesnės raiškos failas atmetamas, nurodant priežastį. Leidžiami MP4, MP3 ir M4A failai iki 2~GB, failo tipas turi atitikti pasirinktą (vaizdas ar garsas). & NFR-13, DFD 2, E-46 & E-46. \vtk{400 MEDIA\_RESOLUTION\_TOO\_HIGH} „Vaizdo raiška didesnė nei 1920$\times$1080. Įkelkite Full HD failą.“ Taip pat \vtk{413}, \vtk{415}, \vtk{400 MEDIA\_TYPE\_MISMATCH}. \\ \addlinespace[3pt]
+VT-27 & Be šaltinio ar licencijos nurodymo medžiagos įkelti negalima. & NFR-12 & E-46. \vtk{400 MEDIA\_SOURCE\_REQUIRED} „Nurodykite medžiagos šaltinį arba licenciją.“ \\ \addlinespace[3pt]
+VT-28 & Medžiagos negalima pašalinti, jei ji naudojama pratime ar programos etape. & FR-23, PA-04, DFD 2 & \vtk{409 MEDIA\_IN\_USE} „Medžiaga naudojama pratimuose ar programose, todėl jos pašalinti negalima.“ \\ \addlinespace[3pt]
+VT-29 & Pratimo negalima pašalinti, jei jis naudojamas programos etape, asmeninėje programoje ar namų užduotyje. Pratimas turi privalomą demonstracijos medžiagą ir unikalų pavadinimą. & FR-26, DFD 2, ER, E-48 & E-48. \vtk{409 EXERCISE\_IN\_USE} „Pratimas naudojamas programose ar užduotyse, todėl jo pašalinti negalima.“ \vtk{409 NAME\_TAKEN}. \\ \addlinespace[3pt]
+VT-30 & Užsiėmimo programas kuria ir keičia treneris; administratorius jas tik peržiūri. Kiekvienas išsaugojimas sukuria naują versiją, o ankstesnė lieka istorijoje su autoriumi. Programa turi tik vieną aktualią versiją. & FR-28, FR-33, FR-34, API & E-33, E-34. \\ \addlinespace[3pt]
+VT-31 & Kiekvieno etapo trukmė yra nuo 1 iki 60 min; programos trukmė yra etapų suma ir atskiros ribos neturi. & FR-30--FR-32, DFD 2, E-33 & E-33. \vtk{400 STAGE\_ORDER\_INVALID} „Etapų eilės numeriai turi būti 1, 2, 3\ldots{} be pasikartojimų.“ \\ \addlinespace[3pt]
+VT-32 & Naudotos užsiėmimuose programos ištrinti negalima: ji archyvuojama. Nenaudotą programą galima ištrinti. Archyvuota programa nesiūloma naujiems užsiėmimams. & FR-35, DFD 2, gyvavimo ciklai & E-32--E-34. \vtk{409 PROGRAM\_ARCHIVED} „Programa archyvuota.“ \\ \addlinespace[3pt]
+VT-33 & Sukūrus naują programos versiją, visiems tos programos suplanuotiems užsiėmimams priskiriama naujoji versija, o turinys grotuvui rengiamas iš naujo. Jau pradėto užsiėmimo versija nekeičiama. & DFD 3, DFD 6.1, ER & Grotuvui išsiunčiamas pranešimas, kad turinys pasenęs. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Užsiėmimų planavimas}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Planavimo taisyklės}\label{tab:vt-planavimas}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-34 & Užsiėmimą su treneriu planuoja treneris (tik sau) arba administratorius (pasirenka trenerį). Virtualaus trenerio užsiėmimą planuoja tik administratorius; toks užsiėmimas neturi priskirto trenerio. & FR-36--FR-38, PA-06, PA-07 & E-21: trenerio laukas tik administratoriui. Treneris bandydamas planuoti virtualų gauna \vtk{403 FORBIDDEN}. \\ \addlinespace[3pt]
+VT-35 & Užsiėmimas turi turėti pavadinimą (1--100 simbolių), tipą (individualus ar grupinis), datą ir pradžią ateityje (15~min žingsniu), trukmę 15--180~min, erdvę ir neužarchyvuotą programą. & FR-36, FR-37, E-21 & E-21: klaida po lauku. \vtk{400 START\_IN\_PAST} „Užsiėmimo pradžia turi būti ateityje.“ \\ \addlinespace[3pt]
+VT-36 & Individualiame užsiėmime visada yra 1 vieta. Grupiniame vietų skaičius yra nuo 1 iki erdvės vietų skaičiaus. & FR-37, PA-06, E-21 & \vtk{400 CAPACITY\_EXCEEDS\_SPACE} „Vietų skaičius viršija sporto erdvės vietų skaičių.“ \\ \addlinespace[3pt]
+VT-37 & Trenerio užsiėmimai negali persidengti laiku (neatšaukti ir „neįvykę“). Sutapimas atmetamas, nurodant konfliktuojantį užsiėmimą. & FR-36, FR-37, PA-06 & E-21: juosta su konfliktuojančiu užsiėmimu. \vtk{409 COACH\_TIME\_CONFLICT} „Treneris tuo metu jau veda kitą užsiėmimą.“ \\ \addlinespace[3pt]
+VT-38 & Toje pačioje erdvėje negali vykti du užsiėmimai tuo pačiu metu, nes erdvėje yra vienas grotuvas. & API, NFR-10, NFR-16 & \vtk{409 SPACE\_TIME\_CONFLICT} „Erdvė tuo metu jau užimta kito užsiėmimo.“ \\ \addlinespace[3pt]
+VT-39 & Užsiėmimą keisti ar atšaukti galima tik tol, kol jis „suplanuotas“ ir dar neprasidėjo. Vykdomo užsiėmimo atšaukti negalima, jį galima tik užbaigti. & FR-39, FR-41, PA-08, DFD 3 & E-21, E-22. \vtk{409 SESSION\_NOT\_EDITABLE} „Užsiėmimas jau prasidėjo arba atšauktas, jo keisti negalima.“ \\ \addlinespace[3pt]
+VT-40 & Keičiant užsiėmimą, naujas vietų skaičius negali būti mažesnis už aktyvių rezervacijų skaičių. & PA-08, DFD 3 & \vtk{409 CAPACITY\_BELOW\_RESERVATIONS} „Vietų negali būti mažiau nei jau užregistruotų dalyvių.“ \\ \addlinespace[3pt]
+VT-41 & Pakeitus užsiėmimo pavadinimą, pradžią, trukmę ar erdvę, kiekvienam dalyviui su aktyvia rezervacija išsiunčiamas laiškas apie pakeitimą. Po bet kurio pakeitimo turinys grotuvui rengiamas iš naujo. & FR-40, PA-08, DFD 3 & E-21: jei yra rezervacijų, prašoma patvirtinti. \\ \addlinespace[3pt]
+VT-42 & Atšaukus užsiėmimą, jis tampa „atšauktas“, visos jo aktyvios rezervacijos atšaukiamos, o dalyviams išsiunčiami pranešimai. Rezervacijos lieka istorijoje. & FR-41, PA-08, NFR-43 & E-22: atšaukimo patvirtinimo dialogas. \\ \addlinespace[3pt]
+VT-43 & Jei suplanuotas užsiėmimas iki suplanuotos pabaigos nebuvo pradėtas, jis tampa „neįvykęs“. Jo aktyvios rezervacijos užbaigiamos, o lankomumą treneris vis tiek gali pažymėti. & gyvavimo ciklai, DFD 3, PA-12 & Automatinis perėjimas (kas minutę). Užsiėmimas lieka istorijoje ir ataskaitose. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Rezervacijos ir dalyvių priskyrimas}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Rezervacijų taisyklės}\label{tab:vt-rezervacijos}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-44 & Savarankiškai vietą rezervuoja tik dalyvis su aktyvia paskyra. Treneris ir administratorius dalyvius tik priskiria (VT-50). & FR-51, PA-09, DFD 4.2 & E-11. \vtk{403 ACCOUNT\_INACTIVE} „Paskyra neaktyvi.“ \\ \addlinespace[3pt]
+VT-45 & Rezervuoti galima tik suplanuotą, neprasidėjusį ir neatšauktą užsiėmimą. Dalyvio tvarkaraštyje rodomi tik būsimi neatšaukti užsiėmimai. & FR-50, FR-51, PA-09, DFD 4.2 & E-10, E-11. \vtk{409 SESSION\_STARTED\_OR\_CANCELLED} „Užsiėmimas prasidėjo arba atšauktas.“ \\ \addlinespace[3pt]
+VT-46 & Dalyvis viename užsiėmime gali turėti ne daugiau kaip vieną aktyvią rezervaciją. Pakartojus užklausą, sistema parodo esamą rezervaciją ir naujos nekuria. & PA-09, DFD 4.2, ER & E-11: „Rezervuoti“ neaktyvus, jei dalyvis jau užsiregistravęs. \\ \addlinespace[3pt]
+VT-47 & Aktyvių rezervacijų skaičius niekada neviršija vietų skaičiaus (individualioje pamokoje -- 1). Laisvų vietų patikra ir rezervacijos įrašymas yra vienas nedalomas veiksmas: kai paskutinę vietą vienu metu bando užimti keli dalyviai, ją gauna tik vienas. & FR-51, NFR-25, DFD 4.2 & E-11 neaktyvus „Vietų nėra“. \vtk{409 NO\_FREE\_SEATS} „Laisvų vietų nebėra.“ \\ \addlinespace[3pt]
+VT-48 & Laisvų vietų skaičius = vietų skaičius $-$ aktyvių rezervacijų skaičius. Jis apskaičiuojamas kiekvienos užklausos metu. & FR-50, DFD 4.1 & E-10, E-11. \\ \addlinespace[3pt]
+VT-49 & Dalyvis gali atšaukti tik savo aktyvią rezervaciją ir tik iki užsiėmimo pradžios. Atšaukta rezervacija lieka istorijoje, vieta atlaisvinama. Kitų terminų (pvz., minimalaus laiko iki pradžios) šaltiniai nenustato. & FR-52, PA-10, DFD 4.3 & E-12: patvirtinimo dialogas. \vtk{409 CANCEL\_TOO\_LATE} „Užsiėmimas jau prasidėjo, rezervacijos atšaukti nebegalima.“ \vtk{409 RESERVATION\_NOT\_ACTIVE} „Rezervacija jau atšaukta arba pašalinta.“ \\ \addlinespace[3pt]
+VT-50 & Treneris (savo ir virtualaus trenerio užsiėmimuose) ar administratorius (visuose) gali priskirti dalyvį pagal el.~paštą tik tada, kai paskyra rasta ir aktyvi, užsiėmimas nėra atšauktas, užbaigtas ar neįvykęs, yra laisvų vietų ir dalyvis dar neturi aktyvios šio užsiėmimo rezervacijos. Individualiam užsiėmimui galima priskirti tik vieną dalyvį. Priskirti galima ir prasidėjus užsiėmimui (dalyvis atėjo be rezervacijos). & FR-54, PA-11, DFD 4.4 & E-23. \vtk{404 PARTICIPANT\_NOT\_FOUND} „Dalyvis su tokiu el. paštu nerastas.“ \vtk{409 ALREADY\_REGISTERED} „Dalyvis jau užsiregistravęs į šį užsiėmimą.“ Taip pat \vtk{ACCOUNT\_INACTIVE}, \vtk{NO\_FREE\_SEATS}, \vtk{409 SESSION\_CLOSED} „Užsiėmimas atšauktas, užbaigtas arba neįvykęs.“ \\ \addlinespace[3pt]
+VT-51 & Dalyvį pašalinti galima tik pagal aktyvią rezervaciją ir tol, kol užsiėmimas nėra atšauktas, užbaigtas ar neįvykęs. Rezervacija tampa „pašalinta“, įrašoma, kas ir kada pašalino, vieta atlaisvinama. Kiekvienas atšaukimas ar pašalinimas fiksuoja veiksmą atlikusį asmenį ir laiką. & FR-55, PA-11, NFR-26 & E-23. \vtk{409 RESERVATION\_NOT\_ACTIVE}, \vtk{409 SESSION\_CLOSED}. \\ \addlinespace[3pt]
+VT-52 & Pasibaigus užsiėmimui (ar jam tapus „neįvykusiu“) aktyvi rezervacija tampa „užbaigta“ ir lieka istorijoje. „Užbaigta“ nereiškia, kad dalyvis dalyvavo. & gyvavimo ciklai, PA analizė & E-12, E-13. \\ \addlinespace[3pt]
+VT-53 & Priminimas el.~paštu siunčiamas kiekvienai rytdienos aktyviai rezervacijai kasdien 9:00 Lietuvos laiku. Rezervacijai, sukurtai po 9:00, atšauktai rezervacijai ir atšauktam užsiėmimui priminimas nesiunčiamas. Tas pats laiškas nesiunčiamas dukart. Nepavykus -- iki 3 pakartojimų per 2~val. Laiške nėra reklamos. & NFR-23, NFR-27, NFR-29, PA-18, DFD 4.7 & Fono darbas, ekrano nėra. Po paskutinio nepavykusio bandymo klaida įrašoma į žurnalą. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Lankomumas}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Lankomumo taisyklės}\label{tab:vt-lankomumas}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-54 & Lankomumą žymi ir taiso tik užsiėmimą valdantis treneris (savo arba virtualaus trenerio užsiėmime). Administratorius lankomumo nežymi. & FR-59, PA-12 & E-23: administratoriui lankomumo stulpelio nėra. \vtk{403 FORBIDDEN}. \\ \addlinespace[3pt]
+VT-55 & Lankomumą galima žymėti tik užsiėmimui, kuris prasidėjo ir nėra atšauktas. Tai taikoma ir „neįvykusiam“ užsiėmimui, jei jo pradžios laikas atėjo. & FR-59, DFD 4.5, gyvavimo ciklai & \vtk{409 ATTENDANCE\_NOT\_ALLOWED} „Lankomumą galima žymėti tik prasidėjusiam ir neatšauktam užsiėmimui.“ \\ \addlinespace[3pt]
+VT-56 & Žymimi tik užsiregistravę dalyviai: kiekvienam pasirenkama „dalyvavo“ arba „nedalyvavo“. Prieš pradžią atšauktos rezervacijos dalyvio pažymėti negalima. & FR-59, DFD 4.5, API & E-23. \vtk{409 RESERVATION\_NOT\_MARKABLE} „Šio dalyvio lankomumo pažymėti negalima.“ \\ \addlinespace[3pt]
+VT-57 & Kol žyma neįrašyta, lankomumas yra „nepažymėtas“; tai nereiškia „nedalyvavo“. Žymą galima taisyti. Išsaugoma, kas ir kada ją pažymėjo bei pataisė. & FR-59, NFR-26, DFD 4.5 & E-13: „Nepažymėta“. \\ \addlinespace[3pt]
+VT-58 & Dalyvis, atėjęs be rezervacijos, priskiriamas pagal VT-50 ir pažymimas kaip kiti. Jis įskaičiuojamas į užsiregistravusius. & PA-12, DFD 7 & E-23. \\ \addlinespace[3pt]
+VT-59 & Dalyvis mato tik savo lankomumo istoriją, treneris -- savo užsiėmimų dalyvių. & FR-60, NFR-24 & E-13. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Užsiėmimo vykdymas}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Vykdymo taisyklės}\label{tab:vt-vykdymas}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-60 & Užsiėmimą pradeda ir valdo jį vedantis treneris; virtualaus trenerio užsiėmimą -- bet kuris prisijungęs treneris. Administratorius vykdymą tik stebi. & FR-42, FR-49, PA-15, API & E-31. Administratoriui komandų nėra; \vtk{403 FORBIDDEN}. \\ \addlinespace[3pt]
+
+VT-61 & Treneris gali pradėti užsiėmimą tik tada, kai tenkinamos \emph{visos} trys sąlygos: (1)~užsiėmimo turinys jau atsisiųstas į grotuvą (sistema jį paruošia pati, ne vėliau kaip likus 10~min iki pradžios); (2)~grotuvas prisijungęs prie serverio; (3)~dabar yra ne daugiau nei 15~min iki užsiėmimo pradžios ir užsiėmimas dar nesibaigė. Jei nors viena sąlyga netenkinama, mygtukas „Pradėti“ neveikia ir parodoma priežastis. & FR-42, NFR-18, API & E-30, E-31: „Pradėti“ neaktyvus su priežastimi. \vtk{409 CONTENT\_NOT\_READY} „Turinys dar neatsisiųstas į grotuvą.“ \vtk{409 START\_WINDOW\_CLOSED} „Užsiėmimą galima pradėti nuo 15 min iki pradžios iki suplanuotos pabaigos.“ \vtk{503 PLAYER\_NO\_RESPONSE}. \\ \addlinespace[3pt]
+
+VT-62 & Komandos leidžiamos pagal užsiėmimo būseną (\ref{tab:vt-komandos}~lentelė). Kitoje būsenoje komanda atmetama. & DFD 6.2, gyvavimo ciklai & \vtk{409 COMMAND\_NOT\_ALLOWED} „Ši komanda dabartinėje užsiėmimo būsenoje negalima.“ \\ \addlinespace[3pt]
+VT-63 & Etapą praleisti galima tik jei yra kitas etapas. Likusį etapo laiką galima keisti tik taip, kad liktų nuo 1~s iki 2~val. & FR-46, FR-47, API & E-31: trukmė keičiama $\pm$1~min. \vtk{409 NO\_NEXT\_STAGE} „Tai paskutinis etapas. Norėdami baigti, spauskite „Baigti“.“ \vtk{400 DURATION\_OUT\_OF\_RANGE}. \\ \addlinespace[3pt]
+VT-64 & Kai vienu metu gaunamos dvi komandos, vykdoma tik pirmoji. Antroji gauna pranešimą, o pultas atnaujinamas. Grotuvas turi priimti komandą per 3~s; kitaip būsena nekinta (išskyrus „užbaigti“). & FR-48, NFR-14, API & \vtk{409 STATE\_VERSION\_CONFLICT} „Užsiėmimo būsena pasikeitė. Pultas atnaujintas, pakartokite veiksmą.“ \vtk{503 PLAYER\_NO\_RESPONSE} „Grotuvas neatsako. Patikrinkite grotuvo ryšį.“ \\ \addlinespace[3pt]
+VT-65 & Jei grotuvo signalas (siunčiamas kas 3~s) negaunamas 15~s, užsiėmimas tampa „vykdomas be ryšio“. Grotuvas užbaigia pradėtą etapą iš vietinės talpyklos ir naujo nepradeda. Sutrikimas įrašomas į žurnalą, o budintis darbuotojas per 5~s gauna pranešimą. & FR-73, NFR-17, PA-15, PA-16 & K-01 juosta administratoriaus ekranuose; E-53 grotuvo ekrane. \\ \addlinespace[3pt]
+VT-66 & Atsiradus ryšiui užsiėmimas savaime netęsiamas: jis laukia trenerio komandos „Tęsti“, naujas etapas nepradedamas. Užbaigti užsiėmimą treneris gali bet kada, net neturint ryšio. Jei visi etapai jau baigti, galima tik užbaigti. & NFR-17, PA-16, gyvavimo ciklai & E-31. \vtk{409 PROGRAM\_FINISHED} „Visi programos etapai baigti. Užbaikite užsiėmimą.“ \\ \addlinespace[3pt]
+VT-67 & Užsiėmimas tampa „užbaigtas“, kai treneris jį užbaigia arba pasibaigia paskutinis etapas. Aktyvios rezervacijos tampa „užbaigtos“. Faktinė eiga (etapų pradžia ir pabaiga, komandos ir jas davę treneriai) išsaugoma istorijoje. & FR-43, FR-76, DFD 6.2, DFD 6.6 & E-49. \\ \addlinespace[3pt]
+VT-68 & Trenerio balsas perduodamas tiesiogiai ir neįrašomas. & NFR-40 & -- \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Komandos, leidžiamos kiekvienoje užsiėmimo būsenoje}\label{tab:vt-komandos}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}*{5}{>{\centering\arraybackslash}p{1.95cm}}@{}}
+\toprule
+\textbf{Komanda} & \scriptsize\textbf{Suplanuotas} & \scriptsize\textbf{Vykdomas} & \scriptsize\textbf{Pristabdytas} & \scriptsize\textbf{Vykdomas be ryšio} & \scriptsize\textbf{Laukiama tęsinio} \\
+\midrule
+Pradėti (VT-61) & taip & -- & -- & -- & -- \\
+Pristabdyti & -- & taip & -- & -- & -- \\
+Tęsti & -- & -- & taip & -- & taip \\
+Praleisti etapą, pereiti prie etapo, keisti etapo trukmę & -- & taip & -- & -- & -- \\
+Keisti garsumą, nutildyti ar įjungti instrukcijas & -- & taip & taip & -- & -- \\
+Užbaigti & -- & taip & taip & taip & taip \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Šaltiniai: DFD 6.2, gyvavimo ciklų būsenų diagrama, API skyrius. Be ryšio (nutrūkus signalui) leidžiama tik užbaigti.}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Asmeninės programos}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Asmeninių programų taisyklės}\label{tab:vt-asmenines}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-69 & Įvertinimą ir asmeninę programą treneris gali sudaryti tik dalyviui, kuris turi ar turėjo (bet kokios būsenos) rezervaciją užsiėmime, kurį veda šis treneris. Virtualaus trenerio užsiėmimai neįskaičiuojami. & FR-62, FR-63, PA-13, DFD 5 & E-36--E-38. \vtk{403 NO\_COACH\_RELATION} „Dalyvis neturi ir neturėjo rezervacijos jūsų vedamame užsiėmime.“ \\ \addlinespace[3pt]
+VT-70 & Iš vieno įvertinimo sudaroma ne daugiau kaip viena asmeninė programa. Įvertinimas nekeičiamas; pakartotinai įvertinus dalyvį, įrašomas naujas įvertinimas. & DFD 5, gyvavimo ciklai & E-38 siūlo tik įvertinimus be programos. \vtk{409 ASSESSMENT\_ALREADY\_USED} „Pagal šį įvertinimą programa jau sudaryta.“ \\ \addlinespace[3pt]
+VT-71 & Asmeninę programą ir jos namų užduotis keičia tik ją sudaręs treneris, kol programa „galiojanti“. Užbaigta ar archyvuota programa nekeičiama. Namų užduoties terminas negali būti praeityje. & FR-66--FR-69, PA-13, E-38 & E-38. \vtk{409 PERSONAL\_PROGRAM\_CLOSED} „Programa užbaigta arba archyvuota, jos keisti negalima.“ \\ \addlinespace[3pt]
+VT-72 & Pakeitus galiojančią programą ar jos užduotis, dalyviui išsiunčiamas pranešimas, o dalyvis iškart mato naujausią versiją. & FR-66, FR-67, DFD 5 & E-15. \\ \addlinespace[3pt]
+VT-73 & Užbaigta ar archyvuota programa dalyviui nebepateikiama kaip aktuali, bet lieka istorijoje. & FR-68, DFD 5 & E-14, E-15. \\ \addlinespace[3pt]
+VT-74 & Dalyvis mato tik savo asmenines programas ir namų užduotis, treneris -- tik savo sudarytas. Pratimų demonstracijas dalyvis mato tik savo programų pratimams. & FR-70, FR-71, PA-14, API & E-14, E-15. Svetima programa -- \vtk{403}/\vtk{404}. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Istorija ir ataskaitos}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Istorijos ir ataskaitų taisyklės}\label{tab:vt-ataskaitos}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-75 & Treneris mato tik savo vestų ar valdytų (įskaitant virtualaus trenerio) užsiėmimų istoriją ir ataskaitas; administratorius -- visų. Užimtumo ataskaita treneriui taip pat apima tik jo užsiėmimus. & FR-77, FR-78, PA-17, DFD 7, API & E-24. \\ \addlinespace[3pt]
+VT-76 & Ataskaitoje atrenkami užbaigti, neįvykę ir atšaukti užsiėmimai. Lankomumo procentas = dalyvavę / užsiregistravę $\times$ 100. Užsiregistravę -- rezervacijos, aktyvios užsiėmimo pradžioje ir sukurtos jau prasidėjus užsiėmimui. Nepažymėti dalyviai rodomi atskirai, atšaukto užsiėmimo procentas neskaičiuojamas. & FR-77, PA-17, DFD 7 & E-24. \\ \addlinespace[3pt]
+VT-77 & Vietų užimtumas = aktyvios rezervacijos / vietų skaičių suma $\times$ 100. Atšaukti užsiėmimai į procentą neįskaičiuojami, jų skaičius nurodomas atskirai. & FR-78, PA-17, DFD 7 & E-24. \\ \addlinespace[3pt]
+VT-78 & Ataskaitos laikotarpis: „nuo“ ne vėliau už „iki“, ne ilgesnis kaip 12~mėn. Ataskaita sudaroma per 10~s. & E-24, NFR-41 & \vtk{400 PERIOD\_INVALID} „Neteisingas laikotarpis (ne ilgesnis kaip metai).“ \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Bendrosios taisyklės}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\caption{Visoms funkcijoms taikomos taisyklės}\label{tab:vt-bendros}\\
+\vtgalva \endfirsthead
+\vtgalva \endhead
+VT-79 & Visi laikai ir sąvoka „rytoj“ skaičiuojami pagal Lietuvos laiko juostą, teisingai per vasaros ir žiemos laiko perėjimą. & NFR-55 & Rodoma Lietuvos laiku visuose ekranuose. \\ \addlinespace[3pt]
+VT-80 & Klaidų ir būsenų pranešimai rodomi lietuvių kalba, nurodo, ką daryti ir neturi techninių kodų. Sėkmė rodoma tik gavus serverio patvirtinimą. Gavus \vtk{409}, sąsaja iš naujo nuskaito įrašą ir parodo faktinę būseną. & NFR-50, NFR-54, PA-09 & Visi ekranai. \\ \addlinespace[3pt]
+VT-81 & Negrįžtami veiksmai (atšaukimas, šalinimas, deaktyvavimas, užbaigimas) visada patvirtinami dialogu, kuriame nurodoma, kas nutiks. & Sąsajos bendrosios taisyklės & Dialogas prieš siunčiant užklausą. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------------
+\subsection{Šaltinių neatitikimai ir sprendimai, kurių reikia}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Rašant taisykles rasti neatitikimai tarp dokumentų ir atvejai, kurių šaltiniai
+nenustato. Pagal projekto baigtumo kriterijų trūkstamą sprendimą reikia įrašyti
+į projektą, todėl jie surašyti čia. Taisyklėse taikyta tai, kas nurodyta
+stulpelyje „Taikyta arba siūlymas“.
+\par\endgroup
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{6.9cm}@{}}
+\caption{Neatitikimai ir atviri klausimai}\label{tab:vt-neatitikimai}\\
+\toprule \textbf{Nr.} & \textbf{Kas rasta} & \textbf{Taikyta arba siūlymas} \\ \midrule \endfirsthead
+\toprule \textbf{Nr.} & \textbf{Kas rasta} & \textbf{Taikyta arba siūlymas} \\ \midrule \endhead
+N-1 & FR-61 pavyzdys sako „likus 2 val. iki pradžios“, o NFR-23, PA-18 ir DFD 4.7 -- kasdien 9:00 dieną prieš užsiėmimą. & Taikyta NFR-23 (VT-53). Siūloma pataisyti FR-61 formuluotę. \\ \addlinespace[3pt]
+N-2 & E-04 aprašas sako, kad el.~paštas „tik rodomas“, o API leidžia jį keisti (\vtk{PATCH /me}). & VT-08 el.~pašto nemini. Reikia nuspręsti; jei keičiamas, galioja VT-02 (unikalumas). \\ \addlinespace[3pt]
+N-3 & Laiškų numeriai skiriasi: sąsajos aprašuose L-03 (pakeitimas) ir L-04 (atšaukimas), API -- L-2 ir L-3; priminimas sąsajoje L-02, API -- L-4. & Taisyklėse numeriai nenaudojami. Siūloma suvienodinti numeraciją. \\ \addlinespace[3pt]
+N-4 & E-24 sako, kad užimtumo ataskaita tik administratoriui, o FR-78 ir API -- ir treneriui (savo užsiėmimams). & Taikyta FR-78 ir API (VT-75). Reikia pataisyti E-24 aprašą. \\ \addlinespace[3pt]
+N-5 & E-36--E-38 aprašas sako, kad programą galima sudaryti dalyviui, „lankiusiam“ trenerio užsiėmimą, o PA-13 ir DFD 5 -- turėjusiam bet kokios būsenos rezervaciją. & Taikyta PA-13 ir DFD 5 (VT-69). Reikia suvienodinti formuluotę. \\ \addlinespace[3pt]
+N-6 & Šaltiniai nenurodo, ar dalyvis gali turėti rezervacijas dviem vienu metu vykstantiems užsiėmimams. Draudimo nėra. & Siūlymas: palikti leidžiamą, jei komanda nenori draudimo. Jei drausti -- pridėti taisyklę ir klaidos kodą. \\ \addlinespace[3pt]
+N-7 & Nenustatyta, kiek iš anksto galima rezervuoti ir kiek aktyvių rezervacijų gali turėti vienas dalyvis. & Siūlymas: ribų nenustatyti (taikoma tik vietų riba). Jei reikia -- sprendimą įrašyti čia. \\ \addlinespace[3pt]
+N-8 & Atšaukti rezervaciją galima iki pat užsiėmimo pradžios, minimalaus laiko (pvz., 2~val.) šaltiniai nenustato. & Taikyta VT-49 (be papildomo termino). Jei užsakovas nori termino, keisti FR-52 ir PA-10. \\ \addlinespace[3pt]
+N-9 & PA-02 sako, kad trenerio užsiėmimai turi būti „sutvarkyti“ prieš deaktyvuojant, bet FR-39 trenerio keitimo neįvardija. & Siūlymas: aprašyti, ar administratorius gali pakeisti užsiėmimo trenerį, ar tik atšaukti užsiėmimą. \\
+N-10 & Etapo trukmė nesutampa: sąsajos aprašas (E-33) leidžia 1--60~min, o API skyriuje etapo \vtk{durationSeconds} leidžiamas 1--7200~s (iki 2~val.). Serveris priimtų ilgesnį etapą, nei leidžia sąsaja. & Taikyta E-33 riba (VT-31): kiekvieno etapo trukmė 1--60~min. Siūloma API pakeisti į 1--3600~s. Programos trukmė yra etapų suma ir atskiros ribos neturi. \\ \addlinespace[3pt]
+N-11 & Užsiėmimo trukmė (15--180~min) gali būti trumpesnė už programos trukmę. E-21 tokiu atveju rodo tik įspėjimą ir leidžia išsaugoti, o taisyklės, kas vyksta vykdymo metu su nebaigtais etapais, šaltiniuose nėra. & Taikyta: išsaugoti leidžiama su įspėjimu. Reikia nuspręsti, ar tai paliekama, ar draudžiama, ir ką daro sistema, kai užsiėmimo laikas baigiasi, o programa dar nebaigta. \\
+\bottomrule
+\end{longtable}
+\endgroup
