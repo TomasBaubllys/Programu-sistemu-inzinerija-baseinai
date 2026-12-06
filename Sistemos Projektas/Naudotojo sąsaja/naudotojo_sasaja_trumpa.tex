@@ -1,9 +1,9 @@
 % TRUMPOJI VERSIJA (apie 20--25 psl.): eskizai tik kaip pavyzdžiai, ekranų aprašai sutraukti į lenteles.
-% Pilnoji versija -- naudotojo_sasaja.tex. Į main.tex dedama tik viena iš jų.
+% Pilnoji versija (visi eskizai ir kiekvieno ekrano aprašai) laikoma tik autorės kompiuteryje; visi ekranai -- prototipas/*.html.
 % Sistemos projekto dalis „Naudotojo sąsaja“ (atsakinga Goda Gutparakytė).
 % Įterpiama į sistemos projekto dokumentą: \input{Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_trumpa}
 % Reikalingi paketai: tikz, longtable, booktabs, array, float, caption.
-% Atskirai peržiūrėti: kompiliuoti naudotojo_sasaja_perziura.tex iš saugyklos šaknies (pdfLaTeX).
+% Atskirai peržiūrėti: kompiliuoti naudotojo_sasaja_trumpa_perziura.tex iš saugyklos šaknies (pdfLaTeX).
 
 \usetikzlibrary{arrows.meta}
 \tikzset{
@@ -20,7 +20,7 @@
 % \nsEkranas{vardas}{x,y}{ID}{pavadinimas}
 \newcommand{\nsEkranas}[4]{\node[nsekranas] (#1) at (#2) {\textbf{#3}\\#4};}
 
-\section{Naudotojo sąsaja}\label{sec:ns}
+\label{sec:ns}% skyriaus pavadinimas -- main.tex: \chapter{Naudotojo sąsaja}
 
 Šiame skyriuje aprašoma sistemos naudotojo sąsaja: kokie ekranai yra, kas jais
 naudojasi, kaip tarp jų pereinama ir kuriuos panaudojimo atvejus (PA-01--PA-18)
@@ -30,7 +30,7 @@ modelio. Sąsaja yra adaptyvi žiniatinklio sąsaja (NFR-30): ji veikia nuo 360~
 pločio ekrano, tačiau kiekvienam ekranui nurodomas pagrindinis įrenginys, kuriam
 jis projektuojamas. Visi tekstai pateikiami lietuvių kalba (NFR-50, NFR-54).
 
-\subsection{Ekranų žemėlapis}\label{sec:ns-zemelapis}
+\section{Ekranų žemėlapis}\label{sec:ns-zemelapis}
 
 Sistemoje yra 39 ekranai ir 5 el. laiškų šablonai. Ekranai
 sugrupuoti pagal tai, kas jais naudojasi, todėl iš identifikatoriaus matyti
@@ -61,10 +61,10 @@ Treneris visus darbus atlieka kompiuteryje, o telefone turi tik tuos ekranus,
 kurių reikia prie baseino: pradžią ir tvarkaraštį (E-30, E-20), užsiėmimo kortelę
 (E-22) ir dalyvių sąrašą su lankomumu (E-23). Trenerio telefono ekranai perima
 dalyvio tvarkaraščio (E-10) ir užsiėmimo informacijos (E-11) išdėstymą; skiriasi
-tik veiksmų mygtukai. Todėl „Figma“ šie ekranai braižomi kaip vienas komponentas
+tik veiksmų mygtukai. Todėl eskizuose šie ekranai braižomi kaip vienas komponentas
 su dviem variantais.
 
-\subsubsection{Meniu pagal vaidmenį}
+\subsection{Meniu pagal vaidmenį}
 
 Prisijungus rodomas tik naudotojo vaidmens meniu (FR-06), o pirmasis jo punktas
 yra pradinis ekranas po prisijungimo (FR-02). Dalyvio meniu telefone rodomas
@@ -91,7 +91,7 @@ apatinėje juostoje, trenerio ir administratoriaus -- šoniniame meniu
 \end{tabular}
 \end{table}
 
-\subsubsection{Navigacija}
+\subsection{Navigacija}
 
 Navigacija pavaizduota UML būsenų diagramomis
 (\ref{fig:ns-dalyvis}--\ref{fig:ns-grotuvas}~pav.). Naudojamas tas pats
@@ -102,7 +102,7 @@ laužtiniuose skliaustuose~-- sąlyga, kuriai esant perėjimas leidžiamas, o po
 pasvirojo brūkšnio~-- sistemos atsakas. Rodyklė, grįžtanti į tą patį ekraną,
 reiškia veiksmą, po kurio ekranas lieka atidarytas. Jei sąlyga netenkinama,
 naudotojas lieka tame pačiame ekrane ir mato pranešimą; tokie atvejai aprašyti
-kiekvieno ekrano apraše.
+\ref{tab:ns-tr-busenos}~lentelėje.
 
 Brūkšniniu rėmeliu apvesti meniu punktai. Iš bet kurio to vaidmens ekrano
 galima pereiti į bet kurį meniu punktą; šie perėjimai nebraižomi. Po
@@ -278,12 +278,13 @@ baigia pradėtą etapą iš vietinio turinio, naujo nepradeda ir rodo „Laukiam
 trenerio“; tęsiama tik atkūrus ryšį ir treneriui paspaudus „Tęsti“. Be ryšio
 užsiėmimą galima tik užbaigti (PA-15, FR-73, \ref{fig:ns-grotuvas}~pav.).
 
-\subsubsection{Ekranų sąrašas}
+\subsection{Ekranų sąrašas}
 
 \ref{tab:ns-ekranai}~lentelėje kiekvienam ekranui nurodyta, kas jame yra, kuriuos
 panaudojimo atvejus ir funkcinius reikalavimus jis įgyvendina ir kurie
-nefunkciniai reikalavimai jam keliami. Laukai, validavimo taisyklės, tuščios ir
-klaidų būsenos aprašomos kiekvieno ekrano apraše.
+nefunkciniai reikalavimai jam keliami. Laukai ir validavimo taisyklės pateikti
+\ref{tab:ns-tr-laukai}~lentelėje, tuščios ir klaidų būsenos --
+\ref{tab:ns-tr-busenos}~lentelėje.
 
 \begingroup
 \small
@@ -367,7 +368,7 @@ L-05 & \textbf{Asmeninė programa atnaujinta}\newline Pranešimas ir nuoroda į 
 \end{longtable}
 \endgroup
 
-\subsubsection{Panaudojimo atvejų aprėptis}
+\subsection{Panaudojimo atvejų aprėptis}
 
 Kiekvienas panaudojimo atvejis turi bent vieną ekraną ar el. laišką
 (\ref{tab:ns-pa}~lentelė), o kiekvienas iš 78 funkcinių reikalavimų nurodytas
@@ -408,7 +409,7 @@ PA-18 & Gauti priminimą apie užsiėmimą & L-02 \\
 \end{longtable}
 \endgroup
 
-\subsubsection{Projektavimo sprendimai}\label{sec:ns-sprendimai}
+\subsection{Projektavimo sprendimai}\label{sec:ns-sprendimai}
 
 Šių dalykų ankstesni dokumentai vienareikšmiškai nenustatė, todėl sąsaja
 projektuojama taip:
