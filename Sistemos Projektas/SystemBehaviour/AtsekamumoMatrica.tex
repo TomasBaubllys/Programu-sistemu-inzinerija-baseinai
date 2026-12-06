@@ -1,5 +1,3 @@
-
-
 \section{Atsekamumo matrica}\label{sec:atsekamumo-matrica}
 
 \begingroup\setlength{\emergencystretch}{3em}
@@ -26,7 +24,8 @@ DFD procesais ir analizės klasėmis pateiktas atskirose analizės dalies lentel
         (pvz., vaidmenų kontrolė FR-06), nurodomas tik skaičius.
   \item \textbf{VT} -- verslo taisyklės, kurių šaltinių stulpelyje nurodytas šis reikalavimas.
   \item \textbf{Perėj.} -- būsenų perėjimai, kurie remiasi tomis taisyklėmis (ryšys per VT; perėjimų
-        lentelėse reikalavimų numerių nėra). Raidės: U -- užsiėmimas, R -- rezervacija, L --
+        lentelėse reikalavimų numerių nėra). Prisijungimas (FR-02) perėjimo nekelia: VT-04 tik leidžia
+        prisijungti paskyrai „Aktyvi“, o paskyros deaktyvavimas (C-3) priklauso FR-09. Raidės: U -- užsiėmimas, R -- rezervacija, L --
         lankomumas, P -- programa, V -- programos versija, A -- asmeninė programa, C -- paskyra,
         I -- įrenginys. Lankomumo L-1--L-4 nesumaišyti su el. laiškais L-01--L-05.
   \item \textbf{Arch.} (tik NFR) -- architektūros sprendimas AS-n iš lentelės „Architektūros sprendimų
@@ -61,7 +60,7 @@ SK-6 & Paskyros deaktyvavimas & PA-02, FR-09 & VT-12--VT-14, VT-16; C-3, R-5 \\
 \bottomrule \endlastfoot
 \midrule \multicolumn{8}{@{}l}{\textit{P0. Paskyros, administravimas ir sporto erdvės}} \\ \midrule
 \textbf{FR-01} Dalyvio registracija sistemoje & PA-01 & P0 & E-02 & {\ttfamily register} & VT-01, VT-02 & C-1, C-2 & -- \\ \addlinespace[2pt]
-\textbf{FR-02} Naudotojo autorizacija (prisijungimas) & PA-01 & P0 & E-01 & {\ttfamily login} & VT-04 & C-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-02} Naudotojo autorizacija (prisijungimas) & PA-01 & P0 & E-01 & {\ttfamily login} & VT-04 & -- & -- \\ \addlinespace[2pt]
 \textbf{FR-03} Užmiršto slaptažodžio atkūrimas & PA-01 & P0 & E-03, L-01 & {\ttfamily confirm\allowbreak{}Password\allowbreak{}Reset}, {\ttfamily request\allowbreak{}Password\allowbreak{}Reset} & VT-07 & -- & -- \\ \addlinespace[2pt]
 \textbf{FR-04} Naudotojo asmeninio profilio peržiūra & PA-01 & P0 & E-04 & {\ttfamily get\allowbreak{}Me} & -- & -- & -- \\ \addlinespace[2pt]
 \textbf{FR-05} Naudotojo asmeninio profilio redagavimas & PA-01 & P0 & E-04 & {\ttfamily change\allowbreak{}Password}, {\ttfamily update\allowbreak{}Me} & VT-08 & -- & -- \\ \addlinespace[2pt]
@@ -212,14 +211,15 @@ vienu elementu, išvardyti spragų patikroje.
 \textbf{NFR-48} Žiniatinklio sistemos pasiekiamumas & -- & S4 & -- & -- & -- & AS-5 & -- \\ \addlinespace[2pt]
 \textbf{NFR-49} Atsarginės kopijos ir atkūrimas & -- & S4 & -- & J-6 & VT-19 & AS-5 & -- \\ \addlinespace[2pt]
 \textbf{NFR-50} Aiškūs klaidų ir būsenų pranešimai & -- & P3 & -- & -- & VT-80 & -- & -- \\ \addlinespace[2pt]
-\textbf{NFR-51} Prieinamumo gairių atitiktis & -- & -- & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
-\textbf{NFR-52} Veikimas populiariausiose naršyklėse & -- & -- & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-51} Prieinamumo gairių atitiktis & -- & P0--P4, P7 & E-33, formų ekranai & -- & -- & AS-6 & -- \\ \addlinespace[2pt]
+\textbf{NFR-52} Veikimas populiariausiose naršyklėse & -- & P0--P4, P7 & -- & -- & -- & AS-7 & -- \\ \addlinespace[2pt]
 \textbf{NFR-53} Sistemos veikimo stebėsena & PA-16 & S4 & -- & J-6 & VT-19 & AS-5 & -- \\ \addlinespace[2pt]
 \textbf{NFR-54} Lietuvių kalba ir lietuviški simboliai & -- & P0, P1, P3 & -- & -- & VT-80 & -- & -- \\ \addlinespace[2pt]
 \textbf{NFR-55} Lietuvos laiko juosta ir laiko perėjimas & PA-06, PA-09, PA-18 & P2, P3, S1 & -- & -- & VT-79 & -- & -- \\ \addlinespace[2pt]
 \end{longtable}
 \endgroup
 
+\Needspace{8\baselineskip}
 \subsection{Panaudojimo atvejų matrica}
 
 \begingroup\small\setlength{\tabcolsep}{3pt}
@@ -251,3 +251,38 @@ PA-18 & Gauti priminimą apie užsiėmimą & FR-61 & L-02 & -- & VT-53 & -- \\ \
 
 \noindent Stulpelyje „API operacijos“ nurodytas operacijų, kurių \texttt{x-requirement-ids} yra šis
 PA, skaičius. Stulpelyje „VT“ pateiktos taisyklės, kuriose nurodytas šis PA arba šio PA reikalavimas.
+
+\subsection{Spragų patikra}\label{sec:atsekamumas-spragos}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Matrica palyginta su šaltiniais, iš kurių ji sudaryta: reikalavimų specifikacija (78 FR ir 55 NFR),
+verslo taisyklėmis (VT-01--VT-80), ekranų aprašais, \texttt{openapi.yaml}
+(94 operacijos, \texttt{x-requirement-ids}), būsenų perėjimų lentelėmis, sekų diagramomis ir
+architektūros sprendimų lentele (AS-1--AS-7). Rezultatai:
+\begin{itemize}
+  \item kiekvienas FR ir NFR yra matricoje ir specifikacijoje; nė vienas FR neturi tuščios eilutės;
+  \item visi matricoje nurodyti VT, ekranai, API operacijos ir perėjimai šaltiniuose egzistuoja;
+  \item API operacijos sutampa su \texttt{x-requirement-ids}: FR-06 ir NFR-46 turi po 85 operacijas,
+        kiekviena operacija nurodo bent vieną FR, NFR ar PA, o kiekvienas ekranas matricoje panaudotas;
+  \item 24 FR neturi verslo taisyklės (FR-04, FR-10--14, FR-16--18, FR-21, FR-22, FR-24, FR-25, FR-27,
+        FR-29, FR-44, FR-45, FR-53, FR-61, FR-64, FR-65, FR-72, FR-74, FR-75). Daugumai jos nereikia, nes tai
+        peržiūros, sąrašų ar paprastų pakeitimų funkcijos; išimtis -- FR-61 (G-6).
+\end{itemize}
+Rasti neatitikimai ir spragos surašyti \ref{tab:atsek-spragos}~lentelėje.
+\par\endgroup
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\caption{Atsekamumo spragų patikros rezultatai}\label{tab:atsek-spragos}\\
+\toprule \textbf{Nr.} & \textbf{Reikalavimai} & \textbf{Radinys} & \textbf{Būsena, veiksmas} \\ \midrule \endfirsthead
+\toprule \textbf{Nr.} & \textbf{Reikalavimai} & \textbf{Radinys} & \textbf{Būsena, veiksmas} \\ \midrule \endhead
+\bottomrule \endlastfoot
+G-1 & FR-02, C-3 & Prisijungimas buvo susietas su paskyros deaktyvavimu (C-3), nes VT-04 mini sesijų nutraukimą deaktyvavus. Prisijungimas būsenos nekeičia, jis tik tikrina, ar paskyra „Aktyvi“; C-3 priklauso FR-09. & Ištaisyta: FR-02 perėjimų neturi. \\ \addlinespace[2pt]
+G-2 & NFR-51 & Prieinamumo gairių atitiktis neturėjo nei sprendimo, nei patikros. & Ištaisyta: AS-6 (WCAG~2.1 AA, auditas ir rankinė patikra), ekranas E-33 ir bendrosios formų taisyklės. \\ \addlinespace[2pt]
+G-3 & NFR-52 & Veikimas populiariausiose naršyklėse neturėjo nei sprendimo, nei patikros. & Ištaisyta: AS-7 (pagrindinių scenarijų patikra Chrome, Firefox, Edge ir Safari). \\ \addlinespace[2pt]
+G-4 & NFR-22, NFR-35, NFR-36, NFR-38, NFR-39 & Nesusieti nei su ekranu, operacija, taisykle, sprendimu, nei su seka. Garso reikalavimai (NFR-35, 36, 38, 39) tikrinami tik pasirinkus įrangą, o dėl testų (NFR-22) sistemos projekte atskiro skyriaus nėra. & Atvira: pridėti patikros eilutes į AS lentelę arba bandymų planą po įrangos parinkimo (\ref{arch:atviri}~skyrius). \\ \addlinespace[2pt]
+G-5 & NFR-47 & Apsauga nuo dažniausių žiniatinklio pažeidžiamumų susieta tik su komponentu S4; sprendimo ir pažeidžiamumų patikros AS lentelėje nėra. & Atvira: pridėti AS eilutę su OWASP Top~10 patikra. \\ \addlinespace[2pt]
+G-6 & FR-61, VT-53 & VT-53 šaltiniuose nurodyti NFR-23, NFR-27, NFR-29 ir PA-18, bet ne FR-61, todėl matricoje FR-61 taisyklės neturi. & Atvira: į VT-53 šaltinius įrašyti FR-61, tada matricoje atsiras VT-53. \\ \addlinespace[2pt]
+G-7 & FR-61, NFR-23, PA-18 & Priminimo laikas skiriasi: NFR-23, VT-53 ir J-3 nurodo 9:00 dieną prieš užsiėmimą, FR-61 pavyzdyje -- likus 2~val., naudotojo sąsajos skyriuje (L-02) -- 12:00. & Atvira: suderinti reikalavimus, taisyklę, fono darbą ir sąsajos skyrių. \\
+\end{longtable}
+\endgroup

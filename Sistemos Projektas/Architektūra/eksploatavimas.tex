@@ -24,30 +24,44 @@ naudotojams iš naujo pritaikomi jau įvykdyti duomenų ištrynimo
 prašymai (NFR-08); todėl įvykdytų prašymų registras laikomas
 atskirai nuo atkuriamos kopijos su ribota prieiga.
 
-\section{Architektūros sprendimų atsekamumas}
+\section{Architektūros sprendimų atsekamumas}\label{sec:arch-sprendimai}
 
-\begin{longtable}{@{}p{0.29\linewidth}p{0.64\linewidth}@{}}
+\begin{longtable}{@{}p{0.08\linewidth}p{0.25\linewidth}p{0.60\linewidth}@{}}
 \toprule
-\textbf{Šaltinis} & \textbf{Sprendimas ir priėmimo patikra}\\
+\textbf{ID} & \textbf{Šaltinis} & \textbf{Sprendimas ir priėmimo patikra}\\
 \midrule
-NFR-10, NFR-33--34, PA-03 & Užregistruoti po vieną grotuvą baseinui
+AS-1 & NFR-10, NFR-33--34, PA-03 & Užregistruoti po vieną grotuvą baseinui
 ir salei. Patikrinti, kad abu atkuria tik savo erdvės turinį ir
 kad pasirinkta įranga atitinka aplinkos reikalavimus. \\
-FR-72--FR-74, NFR-14, NFR-17--18, NFR-31, PA-15--PA-16
+AS-2 & FR-72--FR-74, NFR-14, NFR-17--18, NFR-31, PA-15--PA-16
 & Patikrinti, kad iki pradžios likus 10 min. aktualus paketas
 parengtas, be aktualaus paketo pradžia neleidžiama, komandos
 poveikis ekranui ir garsui matomas per 0,5 s, o laikmačio nuokrypis
 neviršija 0,5 s. Atjungus ryšį, pradėtas etapas baigiamas,
 kitas laukia trenerio, sutrikimas užregistruojamas ir apie jį
 pranešama per 20 s nuo paskutinio signalo. \\
-NFR-20, NFR-44, PA-09 & Vienu metu pateikti dvi rezervacijas
+AS-3 & NFR-20, NFR-44, PA-09 & Vienu metu pateikti dvi rezervacijas
 į paskutinę vietą: patvirtinama viena. Atsako trukmę tikrinti
 apkrovos bandyme su 100 vienalaikių naudotojų. \\
-NFR-37, NFR-45--46 & Patikrinti šifruotą ryšį, bandymą
+AS-4 & NFR-37, NFR-45--46 & Patikrinti šifruotą ryšį, bandymą
 pasiekti kitos erdvės paketą bei bandymą gauti objektą
 neturint prieigos teisės. \\
-NFR-08, NFR-48--49, NFR-53 & Patikrinti pasiekiamumo
+AS-5 & NFR-08, NFR-48--49, NFR-53 & Patikrinti pasiekiamumo
 matavimą, įspėjimą apie sutrikimą ir duomenų atkūrimą;
 įsitikinti, kad įvykdyti ištrynimai vėl pritaikyti. \\
+AS-6 & NFR-51 & Sąsaja kuriama pagal WCAG~2.1 lygį AA: laukai turi etiketes,
+klaida rodoma tekstu po lauku, ne vien spalva, visi veiksmai pasiekiami
+klaviatūra (etapų eilė keičiama ir rodyklių mygtukais, E-33), būsenų
+pranešimai skelbiami pagalbinėms technologijoms. Patikrinti visų
+ekranų automatiniu prieinamumo auditu, o kontrastą, klaviatūros valdymą
+ir ekrano skaitytuvo darbą -- rankiniu būdu pagrindiniuose scenarijuose
+(prisijungimas, rezervavimas, lankomumo žymėjimas, programos
+redagavimas). Kritinių ir aukšto lygio WCAG neatitikčių neturi likti. \\
+AS-7 & NFR-52 & Žiniatinklio sąsaja yra „React“ programa, kuriai
+naudojamos tik standartinės naršyklių galimybės (HTTPS, WebSocket).
+Patikrinti pagrindinius scenarijus (prisijungimas, rezervavimas,
+lankomumo žymėjimas, valdymo pultas) dviejose naujausiose Chrome,
+Firefox, Edge ir Safari versijose kompiuteryje ir mobiliajame
+įrenginyje; rasti skirtumai taisomi prieš perdavimą. \\
 \bottomrule
 \end{longtable}
