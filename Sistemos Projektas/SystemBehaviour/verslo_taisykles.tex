@@ -1,12 +1,4 @@
-% =====================================================================
-% Verslo taisyklės (sistemos projekto dalis „Sistemos elgsena“).
-% Įterpiama į skyrių, pvz.:  \chapter{System Behaviour}  \input{...verslo_taisykles}
-% Reikalingi paketai (jie jau yra Sistemos Projektas/main.tex):
-%   longtable, array, booktabs, amsmath (arba amssymb), fontenc T1.
-% Dokumentas nekeičia kitų failų ir nenaudoja \ref nuorodų į kitus failus.
-% =====================================================================
 
-% Pagalbinės komandos (providecommand: nesikerta su API skyriaus \code).
 \providecommand{\vtus}{\textunderscore\allowbreak}
 \providecommand{\vtk}[1]{{\ttfamily\let\_\vtus #1}}
 \providecommand{\vtgalva}{\toprule \textbf{ID} & \textbf{Taisyklė} & \textbf{Šaltinis} & \textbf{Sąsaja ir pažeidimo atvejis} \\ \midrule}
@@ -268,36 +260,6 @@ VT-78 & Ataskaitos laikotarpis: „nuo“ ne vėliau už „iki“, ne ilgesnis 
 VT-79 & Visi laikai ir sąvoka „rytoj“ skaičiuojami pagal Lietuvos laiko juostą, teisingai per vasaros ir žiemos laiko perėjimą. & NFR-55 & Rodoma Lietuvos laiku visuose ekranuose. \\ \addlinespace[3pt]
 VT-80 & Klaidų ir būsenų pranešimai rodomi lietuvių kalba, nurodo, ką daryti ir neturi techninių kodų. Sėkmė rodoma tik gavus serverio patvirtinimą. Gavus \vtk{409}, sąsaja iš naujo nuskaito įrašą ir parodo faktinę būseną. & NFR-50, NFR-54, PA-09 & Visi ekranai. \\ \addlinespace[3pt]
 VT-81 & Negrįžtami veiksmai (atšaukimas, šalinimas, deaktyvavimas, užbaigimas) visada patvirtinami dialogu, kuriame nurodoma, kas nutiks. & Sąsajos bendrosios taisyklės & Dialogas prieš siunčiant užklausą. \\
-\bottomrule
-\end{longtable}
-\endgroup
-
-% ---------------------------------------------------------------------
-\subsection{Šaltinių neatitikimai ir sprendimai, kurių reikia}
-
-\begingroup\setlength{\emergencystretch}{3em}
-Rašant taisykles rasti neatitikimai tarp dokumentų ir atvejai, kurių šaltiniai
-nenustato. Pagal projekto baigtumo kriterijų trūkstamą sprendimą reikia įrašyti
-į projektą, todėl jie surašyti čia. Taisyklėse taikyta tai, kas nurodyta
-stulpelyje „Taikyta arba siūlymas“.
-\par\endgroup
-
-\begingroup\small\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{6.9cm}@{}}
-\caption{Neatitikimai ir atviri klausimai}\label{tab:vt-neatitikimai}\\
-\toprule \textbf{Nr.} & \textbf{Kas rasta} & \textbf{Taikyta arba siūlymas} \\ \midrule \endfirsthead
-\toprule \textbf{Nr.} & \textbf{Kas rasta} & \textbf{Taikyta arba siūlymas} \\ \midrule \endhead
-N-1 & FR-61 pavyzdys sako „likus 2 val. iki pradžios“, o NFR-23, PA-18 ir DFD 4.7 -- kasdien 9:00 dieną prieš užsiėmimą. & Taikyta NFR-23 (VT-53). Siūloma pataisyti FR-61 formuluotę. \\ \addlinespace[3pt]
-N-2 & E-04 aprašas sako, kad el.~paštas „tik rodomas“, o API leidžia jį keisti (\vtk{PATCH /me}). & VT-08 el.~pašto nemini. Reikia nuspręsti; jei keičiamas, galioja VT-02 (unikalumas). \\ \addlinespace[3pt]
-N-3 & Laiškų numeriai skiriasi: sąsajos aprašuose L-03 (pakeitimas) ir L-04 (atšaukimas), API -- L-2 ir L-3; priminimas sąsajoje L-02, API -- L-4. & Taisyklėse numeriai nenaudojami. Siūloma suvienodinti numeraciją. \\ \addlinespace[3pt]
-N-4 & E-24 sako, kad užimtumo ataskaita tik administratoriui, o FR-78 ir API -- ir treneriui (savo užsiėmimams). & Taikyta FR-78 ir API (VT-75). Reikia pataisyti E-24 aprašą. \\ \addlinespace[3pt]
-N-5 & E-36--E-38 aprašas sako, kad programą galima sudaryti dalyviui, „lankiusiam“ trenerio užsiėmimą, o PA-13 ir DFD 5 -- turėjusiam bet kokios būsenos rezervaciją. & Taikyta PA-13 ir DFD 5 (VT-69). Reikia suvienodinti formuluotę. \\ \addlinespace[3pt]
-N-6 & Šaltiniai nenurodo, ar dalyvis gali turėti rezervacijas dviem vienu metu vykstantiems užsiėmimams. Draudimo nėra. & Siūlymas: palikti leidžiamą, jei komanda nenori draudimo. Jei drausti -- pridėti taisyklę ir klaidos kodą. \\ \addlinespace[3pt]
-N-7 & Nenustatyta, kiek iš anksto galima rezervuoti ir kiek aktyvių rezervacijų gali turėti vienas dalyvis. & Siūlymas: ribų nenustatyti (taikoma tik vietų riba). Jei reikia -- sprendimą įrašyti čia. \\ \addlinespace[3pt]
-N-8 & Atšaukti rezervaciją galima iki pat užsiėmimo pradžios, minimalaus laiko (pvz., 2~val.) šaltiniai nenustato. & Taikyta VT-49 (be papildomo termino). Jei užsakovas nori termino, keisti FR-52 ir PA-10. \\ \addlinespace[3pt]
-N-9 & PA-02 sako, kad trenerio užsiėmimai turi būti „sutvarkyti“ prieš deaktyvuojant, bet FR-39 trenerio keitimo neįvardija. & Siūlymas: aprašyti, ar administratorius gali pakeisti užsiėmimo trenerį, ar tik atšaukti užsiėmimą. \\
-N-10 & Etapo trukmė nesutampa: sąsajos aprašas (E-33) leidžia 1--60~min, o API skyriuje etapo \vtk{durationSeconds} leidžiamas 1--7200~s (iki 2~val.). Serveris priimtų ilgesnį etapą, nei leidžia sąsaja. & Taikyta E-33 riba (VT-31): kiekvieno etapo trukmė 1--60~min. Siūloma API pakeisti į 1--3600~s. Programos trukmė yra etapų suma ir atskiros ribos neturi. \\ \addlinespace[3pt]
-N-11 & Užsiėmimo trukmė (15--180~min) gali būti trumpesnė už programos trukmę. E-21 tokiu atveju rodo tik įspėjimą ir leidžia išsaugoti, o taisyklės, kas vyksta vykdymo metu su nebaigtais etapais, šaltiniuose nėra. & Taikyta: išsaugoti leidžiama su įspėjimu. Reikia nuspręsti, ar tai paliekama, ar draudžiama, ir ką daro sistema, kai užsiėmimo laikas baigiasi, o programa dar nebaigta. \\
 \bottomrule
 \end{longtable}
 \endgroup

@@ -1,0 +1,364 @@
+% =====================================================================
+% Svarbiausių scenarijų sekos (Ugnė Skučaitė, 5 dalis: verslo logika, būsenos ir atsekamumas).
+% Įkelti: \input{sekos_svarbiausios}
+% Reikalingi paketai: tikz (arrows.meta). Paketas float nebūtinas. Nuorodų į kitus failus nėra.
+% Kiekvienas scenarijus (antraštė, aprašas ir diagrama) telpa į vieną puslapį.
+% =====================================================================
+
+\section{Svarbiausių scenarijų sekos}\label{sec:sekos}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Šiame skyriuje pateiktos šešių svarbiausių scenarijų sekų diagramos. Kiekvienoje
+parodyta pagrindinė seka ir alternatyvos (klaidų bei išimčių atvejai), todėl
+matyti, kas atlieka veiksmą, kokie duomenys perduodami, kur tikrinamos sąlygos ir
+ką gauna kiekvienas dalyvis. Paprastiems veiksmams pakanka verslo taisyklės ir
+API operacijos aprašo.
+
+\textbf{Žymėjimas.} Pilna rodyklė žymi užklausą ar veiksmą, punktyrinė~--
+atsakymą, tuščiaviduris galas~-- asinchroninį pranešimą (WebSocket ar laišką).
+Skaičius rodo žingsnio eilės numerį. Rėmas \textbf{alt} reiškia, kad įvyksta
+vienas iš variantų (sąlyga rašoma laužtiniuose skliaustuose). Pilka pastaba
+paaiškina pradinę būseną ar taisyklę. Kodo šriftu parašyti pavadinimai sutampa
+su API specifikacija, o žymos U-, R-, L- ir C- nurodo būsenų perėjimus.
+\par\endgroup
+
+\clearpage
+\subsection{Paskutinės vietos rezervavimas vienu metu}\label{sec:seka-1}
+\textit{Šaltiniai: PA-09, FR-51, NFR-25; VT-44--VT-48.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Rezervuoja prisijungęs dalyvis su aktyvia paskyra; užklausoje perduodamas tik užsiėmimo ID. Laisvų vietų patikra ir rezervacijos įrašymas yra viena transakcija su užsiėmimo eilutės užraktu, todėl paskutinę vietą gauna pirmoji užklausa, o antroji~-- \texttt{409 NO\_FREE\_SEATS}. Pakartotinis spustelėjimas naujos rezervacijos nesukuria, grąžinama esama (VT-46).
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-13.20);
+\draw[gray, dashed] (3.45,-0.35) -- (3.45,-13.20);
+\draw[gray, dashed] (6.90,-0.35) -- (6.90,-13.20);
+\draw[gray, dashed] (10.35,-0.35) -- (10.35,-13.20);
+\node[pbn, text width=11.75cm, minimum height=0.90cm, anchor=north] at (5.18,-1.25) {Užsiėmimas 512 yra „suplanuotas“, \texttt{capacity} = 10, aktyvių rezervacijų 9. Dalyviai A ir B beveik vienu metu spaudžia „Rezervuoti“ (E-11).};
+\draw[pbm] (0.00,-2.71) -- (6.90,-2.71);
+\node[pbt, text width=6.60cm] at (3.45,-2.67) {\textbf{1}~\texttt{POST /\allowbreak{}sessions/\allowbreak{}512/\allowbreak{}reservations}};
+\draw[pbm] (3.45,-3.59) -- (6.90,-3.59);
+\node[pbt, text width=4.30cm] at (5.18,-3.55) {\textbf{2}~\texttt{POST /\allowbreak{}sessions/\allowbreak{}512/\allowbreak{}reservations}};
+\draw[pbm] (6.90,-4.47) -- (10.35,-4.47);
+\node[pbt, text width=4.30cm] at (8.62,-4.43) {\textbf{3}~A: \texttt{SELECT ... FOR UPDATE} (užsiėmimo eilutė)};
+\node[pbn, text width=4.85cm, minimum height=0.90cm, anchor=north] at (8.62,-4.65) {B užklausa laukia, kol A atleis užsiėmimo eilutės užraktą.};
+\draw[pbm] (6.90,-5.87) -- (7.35,-5.87) -- (7.35,-7.13) -- (6.90,-7.13);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (7.40,-6.49) {\textbf{4}~A: paskyra aktyvi; užsiėmimas \texttt{scheduled}, neprasidėjo; aktyvios rezervacijos nėra};
+\draw[pbm] (6.90,-8.08) -- (10.35,-8.08);
+\node[pbt, text width=4.30cm] at (8.62,-8.04) {\textbf{5}~A: aktyvių 9 < 10: \texttt{INSERT}, \texttt{COMMIT}};
+\draw[pbd] (6.90,-8.62) -- (0.00,-8.62);
+\node[pbt, text width=6.60cm] at (3.45,-8.58) {\texttt{201} ReservationDto, \texttt{freeSeats} = 0};
+\draw[pbm] (6.90,-9.50) -- (10.35,-9.50);
+\node[pbt, text width=4.30cm] at (8.62,-9.46) {\textbf{6}~B: gauna užraktą, \texttt{SELECT ... FOR UPDATE}};
+\draw[pbm] (6.90,-9.80) -- (7.35,-9.80) -- (7.35,-10.38) -- (6.90,-10.38);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (7.40,-10.08) {\textbf{7}~B: aktyvių 10, laisvų vietų nėra: \texttt{ROLLBACK}};
+\draw[pbd] (6.90,-10.99) -- (3.45,-10.99);
+\node[pbt, text width=4.30cm] at (5.18,-10.95) {\texttt{409 NO\_\allowbreak{}FREE\_\allowbreak{}SEATS}};
+\node[pbn, text width=4.85cm, minimum height=1.58cm, anchor=north] at (1.73,-11.17) {A mato patvirtinimą, o „Mano rezervacijos“ atsinaujina. B mato „Laisvų vietų nebėra.“, mygtukas „Rezervuoti“ išjungiamas.};
+\node[pbh, anchor=south] at (0.00,-0.3) {Dalyvis A\\(naršyklė)};
+\node[pbh, anchor=south] at (3.45,-0.3) {Dalyvis B\\(naršyklė)};
+\node[pbh, anchor=south] at (6.90,-0.3) {Serveris};
+\node[pbh, anchor=south] at (10.35,-0.3) {Duomenų\\bazė};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Paskutinės vietos rezervavimas vienu metu}}\@makecaption{\fnum@figure}{Paskutinės vietos rezervavimas vienu metu}\label{fig:seka-vieta}\makeatother
+
+\clearpage
+\subsection{Užsiėmimo atšaukimas}\label{sec:seka-2}
+\textit{Šaltiniai: PA-08, FR-41; VT-39, VT-42, U-3, R-4.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Atšaukti galima tik „suplanuotą“ užsiėmimą, kuris dar neprasidėjo. Užsiėmimo atšaukimas, rezervacijų atšaukimas ir laiškų įrašymas į eilę vyksta vienoje transakcijoje, laiškai išsiunčiami po jos. Atšauktų rezervacijų priminimai nebesiunčiami (J-3), pačios rezervacijos lieka istorijoje.
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-10.47);
+\draw[gray, dashed] (3.00,-0.35) -- (3.00,-10.47);
+\draw[gray, dashed] (6.00,-0.35) -- (6.00,-10.47);
+\draw[gray, dashed] (9.00,-0.35) -- (9.00,-10.47);
+\draw[gray, dashed] (12.00,-0.35) -- (12.00,-10.47);
+\draw[thick] (-0.65,-3.10) rectangle (12.55,-9.98);
+\node[draw, fill=white, font=\scriptsize\bfseries, inner sep=2pt, anchor=north west] at (-0.65,-3.10) {alt};
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=12.20cm] at (0.20,-3.13) {[užsiėmimas suplanuotas ir neprasidėjo]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-6.90) -- (12.55,-6.90);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=12.80cm] at (-0.55,-6.93) {[užsiėmimas vykdomas, užbaigtas, atšauktas ar neįvykęs]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-8.72) -- (12.55,-8.72);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=12.80cm] at (-0.55,-8.75) {[treneris ne šio užsiėmimo]};
+\draw[pbm] (0.00,-1.95) -- (3.00,-1.95);
+\node[pbt, text width=4.30cm] at (1.50,-1.91) {\textbf{1}~\texttt{POST /\allowbreak{}sessions/\allowbreak{}512/\allowbreak{}cancel} (po patvirtinimo, E-22)};
+\draw[pbm] (3.00,-2.25) -- (3.45,-2.25) -- (3.45,-2.83) -- (3.00,-2.83);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (3.50,-2.53) {\textbf{2}~tikrina teisę, būseną \texttt{scheduled}, pradžią};
+\draw[pbm] (3.00,-5.10) -- (6.00,-5.10);
+\node[pbt, text width=4.30cm] at (4.50,-5.06) {\textbf{3}~viena transakcija: užsiėmimas \texttt{cancelled}; aktyvios rezervacijos \texttt{cancelled}; laiškai L-3 į eilę};
+\draw[pbd] (3.00,-5.64) -- (0.00,-5.64);
+\node[pbt, text width=4.30cm] at (1.50,-5.60) {\texttt{200} SessionDto};
+\draw[pba] (3.00,-6.18) -- (9.00,-6.18);
+\node[pbt, text width=5.70cm] at (6.00,-6.14) {\textbf{4}~\texttt{server.schedule\_\allowbreak{}changed}};
+\draw[pba] (3.00,-6.72) -- (12.00,-6.72);
+\node[pbt, text width=8.70cm] at (7.50,-6.68) {\textbf{5}~J-4: laiškas L-3 „Užsiėmimas atšauktas“};
+\draw[pbd] (3.00,-8.54) -- (0.00,-8.54);
+\node[pbt, text width=4.30cm] at (1.50,-8.50) {\texttt{409 SESSION\_\allowbreak{}NOT\_\allowbreak{}EDITABLE}: vykdomą užsiėmimą galima tik užbaigti};
+\draw[pbd] (3.00,-9.68) -- (0.00,-9.68);
+\node[pbt, text width=4.30cm] at (1.50,-9.64) {\texttt{403} arba \texttt{404}};
+\node[pbh, anchor=south] at (0.00,-0.3) {Treneris\\arba admin.};
+\node[pbh, anchor=south] at (3.00,-0.3) {Serveris};
+\node[pbh, anchor=south] at (6.00,-0.3) {Duomenų\\bazė};
+\node[pbh, anchor=south] at (9.00,-0.3) {Grotuvas};
+\node[pbh, anchor=south] at (12.00,-0.3) {Dalyviai\\(el. paštas)};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Užsiėmimo atšaukimas}}\@makecaption{\fnum@figure}{Užsiėmimo atšaukimas}\label{fig:seka-atsaukti-uzs}\makeatother
+
+\clearpage
+\subsection{Užsiėmimo pradžia}\label{sec:seka-3}
+\textit{Šaltiniai: PA-15, FR-42, FR-48, FR-72; VT-60--VT-64, U-4.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Užsiėmimą pradeda jį vedantis treneris (virtualų~-- bet kuris treneris); administratorius tik stebi. Pradėti galima, kai turinys atsisiųstas ir patvirtintas grotuve (ne vėliau kaip likus 10~min iki pradžios), grotuvas prisijungęs, o laikas yra nuo 15~min iki pradžios iki suplanuotos pabaigos. Komandą grotuvas turi patvirtinti per 3~s, būseną keičia tik serveris.
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.967,transform shape]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-16.03);
+\draw[gray, dashed] (4.30,-0.35) -- (4.30,-16.03);
+\draw[gray, dashed] (8.60,-0.35) -- (8.60,-16.03);
+\draw[thick] (-0.65,-4.88) rectangle (10.15,-15.54);
+\node[draw, fill=white, font=\scriptsize\bfseries, inner sep=2pt, anchor=north west] at (-0.65,-4.88) {alt};
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=9.80cm] at (0.20,-4.91) {[visos sąlygos tenkinamos]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-9.84) -- (10.15,-9.84);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=10.40cm] at (-0.55,-9.87) {[būsena jau pasikeitė (kita komanda)]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-11.32) -- (10.15,-11.32);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=10.40cm] at (-0.55,-11.35) {[turinys neparengtas]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-12.80) -- (10.15,-12.80);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=10.40cm] at (-0.55,-12.83) {[ne pradžios langas (nuo 15 min iki pradžios iki pabaigos)]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-13.94) -- (10.15,-13.94);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=10.40cm] at (-0.55,-13.97) {[grotuvas neprisijungęs arba neatsako per 3 s]};
+\node[pbn, text width=10.00cm, minimum height=0.90cm, anchor=north] at (4.30,-1.25) {Užsiėmimas \texttt{scheduled}, turinys parengtas. Pultas rodo \texttt{allowedCommands} = [start], \texttt{stateVersion} = 0.};
+\draw[pbm] (0.00,-3.39) -- (4.30,-3.39);
+\node[pbt, text width=4.30cm] at (2.15,-3.35) {\textbf{1}~\texttt{POST /\allowbreak{}sessions/\allowbreak{}512/\allowbreak{}commands} (\texttt{start}, \texttt{baseStateVersion} = 0)};
+\draw[pbm] (4.30,-3.69) -- (4.75,-3.69) -- (4.75,-4.61) -- (4.30,-4.61);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.80,-4.14) {\textbf{2}~tikrina teisę, būseną, turinį, laiko langą ir grotuvo ryšį};
+\draw[pbm] (4.30,-6.20) -- (8.60,-6.20);
+\node[pbt, text width=4.30cm] at (6.45,-6.16) {\textbf{3}~\texttt{server.command} (\texttt{expiresAt} = dabar + 3 s)};
+\draw[pbm] (8.60,-6.50) -- (9.05,-6.50) -- (9.05,-6.88) -- (8.60,-6.88);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (9.10,-6.68) {\textbf{4}~pradeda 1 etapą};
+\draw[pbd] (8.60,-7.83) -- (4.30,-7.83);
+\node[pbt, text width=4.30cm] at (6.45,-7.79) {\texttt{player.ack} (\texttt{accepted}), \texttt{player.stage\_\allowbreak{}started}};
+\draw[pbm] (4.30,-8.13) -- (4.75,-8.13) -- (4.75,-9.05) -- (4.30,-9.05);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.80,-8.58) {\textbf{5}~\texttt{running}, \texttt{stateVersion} = 1; žurnale \texttt{session\_\allowbreak{}started}};
+\draw[pbd] (4.30,-9.66) -- (0.00,-9.66);
+\node[pbt, text width=4.30cm] at (2.15,-9.62) {\texttt{200}, \texttt{session.state}};
+\draw[pbd] (4.30,-11.14) -- (0.00,-11.14);
+\node[pbt, text width=4.30cm] at (2.15,-11.10) {\texttt{409 STATE\_\allowbreak{}VERSION\_\allowbreak{}CONFLICT}; pultas atnaujinamas};
+\draw[pbd] (4.30,-12.62) -- (0.00,-12.62);
+\node[pbt, text width=4.30cm] at (2.15,-12.58) {\texttt{409 CONTENT\_\allowbreak{}NOT\_\allowbreak{}READY}; lieka \texttt{scheduled}};
+\draw[pbd] (4.30,-13.76) -- (0.00,-13.76);
+\node[pbt, text width=4.30cm] at (2.15,-13.72) {\texttt{409 START\_\allowbreak{}WINDOW\_\allowbreak{}CLOSED}};
+\draw[pbd] (4.30,-15.24) -- (0.00,-15.24);
+\node[pbt, text width=4.30cm] at (2.15,-15.20) {\texttt{503 PLAYER\_\allowbreak{}NO\_\allowbreak{}RESPONSE}; būsena nesikeičia};
+\node[pbh, anchor=south] at (0.00,-0.3) {Treneris\\(pultas)};
+\node[pbh, anchor=south] at (4.30,-0.3) {Serveris};
+\node[pbh, anchor=south] at (8.60,-0.3) {Grotuvas};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Užsiėmimo pradžia: pagrindinė seka ir klaidų atvejai}}\@makecaption{\fnum@figure}{Užsiėmimo pradžia: pagrindinė seka ir klaidų atvejai}\label{fig:seka-pradzia}\makeatother
+
+\clearpage
+\subsection{Ryšio nutrūkimas ir atkūrimas vykdymo metu}\label{sec:seka-4}
+\textit{Šaltiniai: PA-15, PA-16, FR-73, NFR-17; VT-65--VT-67, U-10--U-14.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Jei grotuvo signalas negaunamas 15~s, užsiėmimas tampa „vykdomas be ryšio“, o budintis darbuotojas per $\le$ 5~s gauna pranešimą. Atkūrus ryšį užsiėmimas savaime netęsiamas: jis laukia trenerio komandos „Tęsti“. Užbaigti galima ir be ryšio. Laikai diagramoje pavyzdiniai.
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.923,transform shape]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-16.79);
+\draw[gray, dashed] (3.50,-0.35) -- (3.50,-16.79);
+\draw[gray, dashed] (7.00,-0.35) -- (7.00,-16.79);
+\draw[gray, dashed] (10.50,-0.35) -- (10.50,-16.79);
+\draw[thick] (-0.65,-9.08) rectangle (7.55,-16.30);
+\node[draw, fill=white, font=\scriptsize\bfseries, inner sep=2pt, anchor=north west] at (-0.65,-9.08) {alt};
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.20cm] at (0.20,-9.11) {[treneris tęsia]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-12.07) -- (7.55,-12.07);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.80cm] at (-0.55,-12.10) {[visi etapai jau baigti]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-13.75) -- (7.55,-13.75);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.80cm] at (-0.55,-13.78) {[treneris užbaigia (ryšys nebūtinas)]};
+\node[pbn, text width=11.90cm, minimum height=0.56cm, anchor=north] at (5.25,-1.25) {Užsiėmimas \texttt{running}; grotuvas siunčia \texttt{player.status} kas 3 s.};
+\draw[pbm] (0.00,-2.13) -- (0.45,-2.13) -- (0.45,-3.05) -- (0.00,-3.05);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (0.50,-2.58) {\textbf{1}~ryšys nutrūksta: baigia pradėtą etapą iš talpyklos, naujo nepradeda};
+\draw[pbm] (3.50,-3.42) -- (3.95,-3.42) -- (3.95,-4.34) -- (3.50,-4.34);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.00,-3.87) {\textbf{2}~J-2: 15 s be signalo: \texttt{offline}; žurnale \texttt{connection\_\allowbreak{}lost}};
+\draw[pba] (3.50,-4.95) -- (10.50,-4.95);
+\node[pbt, text width=6.70cm] at (7.00,-4.91) {\textbf{3}~\texttt{alert.connection\_\allowbreak{}lost} (per <= 5 s)};
+\draw[pba] (3.50,-5.49) -- (7.00,-5.49);
+\node[pbt, text width=4.30cm] at (5.25,-5.45) {\textbf{4}~\texttt{session.state}: [end]};
+\draw[pbm] (0.00,-6.71) -- (3.50,-6.71);
+\node[pbt, text width=4.30cm] at (1.75,-6.67) {\textbf{5}~\texttt{player.hello}: ryšys atkurtas, perduoda sukauptus įvykius};
+\draw[pbm] (3.50,-7.01) -- (3.95,-7.01) -- (3.95,-7.93) -- (3.50,-7.93);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.00,-7.46) {\textbf{6}~\texttt{connectionRestored} = true („Laukiama tęsinio“)};
+\draw[pba] (3.50,-8.88) -- (7.00,-8.88);
+\node[pbt, text width=4.30cm] at (5.25,-8.84) {\textbf{7}~\texttt{session.state}: [resume, end]};
+\draw[pbm] (7.00,-10.06) -- (3.50,-10.06);
+\node[pbt, text width=4.30cm] at (5.25,-10.02) {\textbf{8}~\texttt{resume}};
+\draw[pbm] (3.50,-10.94) -- (0.00,-10.94);
+\node[pbt, text width=4.30cm] at (1.75,-10.90) {\textbf{9}~\texttt{server.command}; grotuvas pradeda kitą etapą};
+\draw[pbm] (3.50,-11.24) -- (3.95,-11.24) -- (3.95,-11.82) -- (3.50,-11.82);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.00,-11.52) {\textbf{10}~\texttt{running}; žurnale \texttt{session\_\allowbreak{}resumed}};
+\draw[pbm] (7.00,-13.03) -- (3.50,-13.03);
+\node[pbt, text width=4.30cm] at (5.25,-12.99) {\textbf{11}~\texttt{resume}};
+\draw[pbd] (3.50,-13.57) -- (7.00,-13.57);
+\node[pbt, text width=4.30cm] at (5.25,-13.53) {\texttt{409 PROGRAM\_\allowbreak{}FINISHED}};
+\draw[pbm] (7.00,-14.71) -- (3.50,-14.71);
+\node[pbt, text width=4.30cm] at (5.25,-14.67) {\textbf{12}~\texttt{end}};
+\draw[pbm] (3.50,-15.01) -- (3.95,-15.01) -- (3.95,-15.93) -- (3.50,-15.93);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (4.00,-15.46) {\textbf{13}~\texttt{completed}; aktyvios rezervacijos \texttt{completed}};
+\node[pbh, anchor=south] at (0.00,-0.3) {Grotuvas};
+\node[pbh, anchor=south] at (3.50,-0.3) {Serveris};
+\node[pbh, anchor=south] at (7.00,-0.3) {Treneris\\(pultas)};
+\node[pbh, anchor=south] at (10.50,-0.3) {Budintis\\darbuotojas};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Ryšio nutrūkimas ir atkūrimas}}\@makecaption{\fnum@figure}{Ryšio nutrūkimas ir atkūrimas}\label{fig:seka-rysys}\makeatother
+
+\clearpage
+\subsection{Neįvykęs užsiėmimas ir lankomumo žymėjimas}\label{sec:seka-5}
+\textit{Šaltiniai: PA-12, FR-59, NFR-26; VT-43, VT-54--VT-58, U-5, L-1--L-4.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Jei suplanuotas užsiėmimas iki suplanuotos pabaigos nebuvo pradėtas, jis tampa „neįvykęs“, o aktyvios rezervacijos užbaigiamos. Lankomumą treneris vis tiek gali pažymėti, jei užsiėmimo pradžios laikas atėjo. Žymėjimas yra viena atominė operacija: jei bent viena eilutė netinka, neišsaugoma nieko.
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-13.34);
+\draw[gray, dashed] (4.30,-0.35) -- (4.30,-13.34);
+\draw[gray, dashed] (8.60,-0.35) -- (8.60,-13.34);
+\draw[thick] (-0.65,-6.63) rectangle (9.15,-11.75);
+\node[draw, fill=white, font=\scriptsize\bfseries, inner sep=2pt, anchor=north west] at (-0.65,-6.63) {alt};
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=8.80cm] at (0.20,-6.66) {[visos eilutės tinka]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-9.35) -- (9.15,-9.35);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=9.40cm] at (-0.55,-9.38) {[užsiėmimas atšauktas arba dar neprasidėjo]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-10.49) -- (9.15,-10.49);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=9.40cm] at (-0.55,-10.52) {[rezervacija atšaukta prieš pradžią arba svetima]};
+\draw[pbm] (0.00,-1.37) -- (0.45,-1.37) -- (0.45,-2.29) -- (0.00,-2.29);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (0.50,-1.82) {\textbf{1}~J-1 (kas 1 min): \texttt{scheduled} ir \texttt{endsAt} <= dabar};
+\draw[pbm] (0.00,-3.58) -- (4.30,-3.58);
+\node[pbt, text width=4.30cm] at (2.15,-3.54) {\textbf{2}~užsiėmimas \texttt{not\_\allowbreak{}held}; aktyvios rezervacijos \texttt{completed}; žurnale \texttt{session\_\allowbreak{}not\_\allowbreak{}held}};
+\draw[pbm] (8.60,-4.46) -- (0.00,-4.46);
+\node[pbt, text width=8.30cm] at (4.30,-4.42) {\textbf{3}~\texttt{PUT /\allowbreak{}sessions/\allowbreak{}512/\allowbreak{}attendance} (\texttt{items}: \texttt{reservationId}, \texttt{attended}), E-23};
+\draw[pbm] (0.00,-4.76) -- (0.45,-4.76) -- (0.45,-6.36) -- (0.00,-6.36);
+\node[pbt, anchor=west, text width=3.30cm, align=left] at (0.50,-5.55) {\textbf{4}~viena atominė patikra: užsiėmimas ne \texttt{cancelled}, pradžios laikas atėjo, rezervacijos šio užsiėmimo};
+\draw[pbm] (0.00,-8.63) -- (4.30,-8.63);
+\node[pbt, text width=4.30cm] at (2.15,-8.59) {\textbf{5}~nėra įrašo: sukuriamas (\texttt{markedBy}, \texttt{markedAt}); reikšmė pasikeitė: atnaujinama, \texttt{correctedAt}};
+\draw[pbd] (0.00,-9.17) -- (8.60,-9.17);
+\node[pbt, text width=8.30cm] at (4.30,-9.13) {\texttt{200} atnaujintas sąrašas};
+\draw[pbd] (0.00,-10.31) -- (8.60,-10.31);
+\node[pbt, text width=8.30cm] at (4.30,-10.27) {\texttt{409 ATTENDANCE\_\allowbreak{}NOT\_\allowbreak{}ALLOWED}};
+\draw[pbd] (0.00,-11.45) -- (8.60,-11.45);
+\node[pbt, text width=8.30cm] at (4.30,-11.41) {\texttt{409 RESERVATION\_\allowbreak{}NOT\_\allowbreak{}MARKABLE}; nieko neišsaugoma};
+\node[pbn, text width=10.00cm, minimum height=0.90cm, anchor=north] at (4.30,-11.99) {Kol žymos nėra, lankomumas yra „nepažymėta“ (ne „nedalyvavo“). Administratorius lankomumo nežymi (\texttt{403}).};
+\node[pbh, anchor=south] at (0.00,-0.3) {Serveris\\(fono darbas)};
+\node[pbh, anchor=south] at (4.30,-0.3) {Duomenų\\bazė};
+\node[pbh, anchor=south] at (8.60,-0.3) {Treneris\\(naršyklė)};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Neįvykęs užsiėmimas ir lankomumo žymėjimas}}\@makecaption{\fnum@figure}{Neįvykęs užsiėmimas ir lankomumo žymėjimas}\label{fig:seka-lankomumas}\makeatother
+
+\clearpage
+\subsection{Naudotojo paskyros deaktyvavimas}\label{sec:seka-6}
+\textit{Šaltiniai: PA-02, FR-09; VT-12--VT-14, VT-16, C-3, R-5.}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Paskyrą deaktyvuoti gali tik administratorius, ir ne savo. Treneris, turintis būsimų užsiėmimų, deaktyvuojamas tik juos sutvarkius. Deaktyvuojant dalyvį automatiškai atšaukiamos visos jo neprasidėjusių užsiėmimų aktyvios rezervacijos, istorija netrinama. Deaktyvuota paskyra prisijungti negali, bet iki ištrynimo gali būti vėl aktyvuota (VT-16).
+\par\endgroup
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{
+  pbm/.style={-{Stealth[length=2mm]}, semithick},
+  pba/.style={-{Stealth[length=2mm, open]}, semithick},
+  pbd/.style={-{Stealth[length=2mm, open]}, semithick, dashed},
+  pbt/.style={font=\scriptsize, align=center, anchor=south, inner sep=1pt, fill=white},
+  pbn/.style={draw=gray, fill=gray!12, font=\scriptsize, align=left, inner sep=3pt},
+  pbh/.style={draw, thick, fill=white, font=\scriptsize\bfseries, align=center, minimum height=0.7cm, text width=2.5cm, inner sep=2pt},
+}
+\draw[gray, dashed] (0.00,-0.35) -- (0.00,-12.02);
+\draw[gray, dashed] (3.50,-0.35) -- (3.50,-12.02);
+\draw[gray, dashed] (7.00,-0.35) -- (7.00,-12.02);
+\draw[gray, dashed] (10.50,-0.35) -- (10.50,-12.02);
+\draw[thick] (-0.65,-2.83) rectangle (7.55,-10.45);
+\node[draw, fill=white, font=\scriptsize\bfseries, inner sep=2pt, anchor=north west] at (-0.65,-2.83) {alt};
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.20cm] at (0.20,-2.86) {[paskyra \texttt{active}, ne savo, treneris be būsimų užsiėmimų]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-5.89) -- (7.55,-5.89);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.80cm] at (-0.55,-5.92) {[paskyra jau \texttt{inactive}]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-7.03) -- (7.55,-7.03);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.80cm] at (-0.55,-7.06) {[treneris turi būsimų užsiėmimų]};
+\draw[thick, dash pattern=on 4pt off 2pt] (-0.65,-8.85) -- (7.55,-8.85);
+\node[font=\scriptsize\itshape, anchor=north west, fill=white, inner sep=1pt, text width=7.80cm] at (-0.55,-8.88) {[administratorius deaktyvuoja savo paskyrą]};
+\draw[pbm] (0.00,-2.63) -- (3.50,-2.63);
+\node[pbt, text width=4.30cm] at (1.75,-2.59) {\textbf{1}~\texttt{POST /\allowbreak{}admin/\allowbreak{}users/\allowbreak{}301/\allowbreak{}deactivate} (E-42: dialoge nurodoma, kiek rezervacijų bus atšaukta)};
+\draw[pbm] (3.50,-4.83) -- (7.00,-4.83);
+\node[pbt, text width=4.30cm] at (5.25,-4.79) {\textbf{2}~viena transakcija: \texttt{inactive}; dalyvio neprasidėjusių užsiėmimų aktyvios rezervacijos \texttt{cancelled}; sesijos nutraukiamos};
+\draw[pbd] (3.50,-5.71) -- (0.00,-5.71);
+\node[pbt, text width=4.30cm] at (1.75,-5.67) {\texttt{200} UserDto, \texttt{cancelledReservations} = n};
+\draw[pbd] (3.50,-6.85) -- (0.00,-6.85);
+\node[pbt, text width=4.30cm] at (1.75,-6.81) {\texttt{200} be pakeitimų};
+\draw[pbd] (3.50,-8.67) -- (0.00,-8.67);
+\node[pbt, text width=4.30cm] at (1.75,-8.63) {\texttt{409 COACH\_\allowbreak{}HAS\_\allowbreak{}FUTURE\_\allowbreak{}SESSIONS} (\texttt{details.sessionIds})};
+\draw[pbd] (3.50,-10.15) -- (0.00,-10.15);
+\node[pbt, text width=4.30cm] at (1.75,-10.11) {\texttt{409 SELF\_\allowbreak{}ACTION\_\allowbreak{}FORBIDDEN}};
+\draw[pbm] (10.50,-11.05) -- (3.50,-11.05);
+\node[pbt, text width=6.70cm] at (7.00,-11.01) {\textbf{3}~vėliau: \texttt{POST /\allowbreak{}auth/\allowbreak{}login}};
+\draw[pbd] (3.50,-11.59) -- (10.50,-11.59);
+\node[pbt, text width=6.70cm] at (7.00,-11.55) {\texttt{403 ACCOUNT\_\allowbreak{}INACTIVE}};
+\node[pbh, anchor=south] at (0.00,-0.3) {Administra-\\torius};
+\node[pbh, anchor=south] at (3.50,-0.3) {Serveris};
+\node[pbh, anchor=south] at (7.00,-0.3) {Duomenų\\bazė};
+\node[pbh, anchor=south] at (10.50,-0.3) {Dalyvis};
+\end{tikzpicture}
+\end{center}
+\makeatletter\refstepcounter{figure}\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces Paskyros deaktyvavimas}}\@makecaption{\fnum@figure}{Paskyros deaktyvavimas}\label{fig:seka-deaktyvavimas}\makeatother

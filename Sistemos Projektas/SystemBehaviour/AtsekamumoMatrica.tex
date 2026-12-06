@@ -1,0 +1,253 @@
+
+
+\section{Atsekamumo matrica}\label{sec:atsekamumo-matrica}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Matrica parodo, kur sistemos projekte įgyvendintas kiekvienas funkcinis (FR) ir nefunkcinis (NFR)
+reikalavimas bei panaudojimo atvejis (PA): kurie ekranai ir laiškai jį rodo, kurios API operacijos ir fono darbai jį
+vykdo, kokios verslo taisyklės (VT), būsenų perėjimai ir sekų diagramos jį apibrėžia. Tuščias
+langelis (--) reiškia, kad ryšio nerasta. Ryšiai paimti iš kiekvieno skyriaus autoriaus nurodytų
+šaltinių ir tik sujungti, todėl skirtumai tarp skyrių matomi spragų patikroje
+(\ref{sec:atsekamumas-spragos}~poskyris). Reikalavimų ryšys su užsakovo poreikiais, ER esybėmis,
+DFD procesais ir analizės klasėmis pateiktas atskirose analizės dalies lentelėse, čia jis nekartojamas.
+\par\endgroup
+
+\subsection{Kaip skaityti matricą}
+
+\begingroup\setlength{\emergencystretch}{3em}
+\begin{itemize}
+  \item \textbf{PA} -- panaudojimo atvejai iš reikalavimų specifikacijos.
+  \item \textbf{Mod.} -- modulis ar komponentas: P0--P7 yra sistemos dalys, S1--S4 vidiniai
+        komponentai (iš reikalavimo funkcijų kodų ir aprašo).
+  \item \textbf{Ekranai, laiškai} -- ekranai (E-xx), komponentas K-01 ir el. laiškų šablonai (L-0x)
+        pagal naudotojo sąsajos skyrių. Jei ekranų daugiau nei septyni, nurodomas tik skaičius.
+  \item \textbf{API operacijos, fono darbai} -- \texttt{operationId} pagal \texttt{x-requirement-ids}
+        iš \texttt{openapi.yaml}; J-n -- fono darbai iš API skyriaus. Jei operacijų daugiau nei šešios
+        (pvz., vaidmenų kontrolė FR-06), nurodomas tik skaičius.
+  \item \textbf{VT} -- verslo taisyklės, kurių šaltinių stulpelyje nurodytas šis reikalavimas.
+  \item \textbf{Perėj.} -- būsenų perėjimai, kurie remiasi tomis taisyklėmis (ryšys per VT; perėjimų
+        lentelėse reikalavimų numerių nėra). Raidės: U -- užsiėmimas, R -- rezervacija, L --
+        lankomumas, P -- programa, V -- programos versija, A -- asmeninė programa, C -- paskyra,
+        I -- įrenginys. Lankomumo L-1--L-4 nesumaišyti su el. laiškais L-01--L-05.
+  \item \textbf{Arch.} (tik NFR) -- architektūros sprendimas AS-n iš lentelės „Architektūros sprendimų
+        atsekamumas“.
+  \item \textbf{Seka} -- sekų diagramos SK-1--SK-6 (žr. lentelę žemiau). Sekos priskirtos reikalavimui,
+        jei jis nurodytas diagramos šaltiniuose arba jei diagramoje parodyta jo taisyklė.
+\end{itemize}
+\par\endgroup
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\caption{Sekų diagramos, naudojamos matricoje}\label{tab:atsek-sekos}\\
+\toprule \textbf{ID} & \textbf{Scenarijus} & \textbf{Šaltiniai} & \textbf{Taisyklės, perėjimai} \\ \midrule \endfirsthead
+\toprule \textbf{ID} & \textbf{Scenarijus} & \textbf{Šaltiniai} & \textbf{Taisyklės, perėjimai} \\ \midrule \endhead
+SK-1 & Paskutinės vietos rezervavimas vienu metu & PA-09, FR-51, NFR-25 & VT-44--VT-48; R-1 \\
+SK-2 & Užsiėmimo atšaukimas & PA-08, FR-41 & VT-39, VT-42; U-3, R-4 \\
+SK-3 & Užsiėmimo pradžia & PA-15, FR-42, FR-48, FR-72 & VT-60--VT-64; U-4 \\
+SK-4 & Ryšio nutrūkimas ir atkūrimas & PA-15, PA-16, FR-73, NFR-17 & VT-65--VT-67; U-10--U-14 \\
+SK-5 & Neįvykęs užsiėmimas ir lankomumas & PA-12, FR-59, NFR-26 & VT-43, VT-54--VT-58; U-5, L-1--L-4 \\
+SK-6 & Paskyros deaktyvavimas & PA-02, FR-09 & VT-12--VT-14, VT-16; C-3, R-5 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Funkcinių reikalavimų matrica}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.05cm}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{0.85cm}@{}}
+\caption{Funkcinių reikalavimų atsekamumo matrica}\label{tab:atsek-fr}\\
+\toprule \textbf{ID, pavadinimas} & \textbf{PA} & \textbf{Mod.} & \textbf{Ekranai, laiškai} & \textbf{API operacijos, fono darbai} & \textbf{VT} & \textbf{Perėj.} & \textbf{Seka} \\ \midrule \endfirsthead
+\toprule \textbf{ID, pavadinimas} & \textbf{PA} & \textbf{Mod.} & \textbf{Ekranai, laiškai} & \textbf{API operacijos, fono darbai} & \textbf{VT} & \textbf{Perėj.} & \textbf{Seka} \\ \midrule \endhead
+\bottomrule \endlastfoot
+\midrule \multicolumn{8}{@{}l}{\textit{P0. Paskyros, administravimas ir sporto erdvės}} \\ \midrule
+\textbf{FR-01} Dalyvio registracija sistemoje & PA-01 & P0 & E-02 & {\ttfamily register} & VT-01, VT-02 & C-1, C-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-02} Naudotojo autorizacija (prisijungimas) & PA-01 & P0 & E-01 & {\ttfamily login} & VT-04 & C-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-03} Užmiršto slaptažodžio atkūrimas & PA-01 & P0 & E-03, L-01 & {\ttfamily confirm\allowbreak{}Password\allowbreak{}Reset}, {\ttfamily request\allowbreak{}Password\allowbreak{}Reset} & VT-07 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-04} Naudotojo asmeninio profilio peržiūra & PA-01 & P0 & E-04 & {\ttfamily get\allowbreak{}Me} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-05} Naudotojo asmeninio profilio redagavimas & PA-01 & P0 & E-04 & {\ttfamily change\allowbreak{}Password}, {\ttfamily update\allowbreak{}Me} & VT-08 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-06} Vaidmenimis pagrįsta prieigos kontrolė (RBAC) & PA-01, PA-02 & P0 & E-01, E-42 & 85 operacijų & VT-09 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-07} Naudotojo paskyros sukūrimas administratoriaus sąsajoje & PA-02 & P0 & E-42 & {\ttfamily create\allowbreak{}User} & VT-01 & C-1, C-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-08} Naudotojo paskyros redagavimas administratoriaus sąsajoje & PA-02 & P0 & E-42 & {\ttfamily update\allowbreak{}User} & VT-08 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-09} Paskyros deaktyvavimas & PA-02 & P0 & E-42 & {\ttfamily deactivate\allowbreak{}User} & VT-13, VT-14 & C-3, R-5 & SK-6 \\ \addlinespace[2pt]
+\textbf{FR-10} Naudotojų sąrašo peržiūra ir filtravimas & PA-02 & P0 & E-41 & {\ttfamily list\allowbreak{}Users} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-11} Naudotojo detalios kortelės peržiūra & PA-02 & P0 & E-42 & {\ttfamily get\allowbreak{}User} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-12} Sporto erdvės pridėjimas & PA-03 & P0 & E-43 & {\ttfamily create\allowbreak{}Space} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-13} Sporto erdvės profilio redagavimas & PA-03 & P0 & E-44 & {\ttfamily update\allowbreak{}Space} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-14} Sporto erdvių sąrašo peržiūra & PA-03 & P0 & E-43 & {\ttfamily get\allowbreak{}Space}, {\ttfamily list\allowbreak{}Spaces} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-15} Sporto erdvės šalinimas & PA-03 & P0 & E-43 & {\ttfamily delete\allowbreak{}Space} & VT-20 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-16} Techninės įrangos priskyrimas erdvei & PA-03 & P0 & E-44 & {\ttfamily create\allowbreak{}Device}, {\ttfamily list\allowbreak{}Space\allowbreak{}Devices} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-17} Įrangos vaizdo ir garso parametrų keitimas & PA-03 & P0 & E-45 & {\ttfamily replace\allowbreak{}Device\allowbreak{}Settings}, {\ttfamily update\allowbreak{}Device} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-18} Įrangos parametrų peržiūra & PA-03 & P0 & E-45 & {\ttfamily get\allowbreak{}Device}, {\ttfamily list\allowbreak{}Space\allowbreak{}Devices}, {\ttfamily replace\allowbreak{}Device\allowbreak{}Settings} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-19} Techninės įrangos šalinimas & PA-03 & P0 & E-44 & {\ttfamily delete\allowbreak{}Device} & VT-23 & I-6 & -- \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P1. Užsiėmimų programų valdymas}} \\ \midrule
+\textbf{FR-20} Medijos failo įkėlimas & PA-04 & P1 & E-46 & {\ttfamily upload\allowbreak{}Media} & VT-25 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-21} Medijos failo peržiūra ir perklausa & PA-04 & P1 & E-46 & {\ttfamily get\allowbreak{}Media}, {\ttfamily get\allowbreak{}Media\allowbreak{}Content}, {\ttfamily list\allowbreak{}Media} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-22} Medijos metaduomenų redagavimas & PA-04 & P1 & E-46 & {\ttfamily update\allowbreak{}Media} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-23} Medijos failo šalinimas & PA-04 & P1 & E-46 & {\ttfamily delete\allowbreak{}Media} & VT-28 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-24} Pratimo sukūrimas & PA-04 & P1 & E-48 & {\ttfamily create\allowbreak{}Exercise} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-25} Pratimo redagavimas & PA-04 & P1 & E-48 & {\ttfamily update\allowbreak{}Exercise} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-26} Pratimo šalinimas & PA-04 & P1 & E-47 & {\ttfamily delete\allowbreak{}Exercise} & VT-29 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-27} Pratimų paieška & PA-04 & P1 & E-35, E-47 & {\ttfamily get\allowbreak{}Exercise}, {\ttfamily get\allowbreak{}Media\allowbreak{}Content}, {\ttfamily list\allowbreak{}Exercises} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-28} Užsiėmimo programos kūrimas & PA-05 & P1 & E-32, E-33 & {\ttfamily create\allowbreak{}Program} & VT-30 & P-1, V-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-29} Programų sąrašo ir struktūros peržiūra & PA-05 & P1 & E-32 & {\ttfamily get\allowbreak{}Program}, {\ttfamily list\allowbreak{}Exercises}, {\ttfamily list\allowbreak{}Programs}, {\ttfamily update\allowbreak{}Program} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-30} Programos etapo pridėjimas & PA-05 & P1 & E-33, E-35 & {\ttfamily create\allowbreak{}Program}, {\ttfamily create\allowbreak{}Program\allowbreak{}Version} & VT-31 & P-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-31} Programos etapų eiliškumo keitimas & PA-05 & P1 & E-33 & {\ttfamily create\allowbreak{}Program\allowbreak{}Version} & VT-31 & P-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-32} Programos etapo šalinimas & PA-05 & P1 & E-33 & {\ttfamily create\allowbreak{}Program\allowbreak{}Version} & VT-31 & P-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-33} Programų versijavimas & PA-05 & P1 & E-33 & {\ttfamily create\allowbreak{}Program\allowbreak{}Version} & VT-30 & P-1, V-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-34} Programos versijų istorijos peržiūra & PA-05 & P1 & E-34 & {\ttfamily get\allowbreak{}Program\allowbreak{}Version}, {\ttfamily list\allowbreak{}Program\allowbreak{}Versions} & VT-30 & P-1, V-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-35} Programos archyvavimas & PA-05 & P1 & E-32 & {\ttfamily archive\allowbreak{}Program} & VT-32 & P-3--5 & -- \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P2. Užsiėmimų valdymas}} \\ \midrule
+\textbf{FR-36} Grupinio užsiėmimo planavimas & PA-06 & P2 & E-20, E-21 & {\ttfamily create\allowbreak{}Session} & VT-34, VT-35, VT-37 & U-1, U-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-37} Individualaus užsiėmimo planavimas & PA-06 & P2 & E-20, E-21 & {\ttfamily create\allowbreak{}Session} & VT-34--37 & U-1, U-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-38} Virtualaus trenerio užsiėmimų planavimas & PA-07 & P2 & E-21 & {\ttfamily create\allowbreak{}Session} & VT-34 & U-1, U-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-39} Užsiėmimo duomenų keitimas & PA-08 & P2 & E-21, E-22 & {\ttfamily update\allowbreak{}Session} & VT-39 & U-2, U-3 & SK-2 \\ \addlinespace[2pt]
+\textbf{FR-40} Pranešimai apie užsiėmimo pakeitimus & PA-08 & P2 & E-22, L-03 & {\ttfamily update\allowbreak{}Session}, J-4 & VT-41 & U-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-41} Užsiėmimo atšaukimas ir rezervacijų anuliavimas & PA-08 & P2 & E-22, L-04 & {\ttfamily cancel\allowbreak{}Session} & VT-39, VT-42 & R-4, U-2, U-3 & SK-2 \\ \addlinespace[2pt]
+\textbf{FR-42} Užsiėmimo eigos paleidimas & PA-15 & P2 & E-22, E-30, E-31 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-60, VT-61 & U-4 & SK-3 \\ \addlinespace[2pt]
+\textbf{FR-43} Užsiėmimo eigos užbaigimas & PA-15 & P2 & E-31, E-54 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-67 & U-8 & SK-4 \\ \addlinespace[2pt]
+\textbf{FR-44} Užsiėmimo eigos pristabdymas & PA-15 & P2 & E-31, E-52 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-45} Užsiėmimo eigos tęsimas & PA-15 & P2 & E-31, E-52 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-46} Etapų praleidimas realiuoju laiku & PA-15 & P2 & E-31 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-63 & -- & SK-3 \\ \addlinespace[2pt]
+\textbf{FR-47} Etapo trukmės koregavimas vykdymo metu & PA-15 & P2 & E-31 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-63 & -- & SK-3 \\ \addlinespace[2pt]
+\textbf{FR-48} Valdymo pulto būsenos atvaizdavimas & PA-15 & P2 & E-31 & {\ttfamily get\allowbreak{}Execution\allowbreak{}State} & VT-64 & U-6 & SK-3 \\ \addlinespace[2pt]
+\textbf{FR-49} Virtualaus trenerio autonominis vykdymas & PA-07, PA-15 & P2 & E-30, E-51 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-60 & U-4 & SK-3 \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P3. Dalyvių valdymas}} \\ \midrule
+\textbf{FR-50} Tvarkaraščio ir laisvų vietų peržiūra & PA-09 & P3 & E-10 & {\ttfamily get\allowbreak{}Session}, {\ttfamily list\allowbreak{}Sessions} & VT-45, VT-48 & R-1 & SK-1 \\ \addlinespace[2pt]
+\textbf{FR-51} Vietos rezervavimas užsiėmime & PA-09 & P3 & E-11 & {\ttfamily reserve\allowbreak{}Seat} & VT-44, VT-45, VT-47 & R-1 & SK-1 \\ \addlinespace[2pt]
+\textbf{FR-52} Rezervacijos atšaukimas dalyvio iniciatyva & PA-10 & P3 & E-12 & {\ttfamily cancel\allowbreak{}Reservation} & VT-49 & R-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-53} Asmeninės rezervacijų istorijos peržiūra & PA-09 & P3 & E-12 & {\ttfamily list\allowbreak{}My\allowbreak{}Reservations} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-54} Dalyvio priskyrimas prie užsiėmimo rankiniu būdu & PA-11 & P3 & E-23 & {\ttfamily assign\allowbreak{}Participant} & VT-50 & R-2 & -- \\ \addlinespace[2pt]
+\textbf{FR-55} Dalyvio pašalinimas iš užsiėmimo sąrašo & PA-11 & P3 & E-23 & {\ttfamily remove\allowbreak{}Participant} & VT-51 & R-6 & -- \\ \addlinespace[2pt]
+\textbf{FR-56} Užsiėmimo dalyvių sąrašo peržiūra & PA-11 & P3 & E-23 & {\ttfamily list\allowbreak{}Coach\allowbreak{}Participants}, {\ttfamily list\allowbreak{}Session\allowbreak{}Participants} & VT-11 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-57} Dalyvio paieška pagal vardą ir pavardę & PA-11 & P3 & E-23 & {\ttfamily list\allowbreak{}Coach\allowbreak{}Participants} & VT-11 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-58} Dalyvio informacinės kortelės peržiūra & PA-11 & P3 & E-36 & {\ttfamily get\allowbreak{}Participant\allowbreak{}Card} & VT-11 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-59} Faktinio lankomumo žymėjimas ir taisymas & PA-12 & P3 & E-23 & {\ttfamily get\allowbreak{}Session\allowbreak{}Attendance}, {\ttfamily mark\allowbreak{}Attendance} & VT-54--57 & L-1, U-5 & SK-5 \\ \addlinespace[2pt]
+\textbf{FR-60} Lankomumo istorijos peržiūra & PA-12 & P3 & E-13, E-36 & {\ttfamily list\allowbreak{}Coach\allowbreak{}Attendance}, {\ttfamily list\allowbreak{}My\allowbreak{}Attendance} & VT-59 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-61} Automatiniai priminimai apie užsiėmimą & PA-18 & P3 & L-02 & J-3 & -- & -- & -- \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P4. Asmeninių programų valdymas}} \\ \midrule
+\textbf{FR-62} Dalyvio įvertinimo įrašymas & PA-13 & P4 & E-36, E-38 & {\ttfamily create\allowbreak{}Assessment}, {\ttfamily list\allowbreak{}Assessments} & VT-69 & A-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-63} Asmeninės programos sudarymas & PA-13 & P4 & E-15, E-38 & {\ttfamily create\allowbreak{}Personal\allowbreak{}Program} & VT-69 & A-1 & -- \\ \addlinespace[2pt]
+\textbf{FR-64} Pasiruošimo rekomendacijų įrašymas & PA-13 & P4 & E-15, E-38 & {\ttfamily create\allowbreak{}Personal\allowbreak{}Program}, {\ttfamily update\allowbreak{}Personal\allowbreak{}Program} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-65} Namų užduočių priskyrimas & PA-14 & P4 & E-15, E-35, E-38 & {\ttfamily create\allowbreak{}Home\allowbreak{}Task}, {\ttfamily create\allowbreak{}Personal\allowbreak{}Program} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-66} Nuotolinis asmeninės programos redagavimas & PA-13 & P4 & E-38, L-05 & {\ttfamily update\allowbreak{}Personal\allowbreak{}Program} & VT-71, VT-72 & A-2, A-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-67} Nuotolinis namų užduočių keitimas & PA-14 & P4 & E-38, L-05 & {\ttfamily update\allowbreak{}Home\allowbreak{}Task} & VT-71, VT-72 & A-2, A-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-68} Asmeninės programos užbaigimas ir archyvavimas & PA-13 & P4 & E-38 & {\ttfamily archive\allowbreak{}Personal\allowbreak{}Program}, {\ttfamily complete\allowbreak{}Personal\allowbreak{}Program} & VT-71, VT-73 & A-2, A-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-69} Namų užduočių šalinimas & PA-14 & P4 & E-38 & {\ttfamily delete\allowbreak{}Home\allowbreak{}Task} & VT-71 & A-2, A-3 & -- \\ \addlinespace[2pt]
+\textbf{FR-70} Asmeninių programų sąrašo peržiūra & PA-13, PA-14 & P4 & E-14, E-37 & {\ttfamily list\allowbreak{}My\allowbreak{}Home\allowbreak{}Tasks}, {\ttfamily list\allowbreak{}My\allowbreak{}Personal\allowbreak{}Programs}, {\ttfamily list\allowbreak{}Personal\allowbreak{}Programs} & VT-74 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-71} Asmeninės programos detalių peržiūra & PA-13, PA-14 & P4 & E-15, E-38 & {\ttfamily get\allowbreak{}Personal\allowbreak{}Program} & VT-74 & -- & -- \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P5. Vaizdinio turinio pateikimas}} \\ \midrule
+\textbf{FR-72} Užsiėmimo etapo vaizdo demonstravimas ekrane & PA-15 & P5 & E-50, E-51 & {\ttfamily player\allowbreak{}Get\allowbreak{}Media}, {\ttfamily player\allowbreak{}Get\allowbreak{}Package}, {\ttfamily player\allowbreak{}Schedule} & -- & -- & SK-3 \\ \addlinespace[2pt]
+\textbf{FR-73} Autonominis grotuvo veikimas nutrūkus ryšiui & PA-16 & P2 & E-40, E-49, E-53, K-01 & {\ttfamily list\allowbreak{}Incidents}, J-2 & VT-65 & U-10 & SK-4 \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P6. Garso įranga}} \\ \midrule
+\textbf{FR-74} Garso instrukcijų transliacija & PA-15 & P6 & E-31, E-51 & {\ttfamily player\allowbreak{}Get\allowbreak{}Package}, {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-75} Trenerio balso transliacija & PA-15 & P6 & E-31 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & -- & -- & -- \\ \addlinespace[2pt]
+\midrule \multicolumn{8}{@{}l}{\textit{P7. Duomenų ir istorijos valdymas}} \\ \midrule
+\textbf{FR-76} Užsiėmimų eigos istorijos saugojimas & PA-17 & P7 & E-24, E-49 & {\ttfamily get\allowbreak{}Session\allowbreak{}History}, {\ttfamily list\allowbreak{}Execution\allowbreak{}Logs}, {\ttfamily list\allowbreak{}Session\allowbreak{}History} & VT-67 & U-8 & SK-4 \\ \addlinespace[2pt]
+\textbf{FR-77} Lankomumo ataskaitos generavimas & PA-17 & P7 & E-24 & {\ttfamily get\allowbreak{}Attendance\allowbreak{}Report} & VT-75, VT-76 & -- & -- \\ \addlinespace[2pt]
+\textbf{FR-78} Erdvių ir įrangos užimtumo ataskaitos generavimas & PA-17 & P7 & E-24 & {\ttfamily get\allowbreak{}Occupancy\allowbreak{}Report} & VT-75, VT-77 & -- & -- \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup
+
+\subsection{Nefunkcinių reikalavimų matrica}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Daugelis nefunkcinių reikalavimų įgyvendinami ne konkrečiu ekranu ar operacija, o architektūros sprendimu,
+testavimu ar eksploatavimu, todėl čia jų ryšių yra mažiau. Reikalavimai, kurie sistemoje nesusieti nė su
+vienu elementu, išvardyti spragų patikroje.
+\par\endgroup
+
+\begingroup\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.05cm}>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{0.85cm}@{}}
+\caption{Nefunkcinių reikalavimų atsekamumo matrica}\label{tab:atsek-nfr}\\
+\toprule \textbf{ID, pavadinimas} & \textbf{PA} & \textbf{Mod.} & \textbf{Ekranai, laiškai} & \textbf{API operacijos, fono darbai} & \textbf{VT} & \textbf{Arch.} & \textbf{Seka} \\ \midrule \endfirsthead
+\toprule \textbf{ID, pavadinimas} & \textbf{PA} & \textbf{Mod.} & \textbf{Ekranai, laiškai} & \textbf{API operacijos, fono darbai} & \textbf{VT} & \textbf{Arch.} & \textbf{Seka} \\ \midrule \endhead
+\bottomrule \endlastfoot
+\textbf{NFR-01} Slaptažodžių saugojimas & PA-01, PA-02 & P0, S4 & -- & -- & VT-03 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-02} Sesijos nutraukimas ir apsauga nuo slaptažodžio spėliojimo & PA-01 & P0, S4 & E-01 & {\ttfamily login}, {\ttfamily logout}, {\ttfamily refresh\allowbreak{}Token} & VT-05, VT-06 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-03} Slaptažodžio sudėtingumas & PA-01, PA-02 & P0, S4 & E-02, E-04 & {\ttfamily change\allowbreak{}Password}, {\ttfamily confirm\allowbreak{}Password\allowbreak{}Reset}, {\ttfamily create\allowbreak{}User}, {\ttfamily register} & VT-03 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-04} Slaptažodžio atkūrimo nuorodos galiojimas & PA-01 & P0 & E-03, L-01 & {\ttfamily confirm\allowbreak{}Password\allowbreak{}Reset}, {\ttfamily request\allowbreak{}Password\allowbreak{}Reset} & VT-07 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-05} Administratoriaus veiksmų su paskyromis žurnalas & PA-02 & P0, S4 & E-42 & {\ttfamily create\allowbreak{}User}, {\ttfamily deactivate\allowbreak{}User}, {\ttfamily list\allowbreak{}Audit\allowbreak{}Log}, {\ttfamily update\allowbreak{}User}, J-6 & VT-18, VT-19 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-06} Asmens duomenų tvarkymas pagal BDAR & PA-01, PA-11 & P0, P3, S4 & E-02 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-07} Asmens duomenų saugojimo terminai & PA-01, PA-02, PA-12 & P0, P3, P4, S4 & -- & {\ttfamily erase\allowbreak{}User}, J-6 & VT-17, VT-19 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-08} Duomenų kopija ir ištrynimas (anonimizavimas) & PA-01, PA-02 & P0, P3, S4 & -- & {\ttfamily erase\allowbreak{}User}, {\ttfamily export\allowbreak{}My\allowbreak{}Data}, {\ttfamily request\allowbreak{}Erasure}, J-6 & VT-17, VT-18 & AS-5 & -- \\ \addlinespace[2pt]
+\textbf{NFR-09} Prieiga prie jautrių profilio duomenų & PA-01, PA-11 & P0, P3, S4 & -- & {\ttfamily get\allowbreak{}Participant\allowbreak{}Card} & VT-10 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-10} Bazinės versijos apimtis -- vienas centras & PA-03 & P0 & -- & -- & VT-22, VT-38 & AS-1 & -- \\ \addlinespace[2pt]
+\textbf{NFR-11} Pratimo demonstracijos atidarymo greitis & PA-04 & P1 & E-35 & {\ttfamily get\allowbreak{}Media\allowbreak{}Content} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-12} Katalogo medžiagos naudojimo teisės & PA-04 & P1 & E-46 & {\ttfamily upload\allowbreak{}Media} & VT-27 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-13} Vaizdo turinio raiška & PA-04 & P1, S2 & E-46 & {\ttfamily upload\allowbreak{}Media} & VT-26 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-14} Trenerio komandų vėlavimas & PA-15 & P2, P5, P6, S1, S2, S3 & E-31 & {\ttfamily send\allowbreak{}Session\allowbreak{}Command} & VT-64 & AS-2 & SK-3 \\ \addlinespace[2pt]
+\textbf{NFR-15} Paprastas užsiėmimo paleidimas ir valdymas & PA-15 & P2 & E-30, E-31 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-16} Vienalaikės treniruotės baseine ir salėje & PA-15 & P0, P2, S1, S2 & -- & -- & VT-22, VT-38 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-17} Užsiėmimo tęstinumas sutrikus ryšiui & PA-15, PA-16 & P2, P5, P6, S1, S2 & E-40, E-49, E-53, K-01 & -- & VT-65, VT-66 & AS-2 & SK-4 \\ \addlinespace[2pt]
+\textbf{NFR-18} Turinio atsisiuntimas į grotuvą prieš užsiėmimą & PA-15 & P2, P5, S1, S2 & E-22, E-50 & {\ttfamily player\allowbreak{}Content\allowbreak{}Status}, {\ttfamily player\allowbreak{}Get\allowbreak{}Media}, {\ttfamily player\allowbreak{}Schedule} & VT-61 & AS-2 & SK-3 \\ \addlinespace[2pt]
+\textbf{NFR-19} Tvarkaraščio užkrovimo greitis & PA-09 & P3 & E-10 & {\ttfamily list\allowbreak{}Sessions} & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-20} Rezervavimo veiksmų greitis & PA-09--11 & P3 & E-11 & {\ttfamily reserve\allowbreak{}Seat} & -- & AS-3 & -- \\ \addlinespace[2pt]
+\textbf{NFR-21} Sąrašų ir paieškos greitis & PA-02, PA-09, PA-11, PA-12 & P0, P3 & E-41, E-47 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-22} Verslo logikos automatiniai testai & PA-09, PA-11, PA-12, PA-18 & P3 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-23} Priminimų siuntimo laikas ir unikalumas & PA-18 & P3 & L-02 & J-3 & VT-53 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-24} Trenerio ir dalyvio prieigos ribos & PA-09, PA-11, PA-12 & P3 & E-36 & {\ttfamily get\allowbreak{}Participant\allowbreak{}Card}, {\ttfamily list\allowbreak{}Coach\allowbreak{}Participants} & VT-11, VT-59 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-25} Paskutinės laisvos vietos rezervavimas lygiagrečiai & PA-09, PA-11 & P3 & E-11 & {\ttfamily reserve\allowbreak{}Seat} & VT-47 & -- & SK-1 \\ \addlinespace[2pt]
+\textbf{NFR-26} Lankomumo ir rezervacijų pakeitimų atsekamumas & PA-08, PA-10--12 & P0, P2, P3 & E-23 & {\ttfamily mark\allowbreak{}Attendance} & VT-51, VT-57 & -- & SK-5 \\ \addlinespace[2pt]
+\textbf{NFR-27} Priminimų siuntimo pakartojimas & PA-18 & P3 & -- & J-3 & VT-53 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-28} Rezervavimo paprastumas naujam dalyviui & PA-09 & P3 & E-10 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-29} Priminimų laiškų turinys be reklamos & PA-18 & P3 & L-02 & J-3 & VT-53 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-30} Prisitaikanti sąsaja telefonui, planšetei ir kompiuteriui & PA-13, PA-14 & P4 & E-14, E-15 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-31} Pratimo ir laikmačio atitiktis programos laikui & PA-15 & P2, P5, S1, S2 & E-51 & -- & -- & AS-2 & -- \\ \addlinespace[2pt]
+\textbf{NFR-32} Skaitomumas iš atstumo & PA-15 & P5, S2 & E-51 & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-33} Suderinamumas su įvairia vaizdo ir garso įranga & PA-03, PA-15 & P0, P5, P6, S2, S3 & -- & -- & -- & AS-1 & -- \\ \addlinespace[2pt]
+\textbf{NFR-34} Įrangos tinkamumas drėgnai aplinkai & PA-03 & P0, P5, P6 & -- & -- & -- & AS-1 & -- \\ \addlinespace[2pt]
+\textbf{NFR-35} Trenerio balso vėlavimas & PA-15 & P6, S2, S3 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-36} Garso kokybė ir pertrūkiai & PA-15 & P6, S3 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-37} Garso ir valdymo kanalų apsauga & PA-15 & P0, P6, S3, S4 & -- & {\ttfamily create\allowbreak{}Device}, {\ttfamily player\allowbreak{}Me}, {\ttfamily rotate\allowbreak{}Device\allowbreak{}Key} & -- & AS-4 & -- \\ \addlinespace[2pt]
+\textbf{NFR-38} Ausinių ryšio atsistatymas & PA-15 & P6, S3 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-39} Garso perdavimas didelei dalyvių grupei & PA-15 & P6, S3 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-40} Trenerio balso neįrašymas & PA-15 & P6, S3 & -- & -- & VT-68 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-41} Ataskaitų sudarymo greitis & PA-17 & P7 & E-24 & {\ttfamily get\allowbreak{}Attendance\allowbreak{}Report} & VT-78 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-42} Istorijos saugojimo trukmė & PA-12, PA-17 & P1, P3, P7 & -- & J-6 & VT-19 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-43} Rezervacijų ir lankomumo įrašų išlikimas & PA-08, PA-17 & P0, P2, P3, P7 & -- & J-6 & VT-13, VT-18, VT-42 & -- & SK-2, SK-6 \\ \addlinespace[2pt]
+\textbf{NFR-44} Naudotojų skaičius ir vienalaikė apkrova & -- & S4 & -- & -- & -- & AS-3 & -- \\ \addlinespace[2pt]
+\textbf{NFR-45} Šifruotas ryšys naršyklė--serveris & -- & S4 & -- & -- & -- & AS-4 & -- \\ \addlinespace[2pt]
+\textbf{NFR-46} Prieigos valdymas pagal vaidmenis & PA-01, PA-18 & P0, S4 & -- & 85 operacijų & VT-09 & AS-4 & -- \\ \addlinespace[2pt]
+\textbf{NFR-47} Apsauga nuo dažniausių žiniatinklio pažeidžiamumų & -- & S4 & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-48} Žiniatinklio sistemos pasiekiamumas & -- & S4 & -- & -- & -- & AS-5 & -- \\ \addlinespace[2pt]
+\textbf{NFR-49} Atsarginės kopijos ir atkūrimas & -- & S4 & -- & J-6 & VT-19 & AS-5 & -- \\ \addlinespace[2pt]
+\textbf{NFR-50} Aiškūs klaidų ir būsenų pranešimai & -- & P3 & -- & -- & VT-80 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-51} Prieinamumo gairių atitiktis & -- & -- & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-52} Veikimas populiariausiose naršyklėse & -- & -- & -- & -- & -- & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-53} Sistemos veikimo stebėsena & PA-16 & S4 & -- & J-6 & VT-19 & AS-5 & -- \\ \addlinespace[2pt]
+\textbf{NFR-54} Lietuvių kalba ir lietuviški simboliai & -- & P0, P1, P3 & -- & -- & VT-80 & -- & -- \\ \addlinespace[2pt]
+\textbf{NFR-55} Lietuvos laiko juosta ir laiko perėjimas & PA-06, PA-09, PA-18 & P2, P3, S1 & -- & -- & VT-79 & -- & -- \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup
+
+\subsection{Panaudojimo atvejų matrica}
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.0cm}@{}}
+\caption{Panaudojimo atvejų atsekamumo matrica}\label{tab:atsek-pa}\\
+\toprule \textbf{PA} & \textbf{Panaudojimo atvejis} & \textbf{FR} & \textbf{Ekranai, laiškai} & \textbf{API operacijos} & \textbf{VT} & \textbf{Seka} \\ \midrule \endfirsthead
+\toprule \textbf{PA} & \textbf{Panaudojimo atvejis} & \textbf{FR} & \textbf{Ekranai, laiškai} & \textbf{API operacijos} & \textbf{VT} & \textbf{Seka} \\ \midrule \endhead
+\bottomrule \endlastfoot
+PA-01 & Registruotis ir valdyti savo paskyrą & FR-01--06 & E-01--04, L-01 & 5 & VT-01, VT-02, VT-04, VT-07--09 & -- \\ \addlinespace[2pt]
+PA-02 & Administruoti naudotojus ir vaidmenis & FR-06--11 & E-41, E-42 & 6 & VT-01, VT-08, VT-09, VT-13, VT-14, VT-16 & SK-6 \\ \addlinespace[2pt]
+PA-03 & Tvarkyti sporto erdves ir įrangą & FR-12--19 & E-43--45 & 9 & VT-20, VT-23 & -- \\ \addlinespace[2pt]
+PA-04 & Tvarkyti pratimus ir mokomąją medžiagą & FR-20--27 & E-46--48 & 8 & VT-25, VT-28, VT-29 & -- \\ \addlinespace[2pt]
+PA-05 & Sudaryti ir keisti užsiėmimo programą & FR-28--35 & E-32--35 & 7 & VT-30--32 & -- \\ \addlinespace[2pt]
+PA-06 & Suplanuoti užsiėmimą su treneriu & FR-36, FR-37 & E-20, E-21, E-30 & 1 & VT-24, VT-34--37 & -- \\ \addlinespace[2pt]
+PA-07 & Suplanuoti virtualaus trenerio užsiėmimą & FR-38, FR-49 & E-21 & 1 & VT-34, VT-60 & -- \\ \addlinespace[2pt]
+PA-08 & Keisti arba atšaukti užsiėmimą & FR-39--41 & E-20--22, L-03, L-04 & 2 & VT-39--42 & SK-2 \\ \addlinespace[2pt]
+PA-09 & Rezervuoti vietą užsiėmime & FR-50, FR-51, FR-53 & E-10--12 & 4 & VT-44--48, VT-80 & SK-1 \\ \addlinespace[2pt]
+PA-10 & Atšaukti savo rezervaciją & FR-52 & E-12 & 2 & VT-49 & -- \\ \addlinespace[2pt]
+PA-11 & Priskirti arba pašalinti užsiėmimo dalyvį & FR-54--58 & E-23, E-36 & 3 & VT-11, VT-50, VT-51 & -- \\ \addlinespace[2pt]
+PA-12 & Fiksuoti lankomumą ir peržiūrėti istoriją & FR-59, FR-60 & E-13, E-23 & 4 & VT-43, VT-54--59 & SK-5 \\ \addlinespace[2pt]
+PA-13 & Sudaryti ir nuotoliniu būdu keisti asmeninę programą & FR-62--64, FR-66, FR-68, FR-70, FR-71 & E-35--38, L-05 & 8 & VT-69, VT-71--74 & -- \\ \addlinespace[2pt]
+PA-14 & Peržiūrėti asmeninę programą ir namų užduotis & FR-65, FR-67, FR-69--71 & E-14, E-15, E-37 & 5 & VT-71, VT-72, VT-74 & -- \\ \addlinespace[2pt]
+PA-15 & Vykdyti ir valdyti užsiėmimą & FR-42--49, FR-72, FR-74, FR-75 & E-22, E-30, E-31, E-50--54 & 3 & VT-60, VT-61, VT-63--65, VT-67 & SK-3, SK-4 \\ \addlinespace[2pt]
+PA-16 & Peržiūrėti veikimo sutrikimą & FR-73 & E-31, E-40, E-49, E-53, K-01 & 2 & VT-65, VT-66 & SK-4 \\ \addlinespace[2pt]
+PA-17 & Peržiūrėti istoriją ir ataskaitas & FR-76--78 & E-24, E-49 & 4 & VT-67, VT-75--77 & -- \\ \addlinespace[2pt]
+PA-18 & Gauti priminimą apie užsiėmimą & FR-61 & L-02 & -- & VT-53 & -- \\ \addlinespace[2pt]
+\end{longtable}
+\endgroup
+
+\noindent Stulpelyje „API operacijos“ nurodytas operacijų, kurių \texttt{x-requirement-ids} yra šis
+PA, skaičius. Stulpelyje „VT“ pateiktos taisyklės, kuriose nurodytas šis PA arba šio PA reikalavimas.
