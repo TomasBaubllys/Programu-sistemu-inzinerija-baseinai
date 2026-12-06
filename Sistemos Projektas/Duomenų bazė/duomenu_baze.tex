@@ -104,9 +104,9 @@ kurią nurodo jo pavadinimas. Tikslūs apribojimų apibrėžimai yra faile
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{vardas} varchar(100), *\,\code{pavarde} varchar(100), \,\code{telefonas} varchar(20), \,\code{gimimo\_data} date, \,\code{plaukimo\_lygis} varchar(100), \,\code{tikslai} varchar(2000), \,\code{pastabos\_treneriui} varchar(2000)}\\[2pt]
 \code{trenerio\_profilis} & Trenerio profilis & Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{vardas} varchar(100), *\,\code{pavarde} varchar(100), \,\code{aprasymas} varchar(2000)}\\[2pt]
-\code{prisijungimo\_sesija} & nauja (API 3 sk.) & Pirminis raktas yra UUID, nes jis įrašomas į prieigos žetoną. Baigta sesija turi pabaigos priežastį.\\
+\code{prisijungimo\_sesija} & nauja (\ref{api:auth}) & Pirminis raktas yra UUID, nes jis įrašomas į prieigos žetoną. Baigta sesija turi pabaigos priežastį.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} uuid, *\,\code{naudotojas\_id} bigint, *\,\code{sukurta} timestamptz, \,\code{baigta} timestamptz, \,\code{priezastis} varchar(30)}\\[2pt]
-\code{atnaujinimo\_zetonas} & nauja (API 3 sk.) & Unikali 32 baitų žetono maiša. Šalinamas kartu su sesija.\\
+\code{atnaujinimo\_zetonas} & nauja (\ref{api:auth}) & Unikali 32 baitų žetono maiša. Šalinamas kartu su sesija.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{sesija\_id} uuid, *\,\code{zetono\_maisa} bytea, *\,\code{isduotas} timestamptz, \,\code{panaudotas} timestamptz}\\[2pt]
 \code{slaptazodzio\_atkurimas} & nauja (NFR-04) & Unikali 32 baitų žetono maiša. Galioja lygiai 1 valandą.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{zetono\_maisa} bytea, *\,\code{sukurta} timestamptz, *\,\code{galioja\_iki} timestamptz, \,\code{panaudota} timestamptz}\\[2pt]
@@ -117,12 +117,12 @@ kurią nurodo jo pavadinimas. Tikslūs apribojimų apibrėžimai yra faile
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{pavadinimas} varchar(100), *\,\code{adresas} varchar(200), *\,\code{vietu\_skaicius} integer}\\[2pt]
 \code{erdves\_profilis} & Erdvės vaizdo ir garso profilis & Santykis su erdve vienas su vienu (unikalus \code{erdve\_id}). Raiškų sąrašai.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{erdve\_id} bigint, *\,\code{vaizdo\_raiska} varchar(10), *\,\code{garso\_raiska} varchar(10)}\\[2pt]
-\code{irenginys} & Įrenginys & Erdvėje ne daugiau kaip vienas grotuvas (dalinis unikalus indeksas). Rakto maiša yra tik grotuvo ir yra unikali.\\
+\code{irenginys} & Įrenginys & Erdvėje ne daugiau kaip vienas naudojamas grotuvas (dalinis unikalus indeksas). Rakto maiša yra tik grotuvo ir yra unikali.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{erdve\_id} bigint, *\,\code{tipas} varchar(20), *\,\code{pavadinimas} varchar(100), *\,\code{busena} varchar(12), \,\code{programines\_irangos\_versija} varchar(50), \,\code{ip\_adresas} inet, \,\code{rakto\_maisa} bytea, \,\code{raktas\_isduotas} timestamptz}\\[2pt]
 \code{vaizdo\_irenginio\_nustatymai} & Vaizdo įrenginio nustatymai & Vienas įrašas įrenginiui. Ryškumas nuo 0 iki 100.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, \,\code{raiska} varchar(10), \,\code{ryskumas} smallint}\\[2pt]
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, *\,\code{raiska} varchar(10), *\,\code{ryskumas} smallint}\\[2pt]
 \code{garso\_irenginio\_nustatymai} & Garso įrenginio nustatymai & Vienas įrašas įrenginiui. Garsumas nuo 0 iki 100, išėjimų sąrašas.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, \,\code{garsumas} smallint, \,\code{isejimas} varchar(10)}\\[2pt]
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, *\,\code{garsumas} smallint, *\,\code{isejimas} varchar(10)}\\[2pt]
 \multicolumn{3}{@{}l}{\textbf{P1 Turinys ir programos}}\\\nopagebreak
 \code{mokomoji\_medziaga} & Mokomoji medžiaga & Unikali failo nuoroda. MIME tipas atitinka medžiagos tipą. Vaizdas ne didesnis kaip 1920 x 1080, failas ne didesnis kaip 2 GiB.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{pavadinimas} varchar(150), *\,\code{tipas} varchar(10), *\,\code{failo\_nuoroda} varchar(300), *\,\code{saltinis} varchar(300), *\,\code{mime\_tipas} varchar(50), *\,\code{trukme\_s} integer, \,\code{plotis} integer, \,\code{aukstis} integer, *\,\code{dydis\_baitais} bigint, *\,\code{sha256} bytea, *\,\code{sukurta} timestamptz}\\[2pt]
@@ -139,13 +139,13 @@ kurią nurodo jo pavadinimas. Tikslūs apribojimų apibrėžimai yra faile
 \multicolumn{3}{@{}l}{\textbf{P2 Užsiėmimai ir vykdymas}}\\\nopagebreak
 \code{uzsiemimas} & Užsiėmimas & Būsenų, tipų ir režimų sąrašai. Individualus užsiėmimas turi 1 vietą. Pabaiga lygi pradžiai ir trukmei. Erdvės ir trenerio laikai nepersidengia (išimties apribojimai). \code{rysys\_atkurtas} galimas tik būsenoje \code{vykdomas\_be\_rysio}.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{versija\_id} bigint, *\,\code{erdve\_id} bigint, \,\code{treneris\_id} bigint, *\,\code{pavadinimas} varchar(150), *\,\code{tipas} varchar(12), *\,\code{rezimas} varchar(12), *\,\code{vietu\_skaicius} integer, *\,\code{pradzia} timestamptz, *\,\code{trukme\_min} integer, *\,\code{pabaiga} timestamptz, *\,\code{turinys\_parengtas} boolean, *\,\code{rysys\_atkurtas} boolean, *\,\code{busena} varchar(20), *\,\code{busenos\_versija} integer, *\,\code{garsumas} smallint, *\,\code{instrukcijos\_nutildytos} boolean, \,\code{paketo\_maisa} bytea, \,\code{faktine\_pradzia} timestamptz, \,\code{faktine\_pabaiga} timestamptz, *\,\code{sukurta} timestamptz, *\,\code{atnaujinta} timestamptz}\\[2pt]
-\code{uzsiemimo\_nustatymai} & Užsiėmimo nustatymai & Vienas įrašas užsiėmimui. Raiškų sąrašai.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, \,\code{vaizdo\_nustatymai} varchar(10), \,\code{garso\_nustatymai} varchar(10)}\\[2pt]
+\code{uzsiemimo\_nustatymai} & Užsiėmimo nustatymai & Vienas įrašas užsiėmimui. Abi raiškos privalomos.\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, *\,\code{vaizdo\_nustatymai} varchar(10), *\,\code{garso\_nustatymai} varchar(10)}\\[2pt]
 \code{vykdymo\_zurnalas} & Vykdymo žurnalas & Įvykių sąrašas sutampa su API. Treneris nurodomas tik komandų įvykiuose. Unikalus grotuvo pranešimo ID.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, *\,\code{laikas} timestamptz, *\,\code{ivykis} varchar(30), \,\code{etapas\_id} bigint, \,\code{treneris\_id} bigint, \,\code{detales} jsonb, \,\code{pranesimo\_id} uuid}\\[2pt]
 \multicolumn{3}{@{}l}{\textbf{P3 Rezervacijos ir lankomumas}}\\\nopagebreak
-\code{rezervacija} & Rezervacija & Viena aktyvi dalyvio rezervacija užsiėmime (dalinis unikalus indeksas). Atšaukimo laikas yra tada ir tik tada, kai rezervacija atšaukta ar pašalinta. Tuščias dalyvis galimas tik anonimizuotame įraše.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, \,\code{dalyvis\_id} bigint, \,\code{uzregistravo\_id} bigint, \,\code{atsauke\_id} bigint, *\,\code{sukurta} timestamptz, \,\code{atsaukta} timestamptz, *\,\code{priminimas\_issiustas} boolean, *\,\code{busena} varchar(10), \,\code{anonimizuota} timestamptz}\\[2pt]
+\code{rezervacija} & Rezervacija & Viena aktyvi dalyvio rezervacija užsiėmime (dalinis unikalus indeksas). Atšaukimo laikas ir atšaukusiojo vaidmuo yra tada ir tik tada, kai rezervacija atšaukta ar pašalinta. Vaidmenys saugomi veiksmo metu. Tuščias dalyvis galimas tik anonimizuotame įraše.\\
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, \,\code{dalyvis\_id} bigint, \,\code{uzregistravo\_id} bigint, \,\code{atsauke\_id} bigint, *\,\code{uzregistravo\_vaidmuo} varchar(20), \,\code{atsauke\_vaidmuo} varchar(20), *\,\code{sukurta} timestamptz, \,\code{atsaukta} timestamptz, *\,\code{priminimas\_issiustas} boolean, *\,\code{busena} varchar(10), \,\code{anonimizuota} timestamptz}\\[2pt]
 \code{lankomumo\_irasas} & Lankomumo įrašas & Vienas įrašas rezervacijai. Pataisymo laikas ne ankstesnis už žymėjimo laiką.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{rezervacija\_id} bigint, *\,\code{dalyvavo} boolean, \,\code{pazymejo\_id} bigint, *\,\code{pazymeta} timestamptz, \,\code{pataisyta} timestamptz}\\[2pt]
 \multicolumn{3}{@{}l}{\textbf{P4 Asmeninės programos}}\\\nopagebreak
@@ -160,7 +160,7 @@ kurią nurodo jo pavadinimas. Tikslūs apribojimų apibrėžimai yra faile
 \code{namu\_uzduotis} & Namų užduotis & Šalinama kartu su programa.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{asm\_programa\_id} bigint, *\,\code{pratimas\_id} bigint, *\,\code{terminas} date}\\[2pt]
 \multicolumn{3}{@{}l}{\textbf{Pranešimai}}\\\nopagebreak
-\code{laisku\_eile} & nauja (API 11 sk.) & Unikalus laiško raktas, todėl to paties įvykio laiškas nesukuriamas du kartus. Ne daugiau kaip 4 bandymai.\\
+\code{laisku\_eile} & nauja (\ref{api:fono}) & Unikalus laiško raktas, todėl to paties įvykio laiškas nesukuriamas du kartus. Ne daugiau kaip 4 bandymai.\\
 \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{unikalumo\_raktas} varchar(200), *\,\code{laiskas} varchar(3), *\,\code{naudotojas\_id} bigint, *\,\code{duomenys} jsonb, *\,\code{busena} varchar(10), *\,\code{bandymai} smallint, *\,\code{kitas\_bandymas} timestamptz, *\,\code{sukurta} timestamptz, \,\code{issiusta} timestamptz}\\[2pt]
 \bottomrule
 \end{longtable}
@@ -181,12 +181,13 @@ Skirtumai pateikti lentelėje \ref{db-tab:skirtumai}.
 \textbf{Lentelė} & \textbf{Pakeitimas} & \textbf{Priežastis}\\\midrule
 \endhead
 \code{naudotojas} & Pridėti \code{deaktyvuota}, \code{nesekmingi\_bandymai}, \code{uzrakinta\_iki}, \code{istrynimo\_prasymas}. & Nuo deaktyvavimo skaičiuojami 3 mėnesiai (NFR-07). Užrakinimas po 5 nesėkmių (NFR-02). Prašymas ištrinti duomenis (NFR-08).\\
-\code{dalyvio\_profilis}, \code{trenerio\_profilis} & \code{naudotojas\_id} yra unikalus. & Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį. Jei naudotojui grąžinamas ankstesnis vaidmuo, naudojamas jo esamas profilis.\\
+\code{dalyvio\_profilis}, \code{trenerio\_profilis} & \code{naudotojas\_id} yra unikalus. & Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį. Pakeitus vaidmenį, ankstesnio vaidmens profilis lieka istorijai. Jei naudotojui grąžinamas ankstesnis vaidmuo, naudojamas jo esamas profilis, o vardas ir pavardė perrašomi (\ref{api:rest}).\\
 \code{irenginys} & Pridėti \code{rakto\_maisa} ir \code{raktas\_isduotas}. \code{ip\_adresas} saugomas tipu \code{inet}. & Grotuvo autentifikacija (NFR-37). Tipas \code{inet} pats patikrina IPv4 ir IPv6 adreso formatą.\\
 \code{mokomoji\_medziaga} & Pridėti \code{saltinis}, \code{mime\_tipas}, \code{plotis}, \code{aukstis}, \code{dydis\_baitais}, \code{sha256}, \code{sukurta}. & Šaltinis ar licencija (NFR-12). Raiškos riba (NFR-13). Grotuvas pagal maišą patikrina failo vientisumą.\\
 \code{uzsiemimas} & Pridėti \code{pabaiga}, \code{busenos\_versija}, \code{garsumas}, \code{instrukcijos\_nutildytos}, \code{paketo\_maisa}, \code{faktine\_pradzia}, \code{faktine\_pabaiga}, \code{sukurta}, \code{atnaujinta}. & Pabaiga reikalinga laiko sankirtos apribojimams ir fono darbui J-1. Kiti laukai yra valdymo pulto ir grotuvo būsena (\ref{api:versijos}). Faktinius laikus naudoja istorija ir ataskaitos, todėl jų nereikia kaskart skaičiuoti iš žurnalo.\\
 \code{vykdymo\_zurnalas} & Pridėti \code{detales} (\code{jsonb}) ir unikalų \code{pranesimo\_id} (\code{uuid}). & Komandos argumentai ir etapų numeriai. Pakartotas grotuvo pranešimas neįrašomas antrą kartą.\\
-\code{rezervacija} & \code{dalyvis\_id} tapo neprivalomas. Pridėtas \code{anonimizuota}. & Anonimizuota rezervacija lieka ataskaitoms, bet nebesusieta su asmeniu (NFR-08, NFR-42).\\
+\code{rezervacija} & \code{dalyvis\_id} tapo neprivalomas. Pridėti \code{anonimizuota}, \code{uzregistravo\_vaidmuo} ir \code{atsauke\_vaidmuo}. & Anonimizuota rezervacija lieka ataskaitoms, bet nebesusieta su asmeniu (NFR-08, NFR-42). API rodo vaidmenį, kurį naudotojas turėjo veiksmo metu. Jei vaidmuo vėliau pasikeistų, istorija vis tiek būtų teisinga.\\
+\code{uzsiemimo\_nustatymai}, \code{vaizdo\_irenginio\_nustatymai}, \code{garso\_irenginio\_nustatymai} & Nustatymų stulpeliai tapo privalomi. & API visada pateikia visus nustatymus. Užsiėmimo nustatymai kuriant perimami iš erdvės profilio. Jei įrenginys nustatymų neturi, eilutė nekuriama.\\
 \code{lankomumo\_irasas}, \code{programos\_versija}, \code{ivertinimas}, \code{asmenine\_programa} & Nuoroda į trenerį tapo neprivaloma. & Tuščia nuoroda reiškia, kad trenerio paskyra ištrinta (NFR-07).\\
 \code{vykdymo\_zurnalas} & Sistemos įvykį nusako įvykio tipas, o ne tuščias \code{treneris\_id}. & Ištrynus trenerio paskyrą, jo komandų įrašuose \code{treneris\_id} taip pat tampa tuščias. CHECK apribojimas neleidžia sistemos įvykiui turėti trenerio.\\
 \code{asmenine\_programa}, \code{uzsiemimo\_programa} & Pridėti \code{aprasymas}, \code{sukurta}, \code{atnaujinta}, \code{uzdaryta}. & Aprašymas yra klasių diagramoje. Nuo uždarymo skaičiuojami 3 mėnesiai (NFR-07).\\
@@ -204,8 +205,9 @@ keičiami duomenys.
   (API N-14). Erdvės vietų negalima sumažinti žemiau suplanuotų užsiėmimų
   vietų.
 \item Pratimo medžiaga yra vaizdas. Etapo garso instrukcija yra garsas.
-\item Profilis atitinka paskyros vaidmenį. Administratorius profilio
-  neturi.
+\item Dabartinis paskyros vaidmuo turi jį atitinkantį profilį. Administratoriaus
+  vaidmuo profilio neturi. Ankstesnio vaidmens profilis gali likti
+  istorijai, bet API jo negrąžina.
 \item Versijos etapų numeriai yra 1, 2, \ldots, n be tarpų. Pratimų
   numeriai etape ir asmeninėje programoje taip pat eina be tarpų.
 \item Vaizdo nustatymai yra tik grotuvui ir ekranui. Garso nustatymai yra
@@ -244,7 +246,7 @@ paaiškinti. Kitų išorinių raktų indeksai pateikti faile \code{schema.sql}.
 \code{vykdymo\_zurnalas\_uzsiemimas\_ix} & \code{uzsiemimas\_id}, \code{laikas} & Užsiėmimo eigos istorija (FR-76).\\
 \code{vykdymo\_zurnalas\_sutrikimai\_ix} & \code{laikas}, kai \code{ivykis = 'connection\_lost'} & Ryšio sutrikimų sąrašas (PA-16).\\
 \code{vykdymo\_zurnalas\_pranesimas\_uk} (unikalus) & \code{pranesimo\_id} & Pakartotas grotuvo pranešimas apdorojamas vieną kartą (\ref{api:versijos}).\\
-\code{irenginys\_vienas\_grotuvas\_uk} (unikalus) & \code{erdve\_id}, kai \code{tipas = 'grotuvas'} & Erdvėje vienas grotuvas (NFR-10).\\
+\code{irenginys\_vienas\_grotuvas\_uk} (unikalus) & \code{erdve\_id}, kai \code{tipas = 'grotuvas'} ir \code{busena = 'naudojamas'} & Erdvėje vienas naudojamas grotuvas (NFR-10). Taisomą ar grąžintą grotuvą galima pakeisti nauju.\\
 \code{programos\_versija\_aktuali\_uk} (unikalus) & \code{programa\_id}, kai \code{busena = 'aktuali'} & Programa turi lygiai vieną aktualią versiją (FR-33).\\
 \code{irenginys\_raktas\_uk}, \code{atnaujinimo\_zetonas\_maisa\_uk}, \code{slaptazodzio\_atkurimas\_maisa\_uk} (unikalūs) & Rakto arba žetono maiša & Grotuvas ir naudotojas autentifikuojami pagal maišą viena paieška (NFR-04, NFR-37).\\
 \code{laisku\_eile\_laukia\_ix} & \code{kitas\_bandymas}, kai \code{busena = 'laukia'} & Laiškų siuntimo darbas J-4.\\
@@ -402,7 +404,8 @@ klaidą.
 \code{23P01} & \code{uzsiemimas\_erdve\_laikas\_ex} & \code{409 SPACE\_TIME\_CONFLICT}\\
 \code{23P01} & \code{uzsiemimas\_treneris\_laikas\_ex} & \code{409 COACH\_TIME\_CONFLICT}\\
 \code{23503} & Išorinis raktas į \code{mokomoji\_medziaga}, \code{pratimas} arba \code{sporto\_erdve} & \code{409 MEDIA\_IN\_USE}, \code{409 EXERCISE\_IN\_USE} arba \code{409 SPACE\_HAS\_DEPENDENCIES}\\
-\code{23514} & Bet kuris CHECK apribojimas & \code{500}. Serveris turėjo atmesti tokią reikšmę anksčiau, todėl tai yra programos klaida.\\
+\code{23514} & \code{uzsiemimas\_treneris\_ck}, kai ištrinama trenerio paskyra & \code{409 COACH\_HAS\_FUTURE\_SESSIONS}\\
+\code{23514} & Bet kuris kitas CHECK apribojimas & \code{500}. Serveris turėjo atmesti tokią reikšmę anksčiau, todėl tai yra programos klaida.\\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -540,7 +543,7 @@ lentelėje B medžio indeksas eilutę randa per kelis puslapių skaitymus.
 
 Šį įvertį patikrinome. Bandomąją duomenų bazę užpildėme trejų metų
 apimtimi pagal lentelę \ref{db-tab:apimtis}. Visa duomenų bazė su
-indeksais užėmė 341~MB, iš jų vykdymo žurnalas 238~MB. Užklausų trukmė
+indeksais užėmė 343~MB, iš jų vykdymo žurnalas 238~MB. Užklausų trukmė
 pateikta lentelėje \ref{db-tab:matavimai}. Matavome vieno naudotojo
 užklausas nešiojamajame kompiuteryje, todėl tai nepakeičia apkrovos testo
 (NFR-44). Vis dėlto net trejų metų ataskaita trunka daug mažiau nei
@@ -556,12 +559,12 @@ leidžiamos 10~s.
 \textbf{Užklausa} & \textbf{Naudojamas indeksas} & \textbf{Trukmė}\\\midrule
 \endhead
 Aktyvių rezervacijų skaičius rezervuojant (T-1) & \code{rezervacija\_aktyvi\_uk} & 0,2~ms\\
-Savaitės tvarkaraštis su laisvomis vietomis, 252 užsiėmimai (FR-50) & \code{uzsiemimas\_pradzia\_ix} & 1,8~ms\\
-Užsiėmimo eigos istorija (FR-76) & \code{vykdymo\_zurnalas\_uzsiemimas\_ix} & 0,5~ms\\
-Dalyvio paskutinės 20 rezervacijų (FR-53) & \code{rezervacija\_dalyvis\_ix} & 1,2~ms\\
-Mėnesio lankomumo ataskaita, 11~160 rezervacijų (FR-77) & \code{uzsiemimas\_pradzia\_ix} & 131~ms\\
-Visų trejų metų lankomumo ataskaita, 312~000 rezervacijų & Visos lentelės peržiūra & 425~ms\\
-Vienos dienos rezervacijų anonimizavimas ir žurnalo šalinimas (J-6) & \code{rezervacija\_uzsiemimas\_ix}, \code{vykdymo\_zurnalas\_uzsiemimas\_ix} & 10,5~ms\\
+Savaitės tvarkaraštis su laisvomis vietomis, 252 užsiėmimai (FR-50) & \code{uzsiemimas\_pradzia\_ix} & 1,6~ms\\
+Užsiėmimo eigos istorija (FR-76) & \code{vykdymo\_zurnalas\_uzsiemimas\_ix} & 0,6~ms\\
+Dalyvio paskutinės 20 rezervacijų (FR-53) & \code{rezervacija\_dalyvis\_ix} & 0,9~ms\\
+Mėnesio lankomumo ataskaita, 11~160 rezervacijų (FR-77) & \code{uzsiemimas\_pradzia\_ix} & 110~ms\\
+Visų trejų metų lankomumo ataskaita, 312~000 rezervacijų & Visos lentelės peržiūra & 236~ms\\
+Vienos dienos rezervacijų anonimizavimas ir žurnalo šalinimas (J-6) & \code{rezervacija\_uzsiemimas\_ix}, \code{vykdymo\_zurnalas\_uzsiemimas\_ix} & 8,4~ms\\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -617,7 +620,8 @@ iš jų saugomas.
 Medžiagos šaltinis, MIME tipas, dydis, plotis, aukštis ir maiša & \code{mokomoji\_medziaga}\\
 \code{stateVersion}, \code{volume}, \code{instructionsMuted}, paketo maiša, faktinė pradžia ir pabaiga & \code{uzsiemimas.busenos\_versija}, \code{garsumas}, \code{instrukcijos\_nutildytos}, \code{paketo\_maisa}, \code{faktine\_pradzia}, \code{faktine\_pabaiga}\\
 Žurnalo \code{details} ir grotuvo \code{messageId} & \code{vykdymo\_zurnalas.detales}, \code{pranesimo\_id}\\
-Ryšio atkūrimo laikas (\code{IncidentDto.restoredAt}) & Įrašomas į \code{connection\_lost} įrašo \code{detales} lauką \code{restoredAt}. Kiti žurnalo įrašai po sukūrimo nekeičiami.\\
+Ryšio sutrikimo grotuvas ir atkūrimo laikas (\code{IncidentDto.deviceId}, \code{restoredAt}) & \code{connection\_lost} įrašo \code{detales} laukuose \code{deviceId}, \code{stageOrder} ir \code{restoredAt}. Laikas \code{restoredAt} įrašomas atkūrus ryšį. Kiti žurnalo įrašai po sukūrimo nekeičiami.\\
+Kas užregistravo ir atšaukė rezervaciją (\code{createdBy.role}, \code{cancelledBy.role}) & \code{rezervacija.uzregistravo\_vaidmuo}, \code{atsauke\_vaidmuo}\\
 Viena aktyvi rezervacija & \code{rezervacija\_aktyvi\_uk}\\
 Nesėkmingi bandymai, užrakinimas, ištrynimo prašymas & \code{naudotojas.nesekmingi\_bandymai}, \code{uzrakinta\_iki}, \code{istrynimo\_prasymas}\\
 Sesijos, žetonai, atkūrimas, administratoriaus žurnalas, laiškų eilė & Naujos lentelės (lentelė \ref{db-tab:skirtumai})\\
@@ -628,11 +632,11 @@ Sesijos \code{lastActivityAt}, grotuvo \code{connected} ir \code{lastSeenAt}, da
 \end{longtable}
 \endgroup
 
-Du dalykai patikslina API. Pirma, pakeitus vaidmenį ir vėliau grąžinus
-ankstesnįjį, naudojamas jau esantis to vaidmens profilis, o naujas
-nekuriamas. Antra, \code{ReservationDto} objekto lauke
-\code{createdBy.role} rodomas dabartinis paskyros vaidmuo, nes
-rezervacija vaidmens nesaugo.
+Kartu su šiuo skyriumi patikslintas API skyrius. Nuorodos į asmenis
+istoriniuose įrašuose gali būti \code{null}, kai įrašas anonimizuotas arba
+paskyra ištrinta (\ref{api:dto}). Vaidmens keitimo taisyklė, vieno
+naudojamo grotuvo taisyklė ir fono darbo J-6 aprašas sutampa su šiuo
+skyriumi.
 
 \section{Atsekamumas}\label{db:atsekamumas}
 Lentelėje \ref{db-tab:atsekamumas} reikalavimai ir panaudojimo atvejai
@@ -684,7 +688,7 @@ Duomenų bazės dalis laikoma įgyvendinta, kai:
   sprendimą.
 \end{enumerate}
 
-Schemą patikrinome 2026 m. gruodžio 6 d. „PostgreSQL~16.16“ serveryje.
+Schemą patikrinome „PostgreSQL~16.16“ serveryje 2026 m. gruodžio 6 d. Po peržiūros pataisytą schemą tą pačią dieną patikrinome iš naujo.
 Rezultatai pateikti lentelėje \ref{db-tab:patikra}.
 
 \begingroup\small
@@ -699,12 +703,12 @@ Rezultatai pateikti lentelėje \ref{db-tab:patikra}.
 Schemos sukūrimas & Sukurtos 29 lentelės ir 82 indeksai be klaidų.\\
 50 vienalaikių rezervacijų į 10 vietų su užsiėmimo eilutės užraktu & Penkis kartus iš penkių sukurta lygiai 10 aktyvių rezervacijų. Kad lenktynės būtų tikėtinesnės, tarp skaičiavimo ir įrašymo buvo 20 ms pauzė.\\
 Tas pats testas be užrakto & Sukurta 41 aktyvi rezervacija. Tai rodo, kad be užrakto vietos viršijamos.\\
-Apribojimų atvejai & Visi 24 atvejai davė laukiamą rezultatą. Atmesti dubliuota aktyvi rezervacija, persidengiantys užsiėmimai erdvėje ir treneriui, antras grotuvas, antra aktuali versija, naudojamos medžiagos šalinimas ir neleistinos reikšmės. Pakartotas grotuvo pranešimas ir laiškas neįrašyti antrą kartą.\\
+Apribojimų atvejai & Visi 30 atvejų davė laukiamą rezultatą. Atmesti dubliuota aktyvi rezervacija, persidengiantys užsiėmimai erdvėje ir treneriui, antras naudojamas grotuvas, antra aktuali versija, naudojamos medžiagos šalinimas, atšaukimas be vaidmens, tušti nustatymai ir neleistinos reikšmės. Taisomą grotuvą pavyko pakeisti nauju. Pakartotas grotuvo pranešimas ir laiškas neįrašyti antrą kartą.\\
 Dalyvio ištrynimas & Prieš ir po ištrynimo užsiėmime buvo 12 rezervacijų ir 1 lankomumo įrašas. Profilis, asmeninė programa ir įvertinimas ištrinti. Administratoriaus žurnale liko veiksmas be detalių.\\
 Trenerio su būsimu užsiėmimu ištrynimas & Atmestas.\\
 J-6 užklausos & Senesnė nei 3 metų rezervacija anonimizuota, žurnalo įrašas ištrintas. Prieš 3 mėnesius uždaryta programa ištrinta kartu su įvertinimu.\\
 Lietuviškos raidės & Paieška be raidžių dydžio rado pavardes su Ą ir Ž. Pavardės surikiuotos taip: Ąžuolienė, Zabiela, Žukauskaitė.\\
-Trejų metų apimtis & Duomenų bazė užėmė 341~MB. Ilgiausia užklausa, visų trejų metų ataskaita, truko 425~ms (lentelė \ref{db-tab:matavimai}).\\
+Trejų metų apimtis & Duomenų bazė užėmė 343~MB. Ilgiausia užklausa, visų trejų metų ataskaita, truko 236~ms (lentelė \ref{db-tab:matavimai}).\\
 \bottomrule
 \end{longtable}
 \endgroup

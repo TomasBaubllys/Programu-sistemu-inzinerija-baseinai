@@ -101,7 +101,10 @@ Privatus debesijos tinklas & „NestJS“, „PostgreSQL“ ir „Redis“.
 DB, „Redis“ bei aplikacijos vidinis prievadas nepasiekiami iš interneto.
 Aplikacija jungiasi prie privačios medijos saugyklos ir išorinio
 el.~pašto tiekėjo. Raktai bei slaptažodžiai pateikiami per diegimo
-paslapčių saugyklą. \\
+paslapčių saugyklą. Atskira nedidelė „PostgreSQL“ duomenų bazė
+\texttt{privatumo\_registras} saugo įvykdytų duomenų ištrynimų registrą.
+Ji turi atskirą prieigą ir neatkuriama kartu su pagrindine DB
+(\ref{db:atkurimas}). \\
 Baseinas ir salė & Po vieną registruotą „Android“ grotuvą su vietine
 failų saugykla. Išeinantis HTTPS/WSS ryšys per laidinį tinklą arba
 „Wi-Fi“. Grotuvas su ekranu jungiamas per HDMI, su garso įranga --

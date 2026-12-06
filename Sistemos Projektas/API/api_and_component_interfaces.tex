@@ -186,7 +186,7 @@ Savo duomenų kopija ir ištrynimo prašymas & Savi & Ne & Ne\\
 \textsuperscript{3}~Tik būsimi neatšaukti užsiėmimai.
 \textsuperscript{4}~Treneris planuoja tik savo užsiėmimus; administratorius pasirenka trenerį.
 \textsuperscript{5}~Tik paties trenerio sudarytos programos.
-\textsuperscript{6}~Tik užsiėmimai, kuriuos treneris vedė (\code{coachId} = treneris) arba valdė (vykdymo žurnale yra jo komanda) (PA-17, DFD 7)\Src.
+\textsuperscript{6}~Tik užsiėmimai, kuriuos treneris vedė (\code{coachId} = treneris) arba valdė (vykdymo žurnale yra jo komanda) (PA-17, DFD 7)\Src. Vykdymo žurnalas saugomas 3 metus nuo užsiėmimo (NFR-42), todėl vėliau valdytas virtualaus trenerio užsiėmimas treneriui nebematomas.
 \textsuperscript{7}~Tik treneriui priskirti užsiėmimai (jis juos veda) ir visi virtualaus trenerio užsiėmimai -- juos gali valdyti bet kuris treneris (PA-11, PA-12, PA-15). Lankomumą galima žymėti tik prasidėjus užsiėmimui.
 \textsuperscript{8}~Tik dalyviai, turintys rezervaciją 7 išnašoje nurodytuose užsiėmimuose. Plaukimo lygį, tikslus ir pastabas treneriui treneris mato tik tada, kai dalyvis turi aktyvią rezervaciją jo užsiėmime (NFR-09).
 \textsuperscript{9}~Tik dalyviui, kuris turi ar turėjo rezervaciją šio trenerio vestame užsiėmime; virtualaus trenerio užsiėmimai neįskaičiuojami (PA-13).
@@ -222,7 +222,7 @@ Lankomumas & \code{attended}: \code{true}, \code{false}, \code{null} & dalyvavo,
 \end{longtable}
 %======================================================================
 \section{Duomenų perdavimo objektai (DTO)}\label{api:dto}
-DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas.
+DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas. Nuorodos į asmenis istoriniuose įrašuose (rezervacijos dalyvis, \code{createdBy.userId}, \code{cancelledBy.userId}, \code{markedBy}, įvertinimo ir asmeninės programos \code{coach}, versijos \code{createdBy}, žurnalo \code{actorUserId}) gali būti \code{null}, kai įrašas anonimizuotas arba paskyra ištrinta (NFR-07, NFR-08, \ref{db:istrynimas} poskyris).
 
 \subsection{Paskyros}
 \textbf{UserDto} (Naudotojo paskyra)
@@ -254,7 +254,7 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 
 \textbf{PersonRef} (trumpa nuoroda): \code{\{ id, firstName, lastName \}}, kur \code{id} yra \code{participantId} arba \code{coachId} pagal kontekstą.
 
-\textbf{AuditLogDto} (NFR-05): \code{id}, \code{occurredAt}, \code{actorUserId}, \code{action} (\code{user\_created}, \code{user\_updated}, \code{role\_changed}, \code{user\_deactivated}, \code{user\_activated}, \code{user\_erased}), \code{targetUserId} (\code{null} po anonimizavimo), \code{details} (objektas su pakeistais laukais be slaptažodžių).
+\textbf{AuditLogDto} (NFR-05): \code{id}, \code{occurredAt}, \code{actorUserId} (\code{null} ištrynus atlikusio paskyrą), \code{action} (\code{user\_created}, \code{user\_updated}, \code{role\_changed}, \code{user\_deactivated}, \code{user\_activated}, \code{user\_erased}), \code{targetUserId} (\code{null} po anonimizavimo), \code{details} (objektas su pakeistais laukais be slaptažodžių; \code{null} ištrynus paveiktą paskyrą).
 
 \subsection{Erdvės ir įranga}
 \textbf{SpaceDto} (Sporto erdvė + Erdvės vaizdo ir garso profilis)
@@ -274,7 +274,7 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 \toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
 \code{id} & integer & S & \\
 \code{spaceId} (erdvė\_id) & integer & S & Nustatomas pagal kūrimo kelią; nekeičiamas.\\
-\code{type} (tipas) & DeviceType & T & Nekeičiamas. Erdvėje gali būti ne daugiau kaip vienas \code{player} (NFR-10).\\
+\code{type} (tipas) & DeviceType & T & Nekeičiamas. Erdvėje gali būti ne daugiau kaip vienas \code{player} su \code{status = in\_use} (NFR-10).\\
 \code{name} (pavadinimas) & string & T & 1--100.\\
 \code{status} (būsena) & DeviceStatus & S/N & Kuriant visada \code{in\_use}; keičiama PATCH.\\
 \code{softwareVersion} & string & N & $\le$~50. Grotuvas atnaujina automatiškai per \code{player.hello}.\\
@@ -317,7 +317,7 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 
 \textbf{ProgramDto} (Užsiėmimo programa): \code{id} (S); \code{name} (T, 1--150); \code{description} (N, $\le$~4000); \code{archived} (S, ER \code{archyvuota}); \code{currentVersion} (S, \code{\{ id, versionNumber, createdAt, createdBy: PersonRef \}}); \code{stageCount} (S); \code{totalDurationSeconds} (S, etapų trukmių suma); \code{usedInSessions} (S, boolean). \textbf{ProgramDetailDto} = ProgramDto + \code{stages: ProgramStageDto[]} (aktualios versijos).
 
-\textbf{ProgramVersionDto} (Programos versija): \code{id}, \code{programId}, \code{versionNumber} (1, 2, \ldots), \code{status} (ProgramVersionStatus), \code{createdAt}, \code{createdBy} (PersonRef -- versiją sukūręs treneris, FR-34), \code{stages} (ProgramStageDto[]; sąraše be etapų). Visi laukai S; versija nekeičiama.
+\textbf{ProgramVersionDto} (Programos versija): \code{id}, \code{programId}, \code{versionNumber} (1, 2, \ldots), \code{status} (ProgramVersionStatus), \code{createdAt}, \code{createdBy} (PersonRef -- versiją sukūręs treneris, FR-34; \code{null} ištrynus trenerio paskyrą), \code{stages} (ProgramStageDto[]; sąraše be etapų). Visi laukai S; versija nekeičiama.
 
 \subsection{Užsiėmimai}
 \textbf{SessionDto} (Užsiėmimas + Užsiėmimo nustatymai)
@@ -351,31 +351,31 @@ DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių mai�
 \toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
 \code{id} & integer & S & \\
 \code{session} & objektas & S & \code{\{ id, title, type, mode, startsAt, endsAt, status, space: \{id,name\}, coach: PersonRef|null \}}.\\
-\code{participant} (dalyvis\_id) & PersonRef & S & \\
+\code{participant} (dalyvis\_id) & PersonRef & S/N & \code{null} tik anonimizuotoje rezervacijoje.\\
 \code{status} (būsena) & ReservationStatus & S & \\
 \code{createdAt} (sukurta) & datetime & S & \\
-\code{createdBy} (užregistravo\_id) & objektas & S & \code{\{ userId, role \}} -- dalyvis, treneris ar administratorius.\\
+\code{createdBy} (užregistravo\_id) & objektas & S & \code{\{ userId, role \}} -- dalyvis, treneris ar administratorius. \code{role} -- vaidmuo registravimo metu (saugomas rezervacijoje); \code{userId} \code{null} po anonimizavimo ar ištrynus paskyrą.\\
 \code{cancelledAt} (atšaukta) & datetime & N & Atšaukimo arba pašalinimo laikas.\\
-\code{cancelledBy} (atšaukė\_id) & objektas & N & \code{\{ userId, role \}}; automatinio atšaukimo atveju -- veiksmą inicijavęs naudotojas.\\
+\code{cancelledBy} (atšaukė\_id) & objektas & N & \code{\{ userId, role \}}; automatinio atšaukimo atveju -- veiksmą inicijavęs naudotojas. \code{role} -- vaidmuo atšaukimo metu.\\
 \code{reminderSent} (priminimas\_išsiųstas) & boolean & S & \\
 \code{attendance} & AttendanceDto & N & \code{null} -- lankomumas nepažymėtas.\\
 \bottomrule\end{longtable}
 
-\textbf{AttendanceDto} (Lankomumo įrašas): \code{attended} (boolean; ER \code{dalyvavo}), \code{markedBy} (PersonRef -- treneris; ER \code{pažymėjo\_id}), \code{markedAt} (ER \code{pažymėta}), \code{correctedAt} (N; ER \code{pataisyta}).
+\textbf{AttendanceDto} (Lankomumo įrašas): \code{attended} (boolean; ER \code{dalyvavo}), \code{markedBy} (PersonRef -- treneris; ER \code{pažymėjo\_id}; \code{null} po anonimizavimo ar ištrynus trenerio paskyrą), \code{markedAt} (ER \code{pažymėta}), \code{correctedAt} (N; ER \code{pataisyta}).
 
 \textbf{SessionParticipantDto} (užsiėmimo dalyvių sąrašo eilutė, DFD O4.4): \code{reservationId}, \code{participant} (PersonRef), \code{phone} (N), \code{reservationStatus}, \code{reservedAt}, \code{createdBy}, \code{attended} (\code{true}/\code{false}/\code{null}).
 
 \textbf{ParticipantCardDto} (FR-58): \code{participantId}, \code{firstName}, \code{lastName}, \code{email}, \code{phone}, \code{birthDate}, \code{sensitiveVisible} (boolean, R4), \code{swimmingLevel}, \code{goals}, \code{notesForCoach} (\code{null}, jei \code{sensitiveVisible = false}), \code{reservations} (žiūrinčiojo valdomų užsiėmimų rezervacijos: \code{[\{ reservationId, sessionId, title, startsAt, status, attended \}]}; administratoriui -- visos).
 
 \subsection{Asmeninės programos}
-\textbf{AssessmentDto} (Įvertinimas): \code{id} (S), \code{participantId} (S), \code{coach} (S, PersonRef), \code{date} (T, ne vėlesnė nei šiandien), \code{conclusions} (N, $\le$~4000; ER \code{išvados}), \code{personalProgramId} (S, N -- programa, kurios pagrindas yra šis įvertinimas). Įvertinimas nekeičiamas (gyvavimo ciklai).
+\textbf{AssessmentDto} (Įvertinimas): \code{id} (S), \code{participantId} (S), \code{coach} (S, PersonRef; \code{null} ištrynus trenerio paskyrą), \code{date} (T, ne vėlesnė nei šiandien), \code{conclusions} (N, $\le$~4000; ER \code{išvados}), \code{personalProgramId} (S, N -- programa, kurios pagrindas yra šis įvertinimas). Įvertinimas nekeičiamas (gyvavimo ciklai).
 
 \textbf{PersonalProgramDto} (Asmeninė programa + Programos pratimas + Pasiruošimo rekomendacija + Namų užduotis)
 \begin{longtable}{@{}p{0.23\textwidth}p{0.19\textwidth}p{0.06\textwidth}p{0.45\textwidth}@{}}
 \toprule\textbf{Laukas} & \textbf{Tipas} & \textbf{Priv.} & \textbf{Taisyklės}\\\midrule\endhead
 \code{id} & integer & S & \\
 \code{participant} & PersonRef & S & Įvestyje \code{participantId}.\\
-\code{coach} & PersonRef & S & Kviečiantis treneris.\\
+\code{coach} & PersonRef & S/N & Kviečiantis treneris; \code{null} ištrynus trenerio paskyrą.\\
 \code{assessmentId} (įvertinimas\_id) & integer & T & To paties dalyvio ir trenerio įvertinimas, dar nesusietas su programa (DFD 5).\\
 \code{title} (pavadinimas) & string & T & 1--150.\\
 \code{description} & string & N & $\le$~4000 (klasių diagrama).\\
@@ -492,7 +492,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{PATCH}{/admin/users/\{userId\}}{administratorius}{FR-08, PA-02, NFR-05}
 \oprow{Užklausa}{\code{email}, \code{role}, profilio laukai (kaip \code{PATCH /me}).}
 \oprow{Atsakymas}{\code{200} -- UserDto.}
-\oprow{Taisyklės}{Keičiant vaidmenį\Sx: jei esamas vaidmuo \code{coach} ir yra R6 užsiėmimų, arba \code{participant} su aktyviomis neprasidėjusių užsiėmimų rezervacijomis $\to$ \code{409 ROLE\_CHANGE\_BLOCKED}. Kitaip sukuriamas naujo vaidmens profilis (vardas ir pavardė perkeliami), senasis lieka istorijai. Savo paties vaidmens administratorius keisti negali (\code{409 ROLE\_CHANGE\_BLOCKED}). Įrašas į administratoriaus žurnalą.}
+\oprow{Taisyklės}{Keičiant vaidmenį\Sx: jei esamas vaidmuo \code{coach} ir yra R6 užsiėmimų, arba \code{participant} su aktyviomis neprasidėjusių užsiėmimų rezervacijomis $\to$ \code{409 ROLE\_CHANGE\_BLOCKED}. Kitaip naujam vaidmeniui naudojamas to vaidmens profilis: jei jo nėra, jis sukuriamas, jei yra (naudotojui grąžinamas ankstesnis vaidmuo), naudojamas esamas; abiem atvejais vardas ir pavardė perrašomi iš dabartinio profilio. Ankstesnio vaidmens profilis lieka istorijai, bet API grąžina tik dabartinį vaidmenį atitinkantį profilį. Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį (\ref{db:skirtumai}). Savo paties vaidmens administratorius keisti negali (\code{409 ROLE\_CHANGE\_BLOCKED}). Įrašas į administratoriaus žurnalą.}
 \oprow{Klaidos}{\code{409 EMAIL\_TAKEN}, \code{409 ROLE\_CHANGE\_BLOCKED}.}
 
 \op{POST}{/admin/users/\{userId\}/deactivate}{administratorius}{FR-09, PA-02, NFR-05}
@@ -539,7 +539,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{POST}{/spaces/\{spaceId\}/devices}{administratorius}{FR-16, PA-03, NFR-37}
 \oprow{Užklausa}{\code{\{ type, name, softwareVersion?, ipAddress?, videoSettings?, audioSettings? \}}.}
 \oprow{Atsakymas}{\code{201} -- DeviceDto; jei \code{type = player}, papildomai \code{deviceKey} (rodomas tik šį kartą; serveryje saugoma tik maiša).}
-\oprow{Taisyklės}{Antras \code{player} toje pačioje erdvėje $\to$ \code{409 PLAYER\_ALREADY\_ASSIGNED}. Nenurodyti nustatymai: \code{videoSettings = \{ resolution: erdvės videoResolution, brightness: 80 \}}, \code{audioSettings = \{ volume: 70, output: hdmi \}} (tik tinkamiems tipams)\Sx.}
+\oprow{Taisyklės}{Antras naudojamas (\code{in\_use}) \code{player} toje pačioje erdvėje $\to$ \code{409 PLAYER\_ALREADY\_ASSIGNED}. Taisomą ar grąžintą grotuvą galima pakeisti nauju. Nenurodyti nustatymai: \code{videoSettings = \{ resolution: erdvės videoResolution, brightness: 80 \}}, \code{audioSettings = \{ volume: 70, output: hdmi \}} (tik tinkamiems tipams)\Sx.}
 
 \op{GET}{/devices/\{deviceId\}}{administratorius}{FR-18}
 \oprow{Atsakymas}{\code{200} -- DeviceDto.}
@@ -547,7 +547,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{PATCH}{/devices/\{deviceId\}}{administratorius}{FR-17, PA-03, gyvavimo ciklai}
 \oprow{Užklausa}{\code{name}, \code{status} (\code{in\_use} $\leftrightarrow$ \code{in\_repair}, \code{in\_use} $\leftrightarrow$ \code{returned}), \code{softwareVersion}, \code{ipAddress}.}
 \oprow{Atsakymas}{\code{200} -- DeviceDto.}
-\oprow{Klaidos}{\code{409 INVALID\_STATUS\_TRANSITION} (pvz., \code{in\_repair} $\to$ \code{returned}).}
+\oprow{Klaidos}{\code{409 INVALID\_STATUS\_TRANSITION} (pvz., \code{in\_repair} $\to$ \code{returned}); \code{409 PLAYER\_ALREADY\_ASSIGNED} (grotuvas grąžinamas į \code{in\_use}, kai erdvėje jau naudojamas kitas grotuvas).}
 
 \op{PUT}{/devices/\{deviceId\}/settings}{administratorius}{FR-17, FR-18, PA-03}
 \oprow{Užklausa}{\code{\{ videoSettings?, audioSettings? \}} -- visas objektas pakeičiamas.}
@@ -1102,7 +1102,7 @@ J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{api:rysys} poskyris, 
 J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai -- L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
 J-4 & Laiškų siuntimas & Nuolat & Siunčia eilės laiškus; L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
 J-5 & Turinio parengtumo patikra (NFR-18) & Kas 1~min & \code{scheduled}, \code{startsAt} $-$ 10~min $\le$ dabar, \code{contentReady = false} $\to$ vieną kartą įrašyti \code{content\_not\_ready} ir išsiųsti \code{session.content}.\\
-J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; klaidų žurnalas $>$ 90~d. trinamas; administratoriaus žurnalas saugomas 3~m.\\
+J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; vykdymo žurnalas $>$ 3~m. nuo užsiėmimo trinamas; administratoriaus žurnalas $>$ 3~m. trinamas; išsiųsti ir nepavykę laiškai $>$ 90~d. trinami; baigtos sesijos ir panaudoti žetonai $>$ 30~d. trinami; klaidų žurnalas $>$ 90~d. trinamas (stebėsenos sistemoje). Terminai ir veiksmai -- \ref{db:salinimas} poskyris.\\
 \bottomrule
 \end{longtable}
 %======================================================================
@@ -1281,11 +1281,11 @@ N-15 & Ankstesniame sąsajų juodraštyje: UUID, 30 dienų atnaujinimo žetonas,
 \endgroup
 
 \subsection{Derinimas su duomenų bazės projektu}\label{api:derinimas}
-Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti (derinama su duomenų modelio skyriumi):
+Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti. Kur kiekvienas iš jų saugomas, nurodyta duomenų bazės skyriuje (\ref{db:api} poskyris).
 \begin{itemize}
 \item Įrenginys: įrenginio rakto maiša ir išdavimo laikas.
 \item Mokomoji medžiaga: šaltinis ar licencija (NFR-12), MIME tipas, dydis, plotis, aukštis, \code{sha256}.
-\item Užsiėmimas: \code{stateVersion}, \code{volume}, \code{instructionsMuted}, turinio paketo maiša; faktinė pradžia ir pabaiga gali būti išvedamos iš vykdymo žurnalo.
+\item Užsiėmimas: \code{stateVersion}, \code{volume}, \code{instructionsMuted}, turinio paketo maiša, faktinės pradžios ir pabaigos laikai.
 \item Vykdymo žurnalas: \code{details} (JSON) ir unikalus grotuvo \code{messageId} pakartotiniam apdorojimui išvengti.
 \item Rezervacija: dalinis unikalus indeksas (\code{užsiėmimas\_id}, \code{dalyvis\_id}) kai \code{būsena = 'aktyvi'}.
 \item Naudotojo paskyra: nesėkmingų prisijungimų skaitiklis, užrakinimo pabaiga, ištrynimo prašymo laikas.

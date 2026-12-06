@@ -62,7 +62,8 @@ CREATE TABLE trenerio_profilis (
     CONSTRAINT trenerio_profilis_naudotojas_uk UNIQUE (naudotojas_id)
 );
 
--- Prisijungimo sesijos ir zetonai (API 3 skyrius). Aktyvumo laikas saugomas Redis.
+-- Prisijungimo sesijos ir zetonai (API skyrius, autentifikacija).
+-- Aktyvumo laikas saugomas Redis.
 CREATE TABLE prisijungimo_sesija (
     id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     naudotojas_id bigint NOT NULL REFERENCES naudotojas ON DELETE CASCADE,
@@ -163,15 +164,15 @@ CREATE TABLE irenginys (
     CONSTRAINT irenginys_raktas_uk UNIQUE (rakto_maisa)
 );
 CREATE INDEX irenginys_erdve_ix ON irenginys (erdve_id);
--- Erdvėje ne daugiau kaip vienas grotuvas (NFR-10).
+-- Erdvėje ne daugiau kaip vienas naudojamas grotuvas (NFR-10).
 CREATE UNIQUE INDEX irenginys_vienas_grotuvas_uk
-    ON irenginys (erdve_id) WHERE tipas = 'grotuvas';
+    ON irenginys (erdve_id) WHERE tipas = 'grotuvas' AND busena = 'naudojamas';
 
 CREATE TABLE vaizdo_irenginio_nustatymai (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     irenginys_id bigint NOT NULL REFERENCES irenginys ON DELETE CASCADE,
-    raiska       varchar(10),
-    ryskumas     smallint,
+    raiska       varchar(10) NOT NULL,
+    ryskumas     smallint    NOT NULL,
     CONSTRAINT vaizdo_nust_irenginys_uk UNIQUE (irenginys_id),
     CONSTRAINT vaizdo_nust_raiska_ck CHECK (raiska IN ('1920x1080', '1280x720')),
     CONSTRAINT vaizdo_nust_ryskumas_ck CHECK (ryskumas BETWEEN 0 AND 100)
@@ -180,8 +181,8 @@ CREATE TABLE vaizdo_irenginio_nustatymai (
 CREATE TABLE garso_irenginio_nustatymai (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     irenginys_id bigint NOT NULL REFERENCES irenginys ON DELETE CASCADE,
-    garsumas     smallint,
-    isejimas     varchar(10),
+    garsumas     smallint    NOT NULL,
+    isejimas     varchar(10) NOT NULL,
     CONSTRAINT garso_nust_irenginys_uk UNIQUE (irenginys_id),
     CONSTRAINT garso_nust_garsumas_ck CHECK (garsumas BETWEEN 0 AND 100),
     CONSTRAINT garso_nust_isejimas_ck
@@ -351,8 +352,8 @@ CREATE INDEX uzsiemimas_vykdomi_ix ON uzsiemimas (erdve_id)
 CREATE TABLE uzsiemimo_nustatymai (
     id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     uzsiemimas_id     bigint NOT NULL REFERENCES uzsiemimas ON DELETE CASCADE,
-    vaizdo_nustatymai varchar(10),
-    garso_nustatymai  varchar(10),
+    vaizdo_nustatymai varchar(10) NOT NULL,
+    garso_nustatymai  varchar(10) NOT NULL,
     CONSTRAINT uzsiemimo_nust_uzsiemimas_uk UNIQUE (uzsiemimas_id),
     CONSTRAINT uzsiemimo_nust_vaizdas_ck
         CHECK (vaizdo_nustatymai IN ('1920x1080', '1280x720')),
@@ -368,6 +369,8 @@ CREATE TABLE vykdymo_zurnalas (
     treneris_id   bigint REFERENCES trenerio_profilis ON DELETE SET NULL,
     detales       jsonb,
     pranesimo_id  uuid,
+    -- connection_lost irasas: detales = {deviceId, stageOrder, restoredAt}.
+    -- restoredAt yra vienintelis veliau pildomas zurnalo laukas.
     CONSTRAINT vykdymo_zurnalas_pranesimas_uk UNIQUE (pranesimo_id),
     CONSTRAINT vykdymo_zurnalas_ivykis_ck CHECK (ivykis IN
         ('session_started', 'session_paused', 'session_resumed', 'stage_skipped',
@@ -398,6 +401,8 @@ CREATE TABLE rezervacija (
     dalyvis_id            bigint REFERENCES dalyvio_profilis,
     uzregistravo_id       bigint REFERENCES naudotojas ON DELETE SET NULL,
     atsauke_id            bigint REFERENCES naudotojas ON DELETE SET NULL,
+    uzregistravo_vaidmuo  varchar(20) NOT NULL,
+    atsauke_vaidmuo       varchar(20),
     sukurta               timestamptz NOT NULL DEFAULT now(),
     atsaukta              timestamptz,
     priminimas_issiustas  boolean NOT NULL DEFAULT false,
@@ -407,6 +412,12 @@ CREATE TABLE rezervacija (
         CHECK (busena IN ('aktyvi', 'atsaukta', 'pasalinta', 'uzbaigta')),
     CONSTRAINT rezervacija_atsaukta_ck
         CHECK ((busena IN ('atsaukta', 'pasalinta')) = (atsaukta IS NOT NULL)),
+    -- Vaidmuo veiksmo metu; lieka ir anonimizavus (API createdBy, cancelledBy).
+    CONSTRAINT rezervacija_vaidmuo_ck CHECK (
+        uzregistravo_vaidmuo IN ('dalyvis', 'treneris', 'administratorius') AND
+        (atsauke_vaidmuo IN ('dalyvis', 'treneris', 'administratorius')
+            OR atsauke_vaidmuo IS NULL) AND
+        ((atsaukta IS NULL) = (atsauke_vaidmuo IS NULL))),
     -- Dalyvio nuoroda tuščia tik po anonimizavimo (NFR-08, NFR-42).
     CONSTRAINT rezervacija_dalyvis_ck
         CHECK (dalyvis_id IS NOT NULL OR anonimizuota IS NOT NULL)
@@ -497,7 +508,7 @@ CREATE INDEX namu_uzduotis_programa_ix ON namu_uzduotis (asm_programa_id);
 CREATE INDEX namu_uzduotis_pratimas_ix ON namu_uzduotis (pratimas_id);
 
 -- =====================================================================
--- Laiškų eilė (API 11 skyrius, J-3 ir J-4)
+-- Laiškų eilė (API skyrius, fono darbai J-3 ir J-4)
 -- =====================================================================
 
 CREATE TABLE laisku_eile (
