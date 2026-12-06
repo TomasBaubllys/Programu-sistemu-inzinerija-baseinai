@@ -18,9 +18,9 @@ DFD procesais ir analizės klasėmis pateiktas atskirose analizės dalies lentel
   \item \textbf{Mod.} -- modulis ar komponentas: P0--P7 yra sistemos dalys, S1--S4 vidiniai
         komponentai (iš reikalavimo funkcijų kodų ir aprašo).
   \item \textbf{Ekranai, laiškai} -- ekranai (E-xx), komponentas K-01 ir el. laiškų šablonai (L-0x)
-        pagal naudotojo sąsajos skyrių. Jei ekranų daugiau nei septyni, nurodomas tik skaičius.
+        pagal naudotojo sąsajos skyrių (\ref{sec:ns}~skyrius: ekranų sąrašas -- \ref{tab:ns-ekranai}~lentelė, laiškai -- \ref{tab:ns-tr-laiskai}~lentelė). Jei ekranų daugiau nei septyni, nurodomas tik skaičius.
   \item \textbf{API operacijos, fono darbai} -- \texttt{operationId} pagal \texttt{x-requirement-ids}
-        iš \texttt{openapi.yaml}; J-n -- fono darbai iš API skyriaus. Jei operacijų daugiau nei šešios
+        iš \texttt{openapi.yaml} (\ref{api:openapi}~poskyris); J-n -- fono darbai iš API skyriaus. Jei operacijų daugiau nei šešios
         (pvz., vaidmenų kontrolė FR-06), nurodomas tik skaičius.
   \item \textbf{VT} -- verslo taisyklės, kurių šaltinių stulpelyje nurodytas šis reikalavimas.
   \item \textbf{Perėj.} -- būsenų perėjimai, kurie remiasi tomis taisyklėmis (ryšys per VT; perėjimų
@@ -283,6 +283,6 @@ G-3 & NFR-52 & Veikimas populiariausiose naršyklėse neturėjo nei sprendimo, n
 G-4 & NFR-22, NFR-35, NFR-36, NFR-38, NFR-39 & Nesusieti nei su ekranu, operacija, taisykle, sprendimu, nei su seka. Garso reikalavimai (NFR-35, 36, 38, 39) tikrinami tik pasirinkus įrangą, o dėl testų (NFR-22) sistemos projekte atskiro skyriaus nėra. & Atvira: pridėti patikros eilutes į AS lentelę arba bandymų planą po įrangos parinkimo (\ref{arch:atviri}~skyrius). \\ \addlinespace[2pt]
 G-5 & NFR-47 & Apsauga nuo dažniausių žiniatinklio pažeidžiamumų susieta tik su komponentu S4; sprendimo ir pažeidžiamumų patikros AS lentelėje nėra. & Atvira: pridėti AS eilutę su OWASP Top~10 patikra. \\ \addlinespace[2pt]
 G-6 & FR-61, VT-53 & VT-53 šaltiniuose nurodyti NFR-23, NFR-27, NFR-29 ir PA-18, bet ne FR-61, todėl matricoje FR-61 taisyklės neturi. & Atvira: į VT-53 šaltinius įrašyti FR-61, tada matricoje atsiras VT-53. \\ \addlinespace[2pt]
-G-7 & FR-61, NFR-23, PA-18 & Priminimo laikas skiriasi: NFR-23, VT-53 ir J-3 nurodo 9:00 dieną prieš užsiėmimą, FR-61 pavyzdyje -- likus 2~val., naudotojo sąsajos skyriuje (L-02) -- 12:00. & Atvira: suderinti reikalavimus, taisyklę, fono darbą ir sąsajos skyrių. \\
+G-7 & FR-61, NFR-23, PA-18 & Priminimo laikas skiriasi: NFR-23, VT-53 ir J-3 nurodo 9:00 dieną prieš užsiėmimą, FR-61 pavyzdyje -- likus 2~val., naudotojo sąsajos skyriuje (L-02) -- 12:00. & Ištaisyta: FR-61 ir naudotojo sąsajos skyrius suderinti su NFR-23 -- dieną prieš, 9:00. \\
 \end{longtable}
 \endgroup
