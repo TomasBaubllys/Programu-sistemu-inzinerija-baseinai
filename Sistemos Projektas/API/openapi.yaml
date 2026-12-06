@@ -2,8 +2,10 @@ openapi: 3.1.0
 info:
   title: Individualių ir grupinių užsiėmimų valdymo sistemos API
   version: 2.0.0
-  description: Tomo Baublio „API ir komponentų sąsajų specifikacija“ (sistemos projekto 4 dalis). Šis failas turi tiksliai
-    atitikti dokumentą; esant neatitikimui galioja dokumentas. Teisių sąvokos R1–R6, būsenų mašina, WebSocket protokolai (/ws/client,
+  description: Tomo Baublio „API ir komponentų sąsajų specifikacija“ (sistemos projekto 4 dalis; sistemos projekto dokumento
+    5 skyrius „API ir komponentų sąsajos“). Failas pateikiamas kaip dokumento priedas ir saugomas kelyje Sistemos Projektas/API/openapi.yaml.
+    Šis failas turi tiksliai atitikti dokumentą; esant neatitikimui galioja dokumentas. Laiškai įrašomi į laiškų eilę toje
+    pačioje DB transakcijoje kaip juos sukėlęs pakeitimas, o fono darbas J-4 juos išsiunčia tik po transakcijos patvirtinimo. Teisių sąvokos R1–R6, būsenų mašina, WebSocket protokolai (/ws/client,
     /ws/player), fono darbai ir laiškai aprašyti dokumente; WebSocket pranešimų schemos pateiktos components.schemas (Ws*).
     x-required-roles – leidžiami vaidmenys ir ryšio taisyklė; x-requirement-ids – FR, NFR, PA, DFD nuorodos. Laikas – ISO
     8601, kalendorinės taisyklės Europe/Vilnius. Klaidų pranešimai – lietuvių kalba.
@@ -426,7 +428,8 @@ paths:
       - Autentifikacija ir paskyra
       operationId: requestPasswordReset
       summary: Slaptažodžio atkūrimo užklausa
-      description: Aktyviai paskyrai sukuriamas 1 val. vienkartinis žetonas ir siunčiamas laiškas L-1.
+      description: Aktyviai paskyrai vienoje transakcijoje sukuriamas 1 val. vienkartinis žetonas ir į laiškų eilę įrašomas
+        laiškas L-1; J-4 jį išsiunčia po transakcijos.
       security: []
       requestBody:
         required: true
@@ -1497,7 +1500,9 @@ paths:
       operationId: updateUser
       summary: Paskyros ir vaidmens keitimas
       description: Vaidmuo nekeičiamas, jei treneris turi būsimų užsiėmimų (R6), dalyvis – aktyvių neprasidėjusių rezervacijų,
-        arba tai savo paskyra.
+        arba tai savo paskyra. Naujam vaidmeniui naudojamas to vaidmens profilis (jei jo nėra – sukuriamas, jei yra – naudojamas
+        esamas); vardas ir pavardė perrašomi iš dabartinio profilio. Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį,
+        API grąžina tik dabartinį vaidmenį atitinkantį profilį.
       parameters:
       - $ref: '#/components/parameters/userId'
       requestBody:
@@ -2937,6 +2942,8 @@ paths:
       - Erdvės ir įranga
       operationId: createDevice
       summary: Įrangos priskyrimas erdvei
+      description: Antras naudojamas (in_use) player toje pačioje erdvėje → 409 PLAYER_ALREADY_ASSIGNED. Taisomą ar grąžintą
+        grotuvą galima pakeisti nauju. Nenurodyti nustatymai imami iš erdvės profilio (brightness 80, volume 70, output hdmi).
       parameters:
       - $ref: '#/components/parameters/spaceId'
       requestBody:
@@ -3194,6 +3201,8 @@ paths:
       - Erdvės ir įranga
       operationId: updateDevice
       summary: Įrenginio duomenų ir būsenos keitimas
+      description: 'Leidžiami status perėjimai: in_use↔in_repair, in_use↔returned. Grotuvo grąžinimas į in_use, kai erdvėje
+        jau naudojamas kitas grotuvas → 409 PLAYER_ALREADY_ASSIGNED.'
       parameters:
       - $ref: '#/components/parameters/deviceId'
       requestBody:
@@ -3273,7 +3282,7 @@ paths:
                       details: {}
                       requestId: 00000000-0000-4000-8000-000000000000
         '409':
-          description: 'Būsenos konfliktas. Kodai: INVALID_STATUS_TRANSITION'
+          description: 'Būsenos konfliktas. Kodai: INVALID_STATUS_TRANSITION, PLAYER_ALREADY_ASSIGNED'
           content:
             application/json:
               schema:
@@ -3284,6 +3293,13 @@ paths:
                     error:
                       code: INVALID_STATUS_TRANSITION
                       message: Tokio būsenos pakeitimo atlikti negalima.
+                      details: {}
+                      requestId: 00000000-0000-4000-8000-000000000000
+                PLAYER_ALREADY_ASSIGNED:
+                  value:
+                    error:
+                      code: PLAYER_ALREADY_ASSIGNED
+                      message: Šioje erdvėje grotuvas jau užregistruotas.
                       details: {}
                       requestId: 00000000-0000-4000-8000-000000000000
         '429':
@@ -6735,6 +6751,9 @@ paths:
       - Užsiėmimai
       operationId: updateSession
       summary: Užsiėmimo keitimas
+      description: Vienoje transakcijoje – užsiėmimo pakeitimas, contentReady=false ir, jei pasikeitė title, startsAt, durationMinutes
+        ar spaceId, kiekvienam aktyvią rezervaciją turinčiam dalyviui į laiškų eilę įrašomas laiškas L-2. Po transakcijos
+        grotuvui siunčiamas server.content_invalidated, o J-4 išsiunčia laiškus.
       parameters:
       - $ref: '#/components/parameters/sessionId'
       requestBody:
@@ -6745,7 +6764,7 @@ paths:
               $ref: '#/components/schemas/SessionPatch'
       responses:
         '200':
-          description: Atnaujinta; contentReady=false; dalyviams L-2.
+          description: Atnaujinta; contentReady=false; dalyviams į eilę įrašyti laiškai L-2.
           content:
             application/json:
               schema:
@@ -6917,11 +6936,15 @@ paths:
       - Užsiėmimai
       operationId: cancelSession
       summary: Užsiėmimo atšaukimas
+      description: Atmetama, jei status ≠ scheduled arba užsiėmimas prasidėjo (409 SESSION_NOT_EDITABLE). Vienoje transakcijoje
+        – būsena cancelled, visos aktyvios rezervacijos → cancelled (cancelledBy = kviečiantysis) ir kiekvienam tų rezervacijų
+        dalyviui į laiškų eilę įrašomas laiškas L-3; nepavykus transakcijai neatliekamas nė vienas iš šių veiksmų. Po transakcijos
+        grotuvui siunčiamas server.schedule_changed, o J-4 išsiunčia laiškus L-3.
       parameters:
       - $ref: '#/components/parameters/sessionId'
       responses:
         '200':
-          description: cancelled; aktyvios rezervacijos atšauktos; L-3.
+          description: cancelled; aktyvios rezervacijos atšauktos; laiškai L-3 įrašyti į eilę toje pačioje transakcijoje.
           content:
             application/json:
               schema:
@@ -9433,7 +9456,7 @@ paths:
               $ref: '#/components/schemas/PersonalProgramPatch'
       responses:
         '200':
-          description: Atnaujinta; L-5.
+          description: Atnaujinta; laiškas L-5 įrašytas į eilę toje pačioje transakcijoje.
           content:
             application/json:
               schema:
@@ -9833,7 +9856,7 @@ paths:
               $ref: '#/components/schemas/HomeTaskInput'
       responses:
         '201':
-          description: Sukurta; L-5.
+          description: Sukurta; laiškas L-5 įrašytas į eilę toje pačioje transakcijoje.
           content:
             application/json:
               schema:
@@ -9974,7 +9997,7 @@ paths:
               $ref: '#/components/schemas/HomeTaskPatch'
       responses:
         '200':
-          description: Atnaujinta; L-5.
+          description: Atnaujinta; laiškas L-5 įrašytas į eilę toje pačioje transakcijoje.
           content:
             application/json:
               schema:
@@ -10104,7 +10127,7 @@ paths:
       - $ref: '#/components/parameters/taskId'
       responses:
         '204':
-          description: Pašalinta; L-5.
+          description: Pašalinta; laiškas L-5 įrašytas į eilę toje pačioje transakcijoje.
         '400':
           description: 'Neteisinga užklausa. Kodai: VALIDATION_ERROR'
           content:
@@ -10434,7 +10457,7 @@ paths:
       - Užsiėmimo vykdymas
       operationId: sendSessionCommand
       summary: Vykdymo komanda
-      description: Leidžiamos būsenos – dokumento 9 sk. lentelė. Serveris laukia player.ack ≤ 3 s; end atliekamas ir be grotuvo.
+      description: Leidžiamos būsenos – dokumento 5 skyriaus lentelė „Komandos, leidžiamos būsenos ir rezultatas“. Serveris laukia player.ack ≤ 3 s; end atliekamas ir be grotuvo.
       parameters:
       - $ref: '#/components/parameters/sessionId'
       requestBody:
@@ -12959,7 +12982,7 @@ components:
       - type
       - name
       description: videoSettings – tik player, display; audioSettings – tik player, audio_transmitter, speaker. Erdvėje ne
-        daugiau kaip vienas player (NFR-10).
+        daugiau kaip vienas player su status = in_use (NFR-10).
     DevicePatch:
       type: object
       properties:

@@ -16,7 +16,7 @@
 %======================================================================
 % API ir komponentų sąsajos. Įterpiama į main.tex: \chapter{...} \input{...}
 %======================================================================
-Šiame skyriuje apibrėžiamos visos sistemos programinės sąsajos tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos, realaus laiko pranešimai ir jų eiliškumas. HTTP API dalis papildomai pateikiama „OpenAPI“ formatu (\code{openapi.yaml}).
+Šiame skyriuje apibrėžiamos visos sistemos programinės sąsajos tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos, realaus laiko pranešimai ir jų eiliškumas. HTTP API dalis papildomai pateikiama „OpenAPI~3.1“ formatu atskirame faile \code{openapi.yaml} (\ref{api:openapi} poskyris).
 
 \section{Paskirtis, apimtis ir šaltiniai}\label{api:paskirtis}
 
@@ -41,6 +41,14 @@ Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, iš
 \item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (kelias (maršrutas), lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame skyriuje \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį skyrių. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
 \end{itemize}
 Šis skyrius yra sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis skyrius, o OpenAPI failas taisomas.
+
+\subsection{OpenAPI failas}\label{api:openapi}
+\begin{itemize}
+\item \textbf{Failas:} \code{openapi.yaml}, „OpenAPI~3.1.0“, \code{info.version} 2.0.0. Jis pateikiamas kartu su šiuo dokumentu kaip atskiras priedas (dėl apimties -- apie 15~000 eilučių -- į PDF neįtraukiamas) ir saugomas projekto saugykloje kelyje \code{Sistemos Projektas/\allowbreak API/\allowbreak openapi.yaml}.
+\item \textbf{Turinys:} 94 operacijos -- visos \ref{api:rest} ir \ref{api:grotuvas} poskyrių operacijos su tuo pačiu metodu ir keliu. Kiekviena operacija turi \code{operationId}, teises (\code{x-required-roles}), šaltinius (\code{x-requirement-ids}), užklausos ir atsakymo schemas bei visus klaidų kodus su pavyzdžiais. DTO schemos (\code{components.schemas}) atitinka \ref{api:dto} poskyrį, WebSocket pranešimų schemos pavadintos \code{Ws*}.
+\item \textbf{Naudojimas kitose dalyse:} atsekamumo matricos stulpelis „API operacijos“ nurodo operacijas jų \code{operationId} (pvz., \code{cancelSession} -- \code{POST /sessions/\{sessionId\}/cancel}).
+\item \textbf{Patikra:} failas tikrinamas OpenAPI validatoriumi, o jo atitiktis šiam skyriui -- kontrakto testais (\ref{api:priemimas} poskyris, 2 punktas).
+\end{itemize}
 
 \subsection{Ryšys su kitomis projekto dalimis}
 \begin{itemize}
@@ -446,7 +454,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{POST}{/auth/password-reset}{vieša}{FR-03, PA-01, NFR-04}
 \oprow{Užklausa}{\code{\{ email \}}.}
 \oprow{Atsakymas}{Visada \code{202} -- \code{\{ message: "Jei paskyra yra, išsiuntėme atkūrimo nuorodą." \}} (neatskleidžiama, ar paskyra yra).}
-\oprow{Taisyklės}{Jei aktyvi paskyra yra -- sukuriamas 1~val. galiojantis vienkartinis žetonas (ankstesni to naudotojo žetonai panaikinami) ir išsiunčiamas laiškas L-1 (\ref{api:fono} posk.).}
+\oprow{Taisyklės}{Jei aktyvi paskyra yra -- vienoje transakcijoje sukuriamas 1~val. galiojantis vienkartinis žetonas (ankstesni to naudotojo žetonai panaikinami) ir į laiškų eilę įrašomas laiškas L-1; J-4 jį išsiunčia po transakcijos (\ref{api:fono} posk.).}
 
 \op{POST}{/auth/password-reset/confirm}{vieša}{FR-03, NFR-03, NFR-04}
 \oprow{Užklausa}{\code{\{ token, newPassword \}}.}
@@ -667,11 +675,11 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{PATCH}{/sessions/\{sessionId\}}{treneris (savo \code{mode=coach}), administratorius}{FR-39, FR-40, PA-08, DFD 3}
 \oprow{Užklausa}{\code{title}, \code{startsAt}, \code{durationMinutes}, \code{spaceId}, \code{programId}, \code{capacity} (tik \code{group}), \code{settings}, \code{coachId} (tik administratorius, \code{mode = coach}).}
 \oprow{Atsakymas}{\code{200} -- SessionDto.}
-\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~taikomos visos \code{POST /sessions} taisyklės naujoms reikšmėms; 3)~naujas \code{capacity} $<$ \code{activeReservations} $\to$ \code{409 CAPACITY\_BELOW\_RESERVATIONS}; 4)~pakeitus \code{programId} -- susiejama su jos aktualia versija; 5)~po bet kurio pakeitimo \code{contentReady = false} ir grotuvui siunčiamas \code{server.content\_invalidated}; 6)~jei pasikeitė \code{title}, \code{startsAt}, \code{durationMinutes} ar \code{spaceId}, kiekvienam aktyvią rezervaciją turinčiam dalyviui siunčiamas laiškas L-2 (FR-40).}
+\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~taikomos visos \code{POST /sessions} taisyklės naujoms reikšmėms; 3)~naujas \code{capacity} $<$ \code{activeReservations} $\to$ \code{409 CAPACITY\_BELOW\_RESERVATIONS}; 4)~pakeitus \code{programId} -- susiejama su jos aktualia versija; 5)~vienoje transakcijoje: užsiėmimo pakeitimas, \code{contentReady = false} ir, jei pasikeitė \code{title}, \code{startsAt}, \code{durationMinutes} ar \code{spaceId}, kiekvienam aktyvią rezervaciją turinčiam dalyviui į laiškų eilę įrašomas laiškas L-2 (FR-40); 6)~po transakcijos grotuvui siunčiamas \code{server.content\_invalidated}, o J-4 išsiunčia laiškus (\ref{api:fono} posk.).}
 
 \op{POST}{/sessions/\{sessionId\}/cancel}{treneris (savo \code{mode=coach}), administratorius}{FR-41, PA-08, DFD 3}
 \oprow{Atsakymas}{\code{200} -- SessionDto (\code{status = cancelled}) ir \code{\{ cancelledReservations: n \}}.}
-\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~vienoje transakcijoje: būsena \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled} (\code{cancelledBy} = kviečiantysis); 3)~po transakcijos kiekvienam tų rezervacijų dalyviui -- laiškas L-3; grotuvui \code{server.schedule\_changed}.}
+\oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~vienoje transakcijoje: būsena \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled} (\code{cancelledBy} = kviečiantysis) ir kiekvienam tų rezervacijų dalyviui į laiškų eilę įrašomas laiškas L-3; jei transakcija nepavyksta, neatliekamas nė vienas iš šių veiksmų; 3)~po transakcijos grotuvui siunčiamas \code{server.schedule\_changed}, o J-4 išsiunčia laiškus L-3 (\ref{api:fono} posk.).}
 
 %----------------------------------------------------------------------
 \subsection{Rezervacijos ir dalyviai (P3)}
@@ -753,7 +761,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 
 \op{PATCH}{/personal-programs/\{programId\}}{treneris (sudaręs)}{FR-64, FR-66, PA-13}
 \oprow{Užklausa}{\code{title}, \code{description}, \code{exercises} (visas sąrašas pakeičiamas), \code{recommendations} (visas sąrašas pakeičiamas).}
-\oprow{Atsakymas}{\code{200} -- PersonalProgramDto; dalyviui siunčiamas laiškas L-5.}
+\oprow{Atsakymas}{\code{200} -- PersonalProgramDto; toje pačioje transakcijoje dalyviui į eilę įrašomas laiškas L-5.}
 \oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED} (\code{status} $\neq$ \code{valid}).}
 
 \op{POST}{/personal-programs/\{programId\}/complete}{treneris (sudaręs)}{FR-68, PA-13}
@@ -766,16 +774,16 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 
 \op{POST}{/personal-programs/\{programId\}/home-tasks}{treneris (sudaręs)}{FR-65, PA-13}
 \oprow{Užklausa}{\code{\{ exerciseId, dueDate \}}.}
-\oprow{Atsakymas}{\code{201} -- HomeTaskDto; laiškas L-5.}
+\oprow{Atsakymas}{\code{201} -- HomeTaskDto; toje pačioje transakcijoje į eilę įrašomas laiškas L-5.}
 \oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
 
 \op{PATCH}{/home-tasks/\{taskId\}}{treneris (programą sudaręs)}{FR-67, PA-13}
 \oprow{Užklausa}{\code{exerciseId}, \code{dueDate}.}
-\oprow{Atsakymas}{\code{200} -- HomeTaskDto; laiškas L-5.}
+\oprow{Atsakymas}{\code{200} -- HomeTaskDto; toje pačioje transakcijoje į eilę įrašomas laiškas L-5.}
 \oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
 
 \op{DELETE}{/home-tasks/\{taskId\}}{treneris (programą sudaręs)}{FR-69, PA-13}
-\oprow{Atsakymas}{\code{204}; laiškas L-5.}
+\oprow{Atsakymas}{\code{204}; toje pačioje transakcijoje į eilę įrašomas laiškas L-5.}
 \oprow{Klaidos}{\code{409 PERSONAL\_PROGRAM\_CLOSED}.}
 
 \op{GET}{/me/home-tasks}{dalyvis}{FR-70, PA-14}
@@ -1084,14 +1092,20 @@ Visos REST klaidos grąžinamos vienodu formatu:
 
 %======================================================================
 \section{Fono darbai ir pranešimai}\label{api:fono}
-Visi laiškai rašomi į laiškų eilę (\emph{outbox}) toje pačioje transakcijoje kaip juos sukėlęs pakeitimas, o J-4 juos siunčia. Kiekvienas laiškas turi unikalumo raktą, todėl to paties įvykio laiškas niekada neišsiunčiamas du kartus. Visi laiškai lietuvių kalba, be reklamos (NFR-29, NFR-54).
-\begin{longtable}{@{}p{0.05\textwidth}p{0.21\textwidth}p{0.34\textwidth}p{0.32\textwidth}@{}}
-\toprule\textbf{ID} & \textbf{Laiškas} & \textbf{Turinys} & \textbf{Unikalumo raktas}\\\midrule
-L-1 & Slaptažodžio atkūrimas (FR-03) & Atkūrimo nuoroda, galiojimas 1~val. & \code{reset:<žetono ID>}\\
-L-2 & Užsiėmimo pakeitimas (FR-40, O2.1) & Pavadinimas; pakeisti laukai „buvo $\to$ dabar“ (data, laikas, sporto erdvė). & \code{change:<sessionId>:} \code{<pakeitimoId>:<reservationId>}\\
-L-3 & Užsiėmimo atšaukimas (FR-41) & Pavadinimas, data, laikas, erdvė, žinia apie atšaukimą. & \code{cancel:<sessionId>:} \code{<reservationId>}\\
-L-4 & Priminimas (FR-61, O2.2) & Dalyvio vardas, užsiėmimo pavadinimas, data, laikas, sporto erdvė. & \code{reminder:<reservationId>}\\
-L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė programą ar namų užduotis, nuoroda į programą. & \code{pp:<programId>:} \code{<pakeitimoId>}\\
+Laiškai siunčiami per laiškų eilę (\emph{outbox}, DB lentelė \code{laisku\_eile}, \ref{db:transakcijos} poskyris). Ši taisyklė galioja visoms operacijoms ir fono darbams:
+\begin{enumerate}
+\item Duomenų pakeitimas ir laiško įrašas į eilę atliekami \emph{vienoje} DB transakcijoje. Pavyzdžiui, atšaukiant užsiėmimą vienoje transakcijoje pakeičiama užsiėmimo būsena, atšaukiamos jo aktyvios rezervacijos ir į eilę įrašomi laiškai L-3.
+\item Jei transakcija atšaukiama, neatliekamas nė vienas pakeitimas ir laiškas neišsiunčiamas.
+\item J-4 laišką paima ir išsiunčia tik po transakcijos patvirtinimo. WebSocket pranešimai klientams ir grotuvui taip pat siunčiami tik po patvirtinimo.
+\end{enumerate}
+Operacijų aprašuose (\ref{api:rest} poskyris) žodžiai „laiškas L-$n$“ reiškia įrašą į eilę toje pačioje transakcijoje. Kiekvienas laiškas turi unikalumo raktą, todėl to paties įvykio laiškas niekada neišsiunčiamas du kartus. Visi laiškai lietuvių kalba, be reklamos (NFR-29, NFR-54). Laiškų tekstai (šablonai) pateikti naudotojo sąsajos skyriuje; jų numeriai nurodyti stulpelyje „Šablonas“.
+\begin{longtable}{@{}p{0.05\textwidth}p{0.19\textwidth}p{0.30\textwidth}p{0.27\textwidth}p{0.09\textwidth}@{}}
+\toprule\textbf{ID} & \textbf{Laiškas} & \textbf{Turinys} & \textbf{Unikalumo raktas} & \textbf{Šablonas}\\\midrule
+L-1 & Slaptažodžio atkūrimas (FR-03) & Atkūrimo nuoroda, galiojimas 1~val. & \code{reset:<žetono ID>} & L-01\\
+L-2 & Užsiėmimo pakeitimas (FR-40, O2.1) & Pavadinimas; pakeisti laukai „buvo $\to$ dabar“ (data, laikas, sporto erdvė). & \code{change:<sessionId>:} \code{<pakeitimoId>:<reservationId>} & L-03\\
+L-3 & Užsiėmimo atšaukimas (FR-41) & Pavadinimas, data, laikas, erdvė, žinia apie atšaukimą. & \code{cancel:<sessionId>:} \code{<reservationId>} & L-04\\
+L-4 & Priminimas (FR-61, O2.2) & Dalyvio vardas, užsiėmimo pavadinimas, data, laikas, sporto erdvė. & \code{reminder:<reservationId>} & L-02\\
+L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė programą ar namų užduotis, nuoroda į programą. & \code{pp:<programId>:} \code{<pakeitimoId>} & L-05\\
 \bottomrule
 \end{longtable}
 
@@ -1099,8 +1113,8 @@ L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė pro
 \toprule\textbf{ID} & \textbf{Darbas} & \textbf{Paleidimas} & \textbf{Logika}\\\midrule
 J-1 & Neįvykę užsiėmimai (DFD 3) & Kas 1~min & \code{scheduled} ir \code{endsAt} $\le$ dabar $\to$ \code{not\_held}; aktyvios rezervacijos $\to$ \code{completed}.\\
 J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{api:rysys} poskyris, 1 žingsnis.\\
-J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai -- L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
-J-4 & Laiškų siuntimas & Nuolat & Siunčia eilės laiškus; L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
+J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai į eilę įrašomas L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
+J-4 & Laiškų siuntimas & Nuolat & Siunčia tik patvirtintų transakcijų įrašytus eilės laiškus (\code{FOR UPDATE SKIP LOCKED}, \ref{db:transakcijos} poskyris); L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
 J-5 & Turinio parengtumo patikra (NFR-18) & Kas 1~min & \code{scheduled}, \code{startsAt} $-$ 10~min $\le$ dabar, \code{contentReady = false} $\to$ vieną kartą įrašyti \code{content\_not\_ready} ir išsiųsti \code{session.content}.\\
 J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; vykdymo žurnalas $>$ 3~m. nuo užsiėmimo trinamas; administratoriaus žurnalas $>$ 3~m. trinamas; išsiųsti ir nepavykę laiškai $>$ 90~d. trinami; baigtos sesijos ir panaudoti žetonai $>$ 30~d. trinami; klaidų žurnalas $>$ 90~d. trinamas (stebėsenos sistemoje). Terminai ir veiksmai -- \ref{db:salinimas} poskyris.\\
 \bottomrule
@@ -1158,8 +1172,8 @@ Laikai pavyzdiniai: užsiėmimas 512 prasidėjo 16:00, o laikai parodo tik inter
 \subsection{Užsiėmimo atšaukimas (PA-08, FR-41)}
 \begin{enumerate}
 \item Treneris $\to$ \code{POST /sessions/512/cancel}. S tikrina R2/teises ir kad užsiėmimas \code{scheduled} ir neprasidėjęs.
-\item Viena transakcija: \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled}, laiškai L-3 įrašomi į eilę.
-\item G $\leftarrow$ \code{server.schedule\_changed}; J-4 išsiunčia laiškus; J-3 atšauktoms rezervacijoms priminimų nesiunčia.
+\item Viena transakcija: \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled}, laiškai L-3 įrašomi į eilę. Jei transakcija nepavyksta, nepakeičiamas nė vienas įrašas ir laiškų eilėje nieko neatsiranda.
+\item Po transakcijos patvirtinimo: K gauna \code{200}, G $\leftarrow$ \code{server.schedule\_changed}, J-4 išsiunčia laiškus L-3. J-3 atšauktoms rezervacijoms priminimų nesiunčia.
 \end{enumerate}
 
 %======================================================================
@@ -1264,7 +1278,7 @@ NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Eu
 N-1 & Vizija mini rinkodaros naudotoją; FR-06 apibrėžia tris vaidmenis; poreikių apraše reklama -- plėtinys 20. & Bazinėje API trys vaidmenys; rinkodaros vaidmuo ir reklama neįtraukti.\\
 N-2 & FR-75 reikalauja automatiškai prislopinti foninį garsą, kai treneris kalba; DFD nurodo, kad mikrofonas į siųstuvą patenka aplenkdamas sistemą, NFR-40 draudžia balso įrašus. & API balso neperduoda. Automatinį prislopinimą atlieka garso siųstuvas (S3) aparatūriškai; API suteikia rankinį \code{set\_volume} ir \code{mute\_instructions} (PA-15 alternatyva). Garso įrangos sąrašas -- diegimo dokumentuose (NFR-33).\\
 N-3 & FR-78: užimtumo ataskaitą generuoja administratorius ir treneris; PA-17 ir DFD 7: treneriui -- tik istorija ir lankomumas. & Treneriui leidžiama užimtumo ataskaita tik jo vestiems ar valdytiems užsiėmimams: tenkinamas FR-78 ir neatskleidžiami kitų trenerių duomenys.\\
-N-4 & FR-61 pavyzdys „likus 2 val.“; NFR-23 ir PA-18 -- dieną prieš, 9:00. & Taikoma NFR-23 (konkretesnis, patikrinamas reikalavimas).\\
+N-4 & FR-61 pavyzdys „likus 2 val.“; NFR-23 ir PA-18 -- dieną prieš, 9:00; naudotojo sąsajos šablone L-02 -- 12:00. & Taikoma NFR-23 (konkretesnis, patikrinamas reikalavimas). Kol reikalavimai nesuderinti, J-3 siunčia 9:00 (atsekamumo spraga G-7, \ref{sec:atsekamumas-spragos} poskyris).\\
 N-5 & Klasių diagramoje pratimo medžiaga 0..1; ER -- privaloma. & Taikoma ER: \code{mediaId} privalomas.\\
 N-6 & FR-46 sujungia praleidimą ir perėjimą prie pasirinkto etapo. & Dvi komandos: \code{skip\_stage} (kitas) ir \code{go\_to\_stage} (pasirinktas).\\
 N-7 & FR-30--FR-32 aprašo atskirus etapų veiksmus; FR-33 ir DFD 2 -- kiekvienas pakeitimas kuria versiją. & Vienas išsaugojimas (\code{POST /programs/\{id\}/versions}) = viena versija su visa etapų struktūra.\\
