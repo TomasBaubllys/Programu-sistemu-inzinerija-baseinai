@@ -12338,10 +12338,14 @@ components:
       type: object
       properties:
         userId:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
+          description: Null, kai įrašas anonimizuotas arba paskyra ištrinta (NFR-07, NFR-08).
         role:
           $ref: '#/components/schemas/UserRole'
+          description: Vaidmuo veiksmo metu (saugomas rezervacijoje), ne dabartinis.
       additionalProperties: false
       required:
       - userId
@@ -12714,6 +12718,7 @@ components:
           type:
           - string
           - 'null'
+          pattern: ^\+?[0-9 ]+$
           maxLength: 20
         bio:
           type:
@@ -12795,8 +12800,11 @@ components:
           type: string
           format: date-time
         actorUserId:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
+          description: Null, kai veiksmą atlikusio administratoriaus paskyra ištrinta (NFR-05, NFR-07).
         action:
           $ref: '#/components/schemas/AuditAction'
         targetUserId:
@@ -12805,7 +12813,10 @@ components:
           - 'null'
           format: int64
         details:
-          type: object
+          type:
+          - object
+          - 'null'
+          description: Null, kai paveikta paskyra ištrinta (NFR-05).
           additionalProperties: true
       additionalProperties: false
       required:
@@ -13335,7 +13346,10 @@ components:
           type: string
           format: date-time
         createdBy:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null, kai trenerio paskyra ištrinta (NFR-07).
       additionalProperties: false
       required:
       - id
@@ -13448,7 +13462,10 @@ components:
           type: string
           format: date-time
         createdBy:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null, kai trenerio paskyra ištrinta (NFR-07).
         stages:
           type: array
           items:
@@ -13644,7 +13661,10 @@ components:
         attended:
           type: boolean
         markedBy:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null, kai įrašas anonimizuotas arba paskyra ištrinta (NFR-07, NFR-08).
         markedAt:
           type: string
           format: date-time
@@ -13705,7 +13725,10 @@ components:
         session:
           $ref: '#/components/schemas/ReservationSession'
         participant:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null tik anonimizuotoje rezervacijoje (NFR-08, NFR-42).
         status:
           $ref: '#/components/schemas/ReservationStatus'
         createdAt:
@@ -13748,7 +13771,10 @@ components:
           type: integer
           format: int64
         participant:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null tik anonimizuotoje rezervacijoje (NFR-08, NFR-42).
         phone:
           type:
           - string
@@ -13933,7 +13959,10 @@ components:
           type: integer
           format: int64
         coach:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null, kai trenerio paskyra ištrinta (NFR-07).
         date:
           type: string
           format: date
@@ -14156,7 +14185,10 @@ components:
         participant:
           $ref: '#/components/schemas/PersonRef'
         coach:
-          $ref: '#/components/schemas/PersonRef'
+          oneOf:
+          - $ref: '#/components/schemas/PersonRef'
+          - type: 'null'
+          description: Null, kai trenerio paskyra ištrinta (NFR-07).
         assessmentId:
           type: integer
           format: int64
