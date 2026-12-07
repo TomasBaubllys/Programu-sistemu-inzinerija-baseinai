@@ -80,89 +80,301 @@ lankomumo įrašo.
 
 \section{Fizinė schema}\label{db:schema}
 Lentelėje \ref{db-tab:zodynas} pateiktos visos lentelės, sugrupuotos pagal
-funkcinių taškų įrašų tipus. Prie kiekvienos lentelės nurodyta ER esybė ir
-svarbiausi apribojimai. Po jais išvardyti visi stulpeliai su tipais.
-Žvaigždute pažymėti privalomi stulpeliai (\code{NOT NULL}), kaip ER
-diagramoje. Kiekvienos lentelės pirminis raktas yra \code{id}. Stulpelis,
-kurio pavadinimas baigiasi \code{\_id}, yra išorinis raktas į lentelę,
-kurią nurodo jo pavadinimas. Tikslūs apribojimų apibrėžimai yra faile
-\code{schema.sql}.
+funkcinių taškų įrašų tipus. Kiekvienos lentelės aprašas prasideda eilute
+su jos pavadinimu, ER esybe ir svarbiausiais apribojimais. Po ja išvardyti
+visi lentelės stulpeliai su tipu, privalomumu ir raktu.
+
+Stulpelyje „Raktas“ nurodyta, ar stulpelis yra pirminis raktas, ar jo
+reikšmė unikali, ir į kurią lentelę jis nurodo. Žodžiai „ištrinama kartu“
+reiškia, kad ištrynus susijusią eilutę ištrinama ir ši
+(\code{ON DELETE CASCADE}). Žodis „išvaloma“ reiškia, kad nuoroda tampa
+tuščia (\code{ON DELETE SET NULL}). Kitais atvejais susijusios eilutės
+ištrinti negalima, kol į ją yra nuorodų. Tikslūs apribojimų apibrėžimai
+yra faile \code{schema.sql}.
 
 \begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
-\caption{Duomenų bazės lentelės}\label{db-tab:zodynas}\\
+\begin{longtable}{@{}>{\raggedright\arraybackslash\leftskip=1em}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\caption{Duomenų bazės lentelės ir stulpeliai}\label{db-tab:zodynas}\\
 \toprule
-\textbf{Lentelė} & \textbf{ER esybė} & \textbf{Raktai ir apribojimai}\\\midrule
+\multicolumn{1}{@{}l}{\textbf{Stulpelis}} & \textbf{Tipas} & \textbf{Privalomas} & \textbf{Raktas}\\\midrule
 \endfirsthead
 \toprule
-\textbf{Lentelė} & \textbf{ER esybė} & \textbf{Raktai ir apribojimai}\\\midrule
+\multicolumn{1}{@{}l}{\textbf{Stulpelis}} & \textbf{Tipas} & \textbf{Privalomas} & \textbf{Raktas}\\\midrule
 \endhead
-\multicolumn{3}{@{}l}{\textbf{P0.1 Naudotojo paskyra ir prieiga}}\\\nopagebreak
-\code{naudotojas} & Naudotojo paskyra & Unikalus \code{el\_pastas}, saugomas mažosiomis raidėmis. Sąrašai \code{vaidmuo} ir \code{busena}. \code{deaktyvuota} užpildyta tada ir tik tada, kai paskyra neaktyvi.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{el\_pastas} varchar(254), *\,\code{slaptazodzio\_hash} varchar(255), *\,\code{vaidmuo} varchar(20), *\,\code{busena} varchar(10), *\,\code{sukurta} timestamptz, \,\code{deaktyvuota} timestamptz, *\,\code{nesekmingi\_bandymai} smallint, \,\code{uzrakinta\_iki} timestamptz, \,\code{istrynimo\_prasymas} timestamptz}\\[2pt]
-\code{dalyvio\_profilis} & Dalyvio profilis & Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra. Telefono formato patikra.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{vardas} varchar(100), *\,\code{pavarde} varchar(100), \,\code{telefonas} varchar(20), \,\code{gimimo\_data} date, \,\code{plaukimo\_lygis} varchar(100), \,\code{tikslai} varchar(2000), \,\code{pastabos\_treneriui} varchar(2000)}\\[2pt]
-\code{trenerio\_profilis} & Trenerio profilis & Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{vardas} varchar(100), *\,\code{pavarde} varchar(100), \,\code{aprasymas} varchar(2000)}\\[2pt]
-\code{prisijungimo\_sesija} & nauja (\ref{api:auth}) & Pirminis raktas yra UUID, nes jis įrašomas į prieigos žetoną. Baigta sesija turi pabaigos priežastį.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} uuid, *\,\code{naudotojas\_id} bigint, *\,\code{sukurta} timestamptz, \,\code{baigta} timestamptz, \,\code{priezastis} varchar(30)}\\[2pt]
-\code{atnaujinimo\_zetonas} & nauja (\ref{api:auth}) & Unikali 32 baitų žetono maiša. Šalinamas kartu su sesija.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{sesija\_id} uuid, *\,\code{zetono\_maisa} bytea, *\,\code{isduotas} timestamptz, \,\code{panaudotas} timestamptz}\\[2pt]
-\code{slaptazodzio\_atkurimas} & nauja (NFR-04) & Unikali 32 baitų žetono maiša. Galioja lygiai 1 valandą.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{naudotojas\_id} bigint, *\,\code{zetono\_maisa} bytea, *\,\code{sukurta} timestamptz, *\,\code{galioja\_iki} timestamptz, \,\code{panaudota} timestamptz}\\[2pt]
-\code{administratoriaus\_zurnalas} & nauja (NFR-05) & Nuorodos į paskyras tampa tuščios ištrynus paskyrą. Veiksmų sąrašas sutampa su API.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{ivyko} timestamptz, \,\code{atliko\_id} bigint, *\,\code{veiksmas} varchar(30), \,\code{paveiktas\_id} bigint, \,\code{detales} jsonb}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{P0.2 Sporto erdvė ir P0.3 Įranga}}\\\nopagebreak
-\code{sporto\_erdve} & Sporto erdvė & Unikalus pavadinimas. Vietų skaičius nuo 1 iki 500.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{pavadinimas} varchar(100), *\,\code{adresas} varchar(200), *\,\code{vietu\_skaicius} integer}\\[2pt]
-\code{erdves\_profilis} & Erdvės vaizdo ir garso profilis & Santykis su erdve vienas su vienu (unikalus \code{erdve\_id}). Raiškų sąrašai.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{erdve\_id} bigint, *\,\code{vaizdo\_raiska} varchar(10), *\,\code{garso\_raiska} varchar(10)}\\[2pt]
-\code{irenginys} & Įrenginys & Erdvėje ne daugiau kaip vienas naudojamas grotuvas (dalinis unikalus indeksas). Rakto maiša yra tik grotuvo ir yra unikali.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{erdve\_id} bigint, *\,\code{tipas} varchar(20), *\,\code{pavadinimas} varchar(100), *\,\code{busena} varchar(12), \,\code{programines\_irangos\_versija} varchar(50), \,\code{ip\_adresas} inet, \,\code{rakto\_maisa} bytea, \,\code{raktas\_isduotas} timestamptz}\\[2pt]
-\code{vaizdo\_irenginio\_nustatymai} & Vaizdo įrenginio nustatymai & Vienas įrašas įrenginiui. Ryškumas nuo 0 iki 100.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, *\,\code{raiska} varchar(10), *\,\code{ryskumas} smallint}\\[2pt]
-\code{garso\_irenginio\_nustatymai} & Garso įrenginio nustatymai & Vienas įrašas įrenginiui. Garsumas nuo 0 iki 100, išėjimų sąrašas.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{irenginys\_id} bigint, *\,\code{garsumas} smallint, *\,\code{isejimas} varchar(10)}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{P1 Turinys ir programos}}\\\nopagebreak
-\code{mokomoji\_medziaga} & Mokomoji medžiaga & Unikali failo nuoroda. MIME tipas atitinka medžiagos tipą. Vaizdas ne didesnis kaip 1920 x 1080, failas ne didesnis kaip 2 GiB.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{pavadinimas} varchar(150), *\,\code{tipas} varchar(10), *\,\code{failo\_nuoroda} varchar(300), *\,\code{saltinis} varchar(300), *\,\code{mime\_tipas} varchar(50), *\,\code{trukme\_s} integer, \,\code{plotis} integer, \,\code{aukstis} integer, *\,\code{dydis\_baitais} bigint, *\,\code{sha256} bytea, *\,\code{sukurta} timestamptz}\\[2pt]
-\code{pratimas} & Pratimas & Privaloma demonstracinė medžiaga. Naudojamos medžiagos ištrinti negalima.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{medziaga\_id} bigint, *\,\code{pavadinimas} varchar(150), *\,\code{aprasymas} varchar(4000), \,\code{raumenu\_grupe} varchar(100)}\\[2pt]
-\code{uzsiemimo\_programa} & Užsiėmimo programa & Archyvavimo žyma.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{pavadinimas} varchar(150), \,\code{aprasymas} varchar(4000), *\,\code{archyvuota} boolean, *\,\code{sukurta} timestamptz, *\,\code{atnaujinta} timestamptz}\\[2pt]
-\code{programos\_versija} & Programos versija & Unikalus versijos numeris programoje. Lygiai viena aktuali versija (dalinis unikalus indeksas). Ištrynus trenerio paskyrą autorius tampa tuščias.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{programa\_id} bigint, \,\code{treneris\_id} bigint, *\,\code{versijos\_nr} integer, *\,\code{sukurta} timestamptz, *\,\code{busena} varchar(10)}\\[2pt]
-\code{programos\_etapas} & Programos etapas & Unikalus eilės numeris versijoje. Trukmė nuo 1 iki 7200 s.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{versija\_id} bigint, \,\code{garso\_instrukcija\_id} bigint, *\,\code{eiles\_nr} integer, *\,\code{trukme\_s} integer, \,\code{instrukcija} varchar(2000)}\\[2pt]
-\code{etapo\_pratimas} & Etapo pratimas & Unikalus eilės numeris etape. Naudojamo pratimo ištrinti negalima.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{etapas\_id} bigint, *\,\code{pratimas\_id} bigint, *\,\code{eiles\_nr} integer}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{P2 Užsiėmimai ir vykdymas}}\\\nopagebreak
-\code{uzsiemimas} & Užsiėmimas & Būsenų, tipų ir režimų sąrašai. Individualus užsiėmimas turi 1 vietą. Pabaiga lygi pradžiai ir trukmei. Erdvės ir trenerio laikai nepersidengia (išimties apribojimai). \code{rysys\_atkurtas} galimas tik būsenoje \code{vykdomas\_be\_rysio}.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{versija\_id} bigint, *\,\code{erdve\_id} bigint, \,\code{treneris\_id} bigint, *\,\code{pavadinimas} varchar(150), *\,\code{tipas} varchar(12), *\,\code{rezimas} varchar(12), *\,\code{vietu\_skaicius} integer, *\,\code{pradzia} timestamptz, *\,\code{trukme\_min} integer, *\,\code{pabaiga} timestamptz, *\,\code{turinys\_parengtas} boolean, *\,\code{rysys\_atkurtas} boolean, *\,\code{busena} varchar(20), *\,\code{busenos\_versija} integer, *\,\code{garsumas} smallint, *\,\code{instrukcijos\_nutildytos} boolean, \,\code{paketo\_maisa} bytea, \,\code{faktine\_pradzia} timestamptz, \,\code{faktine\_pabaiga} timestamptz, *\,\code{sukurta} timestamptz, *\,\code{atnaujinta} timestamptz}\\[2pt]
-\code{uzsiemimo\_nustatymai} & Užsiėmimo nustatymai & Vienas įrašas užsiėmimui. Abi raiškos privalomos.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, *\,\code{vaizdo\_nustatymai} varchar(10), *\,\code{garso\_nustatymai} varchar(10)}\\[2pt]
-\code{vykdymo\_zurnalas} & Vykdymo žurnalas & Įvykių sąrašas sutampa su API. Treneris nurodomas tik komandų įvykiuose. Unikalus grotuvo pranešimo ID.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, *\,\code{laikas} timestamptz, *\,\code{ivykis} varchar(30), \,\code{etapas\_id} bigint, \,\code{treneris\_id} bigint, \,\code{detales} jsonb, \,\code{pranesimo\_id} uuid}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{P3 Rezervacijos ir lankomumas}}\\\nopagebreak
-\code{rezervacija} & Rezervacija & Viena aktyvi dalyvio rezervacija užsiėmime (dalinis unikalus indeksas). Atšaukimo laikas ir atšaukusiojo vaidmuo yra tada ir tik tada, kai rezervacija atšaukta ar pašalinta. Vaidmenys saugomi veiksmo metu. Tuščias dalyvis galimas tik anonimizuotame įraše.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{uzsiemimas\_id} bigint, \,\code{dalyvis\_id} bigint, \,\code{uzregistravo\_id} bigint, \,\code{atsauke\_id} bigint, *\,\code{uzregistravo\_vaidmuo} varchar(20), \,\code{atsauke\_vaidmuo} varchar(20), *\,\code{sukurta} timestamptz, \,\code{atsaukta} timestamptz, *\,\code{priminimas\_issiustas} boolean, *\,\code{busena} varchar(10), \,\code{anonimizuota} timestamptz}\\[2pt]
-\code{lankomumo\_irasas} & Lankomumo įrašas & Vienas įrašas rezervacijai. Pataisymo laikas ne ankstesnis už žymėjimo laiką.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{rezervacija\_id} bigint, *\,\code{dalyvavo} boolean, \,\code{pazymejo\_id} bigint, *\,\code{pazymeta} timestamptz, \,\code{pataisyta} timestamptz}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{P4 Asmeninės programos}}\\\nopagebreak
-\code{ivertinimas} & Įvertinimas & Šalinamas kartu su dalyvio profiliu.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{dalyvis\_id} bigint, \,\code{treneris\_id} bigint, *\,\code{data} date, \,\code{isvados} varchar(4000), *\,\code{sukurta} timestamptz}\\[2pt]
-\code{asmenine\_programa} & Asmeninė programa & Įvertinimas yra vienos programos pagrindas (unikalus \code{ivertinimas\_id}). \code{uzdaryta} užpildyta tada ir tik tada, kai programa nebegalioja.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{dalyvis\_id} bigint, \,\code{treneris\_id} bigint, *\,\code{ivertinimas\_id} bigint, *\,\code{pavadinimas} varchar(150), \,\code{aprasymas} varchar(4000), *\,\code{busena} varchar(12), *\,\code{sukurta} timestamptz, *\,\code{atnaujinta} timestamptz, \,\code{uzdaryta} timestamptz}\\[2pt]
-\code{programos\_pratimas} & Programos pratimas & Unikalus eilės numeris programoje. Serijos nuo 1 iki 100, pakartojimai nuo 1 iki 1000.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{asm\_programa\_id} bigint, *\,\code{pratimas\_id} bigint, *\,\code{eiles\_nr} integer, \,\code{serijos} smallint, \,\code{pakartojimai} smallint}\\[2pt]
-\code{pasiruosimo\_rekomendacija} & Pasiruošimo rekomendacija & Šalinama kartu su programa.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{asm\_programa\_id} bigint, *\,\code{tekstas} varchar(2000)}\\[2pt]
-\code{namu\_uzduotis} & Namų užduotis & Šalinama kartu su programa.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{asm\_programa\_id} bigint, *\,\code{pratimas\_id} bigint, *\,\code{terminas} date}\\[2pt]
-\multicolumn{3}{@{}l}{\textbf{Pranešimai}}\\\nopagebreak
-\code{laisku\_eile} & nauja (\ref{api:fono}) & Unikalus laiško raktas, todėl to paties įvykio laiškas nesukuriamas du kartus. Ne daugiau kaip 4 bandymai.\\
-\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\small *\,\code{id} bigint, *\,\code{unikalumo\_raktas} varchar(200), *\,\code{laiskas} varchar(3), *\,\code{naudotojas\_id} bigint, *\,\code{duomenys} jsonb, *\,\code{busena} varchar(10), *\,\code{bandymai} smallint, *\,\code{kitas\_bandymas} timestamptz, *\,\code{sukurta} timestamptz, \,\code{issiusta} timestamptz}\\[2pt]
 \bottomrule
+\endlastfoot
+\multicolumn{4}{@{}l}{\textbf{P0.1 Naudotojo paskyra ir prieiga}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{naudotojas}}. ER esybė „Naudotojo paskyra“. Unikalus \code{el\_pastas}, saugomas mažosiomis raidėmis. Sąrašai \code{vaidmuo} ir \code{busena}. \code{deaktyvuota} užpildyta tada ir tik tada, kai paskyra neaktyvi.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{el\_pastas} & varchar(254) & taip & Unikalus\\
+\code{slaptazodzio\_hash} & varchar(255) & taip & \\
+\code{vaidmuo} & varchar(20) & taip & \\
+\code{busena} & varchar(10) & taip & \\
+\code{sukurta} & timestamptz & taip & \\
+\code{deaktyvuota} & timestamptz & ne & \\
+\code{nesekmingi\_bandymai} & smallint & taip & \\
+\code{uzrakinta\_iki} & timestamptz & ne & \\
+\code{istrynimo\_prasymas} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{dalyvio\_profilis}}. ER esybė „Dalyvio profilis“. Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra. Telefono formato patikra.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu; unikalus\\
+\code{vardas} & varchar(100) & taip & \\
+\code{pavarde} & varchar(100) & taip & \\
+\code{telefonas} & varchar(20) & ne & \\
+\code{gimimo\_data} & date & ne & \\
+\code{plaukimo\_lygis} & varchar(100) & ne & \\
+\code{tikslai} & varchar(2000) & ne & \\
+\code{pastabos\_treneriui} & varchar(2000) & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{trenerio\_profilis}}. ER esybė „Trenerio profilis“. Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu; unikalus\\*
+\code{vardas} & varchar(100) & taip & \\*
+\code{pavarde} & varchar(100) & taip & \\*
+\code{aprasymas} & varchar(2000) & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{prisijungimo\_sesija}}. Nauja lentelė (\ref{api:auth}). Pirminis raktas yra UUID, nes jis įrašomas į prieigos žetoną. Baigta sesija turi pabaigos priežastį.}\\*[2pt]
+\code{id} & uuid & taip & Pirminis raktas\\*
+\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\*
+\code{sukurta} & timestamptz & taip & \\*
+\code{baigta} & timestamptz & ne & \\*
+\code{priezastis} & varchar(30) & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{atnaujinimo\_zetonas}}. Nauja lentelė (\ref{api:auth}). Unikali 32 baitų žetono maiša. Šalinamas kartu su sesija.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{sesija\_id} & uuid & taip & Nuoroda į \code{prisijungimo\_sesija}; ištrinama kartu\\*
+\code{zetono\_maisa} & bytea & taip & Unikalus\\*
+\code{isduotas} & timestamptz & taip & \\*
+\code{panaudotas} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{slaptazodzio\_atkurimas}}. Nauja lentelė (NFR-04). Unikali 32 baitų žetono maiša. Galioja lygiai 1 valandą.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\*
+\code{zetono\_maisa} & bytea & taip & Unikalus\\*
+\code{sukurta} & timestamptz & taip & \\*
+\code{galioja\_iki} & timestamptz & taip & \\*
+\code{panaudota} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{administratoriaus\_zurnalas}}. Nauja lentelė (NFR-05). Nuorodos į paskyras tampa tuščios ištrynus paskyrą. Veiksmų sąrašas sutampa su API.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{ivyko} & timestamptz & taip & \\*
+\code{atliko\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\*
+\code{veiksmas} & varchar(30) & taip & \\*
+\code{paveiktas\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\*
+\code{detales} & jsonb & ne & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P0.2 Sporto erdvė ir P0.3 Įranga}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{sporto\_erdve}}. ER esybė „Sporto erdvė“. Unikalus pavadinimas. Vietų skaičius nuo 1 iki 500.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{pavadinimas} & varchar(100) & taip & Unikalus\\*
+\code{adresas} & varchar(200) & taip & \\*
+\code{vietu\_skaicius} & integer & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{erdves\_profilis}}. ER esybė „Erdvės vaizdo ir garso profilis“. Santykis su erdve vienas su vienu (unikalus \code{erdve\_id}). Raiškų sąrašai.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}; ištrinama kartu; unikalus\\*
+\code{vaizdo\_raiska} & varchar(10) & taip & \\*
+\code{garso\_raiska} & varchar(10) & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{irenginys}}. ER esybė „Įrenginys“. Erdvėje ne daugiau kaip vienas naudojamas grotuvas (dalinis unikalus indeksas). Rakto maiša yra tik grotuvo ir yra unikali.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}\\
+\code{tipas} & varchar(20) & taip & \\
+\code{pavadinimas} & varchar(100) & taip & \\
+\code{busena} & varchar(12) & taip & \\
+\code{programines\_irangos\_versija} & varchar(50) & ne & \\
+\code{ip\_adresas} & inet & ne & \\
+\code{rakto\_maisa} & bytea & ne & Unikalus\\
+\code{raktas\_isduotas} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{vaizdo\_irenginio\_nustatymai}}. ER esybė „Vaizdo įrenginio nustatymai“. Vienas įrašas įrenginiui. Ryškumas nuo 0 iki 100.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{irenginys\_id} & bigint & taip & Nuoroda į \code{irenginys}; ištrinama kartu; unikalus\\*
+\code{raiska} & varchar(10) & taip & \\*
+\code{ryskumas} & smallint & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{garso\_irenginio\_nustatymai}}. ER esybė „Garso įrenginio nustatymai“. Vienas įrašas įrenginiui. Garsumas nuo 0 iki 100, išėjimų sąrašas.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{irenginys\_id} & bigint & taip & Nuoroda į \code{irenginys}; ištrinama kartu; unikalus\\*
+\code{garsumas} & smallint & taip & \\*
+\code{isejimas} & varchar(10) & taip & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P1 Turinys ir programos}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{mokomoji\_medziaga}}. ER esybė „Mokomoji medžiaga“. Unikali failo nuoroda. MIME tipas atitinka medžiagos tipą. Vaizdas ne didesnis kaip 1920 x 1080, failas ne didesnis kaip 2 GiB.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{pavadinimas} & varchar(150) & taip & \\
+\code{tipas} & varchar(10) & taip & \\
+\code{failo\_nuoroda} & varchar(300) & taip & Unikalus\\
+\code{saltinis} & varchar(300) & taip & \\
+\code{mime\_tipas} & varchar(50) & taip & \\
+\code{trukme\_s} & integer & taip & \\
+\code{plotis} & integer & ne & \\
+\code{aukstis} & integer & ne & \\
+\code{dydis\_baitais} & bigint & taip & \\
+\code{sha256} & bytea & taip & \\
+\code{sukurta} & timestamptz & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{pratimas}}. ER esybė „Pratimas“. Privaloma demonstracinė medžiaga. Naudojamos medžiagos ištrinti negalima.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{medziaga\_id} & bigint & taip & Nuoroda į \code{mokomoji\_medziaga}\\*
+\code{pavadinimas} & varchar(150) & taip & \\*
+\code{aprasymas} & varchar(4000) & taip & \\*
+\code{raumenu\_grupe} & varchar(100) & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimo\_programa}}. ER esybė „Užsiėmimo programa“. Archyvavimo žyma.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{pavadinimas} & varchar(150) & taip & \\*
+\code{aprasymas} & varchar(4000) & ne & \\*
+\code{archyvuota} & boolean & taip & \\*
+\code{sukurta} & timestamptz & taip & \\*
+\code{atnaujinta} & timestamptz & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_versija}}. ER esybė „Programos versija“. Unikalus versijos numeris programoje. Lygiai viena aktuali versija (dalinis unikalus indeksas). Ištrynus trenerio paskyrą autorius tampa tuščias.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{programa\_id} & bigint & taip & Nuoroda į \code{uzsiemimo\_programa}\\*
+\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
+\code{versijos\_nr} & integer & taip & \\*
+\code{sukurta} & timestamptz & taip & \\*
+\code{busena} & varchar(10) & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_etapas}}. ER esybė „Programos etapas“. Unikalus eilės numeris versijoje. Trukmė nuo 1 iki 7200 s.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{versija\_id} & bigint & taip & Nuoroda į \code{programos\_versija}; ištrinama kartu\\*
+\code{garso\_instrukcija\_id} & bigint & ne & Nuoroda į \code{mokomoji\_medziaga}\\*
+\code{eiles\_nr} & integer & taip & \\*
+\code{trukme\_s} & integer & taip & \\*
+\code{instrukcija} & varchar(2000) & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{etapo\_pratimas}}. ER esybė „Etapo pratimas“. Unikalus eilės numeris etape. Naudojamo pratimo ištrinti negalima.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{etapas\_id} & bigint & taip & Nuoroda į \code{programos\_etapas}; ištrinama kartu\\*
+\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
+\code{eiles\_nr} & integer & taip & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P2 Užsiėmimai ir vykdymas}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimas}}. ER esybė „Užsiėmimas“. Būsenų, tipų ir režimų sąrašai. Individualus užsiėmimas turi 1 vietą. Pabaiga lygi pradžiai ir trukmei. Erdvės ir trenerio laikai nepersidengia (išimties apribojimai). \code{rysys\_atkurtas} galimas tik būsenoje \code{vykdomas\_be\_rysio}.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{versija\_id} & bigint & taip & Nuoroda į \code{programos\_versija}\\
+\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}\\
+\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
+\code{pavadinimas} & varchar(150) & taip & \\
+\code{tipas} & varchar(12) & taip & \\
+\code{rezimas} & varchar(12) & taip & \\
+\code{vietu\_skaicius} & integer & taip & \\
+\code{pradzia} & timestamptz & taip & \\
+\code{trukme\_min} & integer & taip & \\
+\code{pabaiga} & timestamptz & taip & \\
+\code{turinys\_parengtas} & boolean & taip & \\
+\code{rysys\_atkurtas} & boolean & taip & \\
+\code{busena} & varchar(20) & taip & \\
+\code{busenos\_versija} & integer & taip & \\
+\code{garsumas} & smallint & taip & \\
+\code{instrukcijos\_nutildytos} & boolean & taip & \\
+\code{paketo\_maisa} & bytea & ne & \\
+\code{faktine\_pradzia} & timestamptz & ne & \\
+\code{faktine\_pabaiga} & timestamptz & ne & \\
+\code{sukurta} & timestamptz & taip & \\
+\code{atnaujinta} & timestamptz & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimo\_nustatymai}}. ER esybė „Užsiėmimo nustatymai“. Vienas įrašas užsiėmimui. Abi raiškos privalomos.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}; ištrinama kartu; unikalus\\*
+\code{vaizdo\_nustatymai} & varchar(10) & taip & \\*
+\code{garso\_nustatymai} & varchar(10) & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{vykdymo\_zurnalas}}. ER esybė „Vykdymo žurnalas“. Įvykių sąrašas sutampa su API. Treneris nurodomas tik komandų įvykiuose. Unikalus grotuvo pranešimo ID.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}\\
+\code{laikas} & timestamptz & taip & \\
+\code{ivykis} & varchar(30) & taip & \\
+\code{etapas\_id} & bigint & ne & Nuoroda į \code{programos\_etapas}\\
+\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
+\code{detales} & jsonb & ne & \\
+\code{pranesimo\_id} & uuid & ne & Unikalus\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P3 Rezervacijos ir lankomumas}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{rezervacija}}. ER esybė „Rezervacija“. Viena aktyvi dalyvio rezervacija užsiėmime (dalinis unikalus indeksas). Atšaukimo laikas ir atšaukusiojo vaidmuo yra tada ir tik tada, kai rezervacija atšaukta ar pašalinta. Vaidmenys saugomi veiksmo metu. Tuščias dalyvis galimas tik anonimizuotame įraše.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}\\
+\code{dalyvis\_id} & bigint & ne & Nuoroda į \code{dalyvio\_profilis}\\
+\code{uzregistravo\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\
+\code{atsauke\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\
+\code{uzregistravo\_vaidmuo} & varchar(20) & taip & \\
+\code{atsauke\_vaidmuo} & varchar(20) & ne & \\
+\code{sukurta} & timestamptz & taip & \\
+\code{atsaukta} & timestamptz & ne & \\
+\code{priminimas\_issiustas} & boolean & taip & \\
+\code{busena} & varchar(10) & taip & \\
+\code{anonimizuota} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{lankomumo\_irasas}}. ER esybė „Lankomumo įrašas“. Vienas įrašas rezervacijai. Pataisymo laikas ne ankstesnis už žymėjimo laiką.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{rezervacija\_id} & bigint & taip & Nuoroda į \code{rezervacija}; unikalus\\*
+\code{dalyvavo} & boolean & taip & \\*
+\code{pazymejo\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
+\code{pazymeta} & timestamptz & taip & \\*
+\code{pataisyta} & timestamptz & ne & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P4 Asmeninės programos}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{ivertinimas}}. ER esybė „Įvertinimas“. Šalinamas kartu su dalyvio profiliu.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{dalyvis\_id} & bigint & taip & Nuoroda į \code{dalyvio\_profilis}; ištrinama kartu\\*
+\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
+\code{data} & date & taip & \\*
+\code{isvados} & varchar(4000) & ne & \\*
+\code{sukurta} & timestamptz & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{asmenine\_programa}}. ER esybė „Asmeninė programa“. Įvertinimas yra vienos programos pagrindas (unikalus \code{ivertinimas\_id}). \code{uzdaryta} užpildyta tada ir tik tada, kai programa nebegalioja.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{dalyvis\_id} & bigint & taip & Nuoroda į \code{dalyvio\_profilis}; ištrinama kartu\\
+\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
+\code{ivertinimas\_id} & bigint & taip & Nuoroda į \code{ivertinimas}; unikalus\\
+\code{pavadinimas} & varchar(150) & taip & \\
+\code{aprasymas} & varchar(4000) & ne & \\
+\code{busena} & varchar(12) & taip & \\
+\code{sukurta} & timestamptz & taip & \\
+\code{atnaujinta} & timestamptz & taip & \\
+\code{uzdaryta} & timestamptz & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_pratimas}}. ER esybė „Programos pratimas“. Unikalus eilės numeris programoje. Serijos nuo 1 iki 100, pakartojimai nuo 1 iki 1000.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
+\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
+\code{eiles\_nr} & integer & taip & \\*
+\code{serijos} & smallint & ne & \\*
+\code{pakartojimai} & smallint & ne & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{pasiruosimo\_rekomendacija}}. ER esybė „Pasiruošimo rekomendacija“. Šalinama kartu su programa.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
+\code{tekstas} & varchar(2000) & taip & \\
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{namu\_uzduotis}}. ER esybė „Namų užduotis“. Šalinama kartu su programa.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\*
+\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
+\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
+\code{terminas} & date & taip & \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Pranešimai}}\\*
+\addlinespace[5pt]
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{laisku\_eile}}. Nauja lentelė (\ref{api:fono}). Unikalus laiško raktas, todėl to paties įvykio laiškas nesukuriamas du kartus. Ne daugiau kaip 4 bandymai.}\\*[2pt]
+\code{id} & bigint & taip & Pirminis raktas\\
+\code{unikalumo\_raktas} & varchar(200) & taip & Unikalus\\
+\code{laiskas} & varchar(3) & taip & \\
+\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\
+\code{duomenys} & jsonb & taip & \\
+\code{busena} & varchar(10) & taip & \\
+\code{bandymai} & smallint & taip & \\
+\code{kitas\_bandymas} & timestamptz & taip & \\
+\code{sukurta} & timestamptz & taip & \\
+\code{issiusta} & timestamptz & ne & \\
 \end{longtable}
 \endgroup
 
