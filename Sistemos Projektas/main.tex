@@ -9,9 +9,11 @@
 \titlespacing*{\chapter}{0pt}{0pt}{1.5em}
 \usepackage{geometry}
 \usepackage{graphicx}
-\usepackage{hyperref}
 \usepackage{longtable}
+% float turi būti įkeltas prieš hyperref, kitaip paveikslų ir lentelių nuorodos dubliuojasi
 \usepackage{float}
+\usepackage{hyperref}
+\usepackage{needspace}
 \usepackage{booktabs,array,amsmath,amssymb,listings}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
