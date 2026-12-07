@@ -3,6 +3,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \IfFileExists{lithuanian.ldf}{\usepackage[lithuanian]{babel}}{\usepackage[provide=*,lithuanian]{babel}}
+% Skyrių antraštės „1. Įvadas“ vietoje „skyrius 1“ (report klasė žodį deda prieš numerį)
+\usepackage{titlesec}
+\titleformat{\chapter}{\normalfont\huge\bfseries}{\thechapter.}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.5em}
 \usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{hyperref}
