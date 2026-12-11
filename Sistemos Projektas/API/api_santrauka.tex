@@ -1,0 +1,115 @@
+%======================================================================
+% API ir komponentų sąsajos -- SANTRAUKA pagrindiniam dokumentui (Tomas Baublys).
+% Įterpiama į main.tex: \chapter{API ir komponentų sąsajos} \input{Sistemos Projektas/API/api_santrauka}
+% Išsamus aprašas (komponentų diagrama, visos operacijos, DTO, klaidos, sekos) --
+% atskiras PDF „Priedas A. API ir komponentų sąsajos“, kompiliuojamas iš API/api_priedas.tex.
+%======================================================================
+\providecommand{\codeus}{\textunderscore\allowbreak}
+\providecommand{\code}[1]{{\ttfamily\let\_\codeus #1}}
+% \apiPriedoPoskyris{žymė}{numeris priede}: kitų skyrių nuorodos \ref{api:...}
+% rodo priedo poskyrio numerį (pvz., A.4). Numeriai turi sutapti su priedo turiniu.
+\makeatletter
+\providecommand{\apiPriedoPoskyris}[2]{\leavevmode\phantomsection\def\@currentlabel{#2}\label{#1}#2}
+\makeatother
+
+Šiame skyriuje trumpai aprašoma, kokiomis programinėmis sąsajomis bendrauja
+žiniatinklio klientas, centrinis serveris ir vietinis grotuvas. Išsamus
+aprašas pateiktas atskirame dokumente \textbf{„Priedas A. API ir komponentų
+sąsajos“} (PDF, šaltinis \code{Sistemos Projektas/\allowbreak API/\allowbreak api\_priedas.tex}).
+Jame yra komponentų diagrama su sąsajomis (A.1~pav.), visų 94 operacijų
+įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos,
+realaus laiko pranešimai ir sudėtingų scenarijų sekos. HTTP API taip pat
+pateikta „OpenAPI~3.1“ formatu faile \code{Sistemos Projektas/\allowbreak API/\allowbreak openapi.yaml}.
+Šiame dokumente nuorodos su raide A (pvz., A.8) rodo į priedo poskyrius.
+
+\section{Sąsajos tarp komponentų}\label{api:santrauka-sasajos}
+
+Serveris yra modulinis monolitas, todėl naudotojų REST sąsaja IF-1 suskaidyta
+pagal modulius: kiekvienas modulis teikia savo sąsają IF-1.$n$ ir apdoroja tik
+jos maršrutus. Visos IF-1 dalys pasiekiamos tuo pačiu adresu
+\code{https://<serveris>/api/v1}. Kiekviena operacija priklauso tik vienai
+sąsajai; visas operacijų sąrašas pagal sąsajas pateiktas priedo A.4~lentelėje.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}>{\raggedleft\arraybackslash}p{0.06\textwidth}@{}}
+\caption{API sąsajos ir jų maršrutai}\label{api-tab:santrauka}\\
+\toprule\textbf{Sąsaja} & \textbf{Teikia $\leftarrow$ naudoja} & \textbf{Protokolas, maršrutai} & \textbf{Op.}\\\midrule\endfirsthead
+\toprule\textbf{Sąsaja} & \textbf{Teikia $\leftarrow$ naudoja} & \textbf{Protokolas, maršrutai} & \textbf{Op.}\\\midrule\endhead
+IF-1.1 & Paskyros (P0) $\leftarrow$ klientas & REST: \code{/auth/*}, \code{/me}, \code{/admin/users/*}, \code{/admin/audit-log} & 19\\
+IF-1.2 & Erdvės ir įranga (P0) $\leftarrow$ klientas & REST: \code{/spaces/*}, \code{/devices/*} & 12\\
+IF-1.3 & Turinys ir programos (P1) $\leftarrow$ klientas & REST: \code{/media/*}, \code{/exercises/*}, \code{/programs/*} & 20\\
+IF-1.4 & Planavimas (P2) $\leftarrow$ klientas & REST: \code{/sessions}, \code{/sessions/\{id\}}, \code{/sessions/\{id\}/cancel} & 5\\
+IF-1.5 & Rezervacijos ir lankomumas (P3) $\leftarrow$ klientas & REST: \code{/sessions/\{id\}/reservations}, \code{.../participants}, \code{.../attendance}, \code{/reservations/*}, \code{/coach/*}, \code{/me/reservations}, \code{/me/attendance} & 12\\
+IF-1.6 & Asmeninės programos (P4) $\leftarrow$ klientas & REST: \code{/personal-programs/*}, \code{/home-tasks/*}, \code{/participants/\{id\}/assessments}, \code{/me/personal-programs}, \code{/me/home-tasks} & 13\\
+IF-1.7 & Vykdymo variklis (P2, S1) $\leftarrow$ klientas & REST: \code{/sessions/\{id\}/execution}, \code{/sessions/\{id\}/commands} & 2\\
+IF-1.8 & Istorija ir ataskaitos (P7) $\leftarrow$ klientas & REST: \code{/history/*}, \code{/reports/*}, \code{/admin/execution-logs}, \code{/admin/incidents} & 6\\
+IF-2 & Vykdymo variklis $\leftarrow$ klientas & WebSocket \code{/ws/client}: valdymo pulto būsena, perspėjimai administratoriui & --\\
+IF-3 & Vykdymo variklis $\leftarrow$ grotuvas & REST \code{/player/*}: tvarkaraštis, turinio paketai, medija, parengtumas & 5\\
+IF-4 & Vykdymo variklis $\leftarrow$ grotuvas & WebSocket \code{/ws/player}: komandos, patvirtinimai, būsena kas 3~s & --\\
+IF-5 & Ekranas, garso įranga $\leftarrow$ grotuvas & HDMI ir garso išvestis (ne programinė sąsaja) & --\\
+IF-6 & El. pašto paslauga $\leftarrow$ serveris & Tiekėjo API per pranešimų adapterį & --\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Pagrindiniai sprendimai}\label{api:santrauka-sprendimai}
+\begin{itemize}
+\item \textbf{Formatas.} REST su JSON, laukų pavadinimai \code{camelCase}, laikas
+  ISO~8601 (UTC), kalendorinės taisyklės skaičiuojamos laiko juostoje
+  \code{Europe/Vilnius}. Visas ryšys tik per TLS (NFR-37, NFR-45).
+\item \textbf{Prisijungimas.} Naudotojas gauna 15~min galiojantį JWT ir
+  atnaujinimo slapuką; po 90~min neveiklumo sesija baigiama, po 5 nesėkmingų
+  bandymų paskyra užrakinama 15~min (NFR-02). Grotuvas jungiasi individualiu
+  įrenginio raktu, ne naudotojo žetonu.
+\item \textbf{Teisės tikrinamos serveryje.} Kiekviena operacija tikrina vaidmenį
+  ir ryšį su įrašu (pvz., treneris -- tik savo užsiėmimai); paslėptas mygtukas
+  sąsajoje nėra apsauga (NFR-46).
+\item \textbf{Serveris lemia rezultatą.} Paskutinės vietos rezervacija ir
+  trenerio komandos vykdomos vienoje transakcijoje su užraktu ar būsenos versija;
+  konflikto atveju grąžinamas \code{409}, o klientas parodo faktinę būseną (NFR-25).
+\item \textbf{Vienodos klaidos.} Visos klaidos turi kodą kliento logikai ir
+  lietuvišką pranešimą naudotojui (NFR-50); katalogas -- priedo A.12 poskyryje.
+\item \textbf{Realus laikas tik pranešimams.} WebSocket kanalai (IF-2, IF-4)
+  perduoda būseną ir įvykius, o trenerio komandos siunčiamos tik per REST, kad
+  kiekviena turėtų vienareikšmį atsakymą. Laiškai siunčiami per laiškų eilę tik
+  po patvirtintos transakcijos.
+\end{itemize}
+
+\section{Priedo turinys}\label{api:santrauka-priedas}
+Lentelėje nurodyta, kuriame priedo poskyryje ieškoti išsamaus aprašo. Kiti šio
+dokumento skyriai į API dalį nurodo šiais numeriais.
+
+\begingroup\small
+\begin{longtable}{@{}p{0.09\textwidth}p{0.34\textwidth}p{0.51\textwidth}@{}}
+\caption{API priedo turinys}\label{api-tab:priedo-turinys}\\
+\toprule\textbf{Priede} & \textbf{Poskyris} & \textbf{Kas aprašyta}\\\midrule\endfirsthead
+\toprule\textbf{Priede} & \textbf{Poskyris} & \textbf{Kas aprašyta}\\\midrule\endhead
+\apiPriedoPoskyris{api:paskirtis}{A.1} & Paskirtis, apimtis ir šaltiniai & Baigtumo kriterijus, šaltiniai, taisyklių kilmės žymėjimas.\\
+\apiPriedoPoskyris{api:openapi}{A.1.3} & OpenAPI failas & \code{openapi.yaml} turinys ir patikra.\\
+\apiPriedoPoskyris{api:komponentai}{A.2} & Komponentai ir sąsajos & Komponentų atsakomybės, sąsajos IF-1--IF-6.\\
+\apiPriedoPoskyris{api:komponentu-diagrama}{A.2.1} & Komponentų diagrama ir sąsajų operacijos & Komponentų diagrama su sąsajomis (A.1~pav.), visos operacijos pagal sąsajas (A.4~lentelė).\\
+\apiPriedoPoskyris{api:bendros}{A.3} & Bendrosios REST taisyklės & Formatas, puslapiavimas, būsenos kodai, užklausų ribojimas, našumo ribos.\\
+\apiPriedoPoskyris{api:auth}{A.4} & Autentifikacija, sesija ir saugumas & Žetonai, neveiklumas, spėliojimo apsauga, slaptažodžiai.\\
+\apiPriedoPoskyris{api:rbac}{A.5} & Vaidmenys ir prieigos taisyklės & Ryšiais pagrįstos sąvokos R1--R6, teisių matrica.\\
+\apiPriedoPoskyris{api:enum}{A.6} & Reikšmių sąrašai & Būsenų ir tipų reikšmės.\\
+\apiPriedoPoskyris{api:dto}{A.7} & Duomenų perdavimo objektai (DTO) & Laukai, tipai, ribos ir atitiktis ER atributams.\\
+\apiPriedoPoskyris{api:rest}{A.8} & REST operacijos & Visos IF-1.1--IF-1.8 operacijos: įvestis, išvestis, taisyklės, klaidos.\\
+\apiPriedoPoskyris{api:vykdymas}{A.9} & Užsiėmimo vykdymo būsenos ir komandos & Komandų lentelė, automatiniai perėjimai.\\
+\apiPriedoPoskyris{api:komandos-apdorojimas}{A.9.1} & Komandos apdorojimas serveryje & Patikrų tvarka ir būsenos versija.\\
+\apiPriedoPoskyris{api:zurnalas}{A.9.3} & Vykdymo žurnalo įvykiai & Įvykių tipai.\\
+\apiPriedoPoskyris{api:grotuvas}{A.10} & Vietinio grotuvo sąsaja (IF-3, IF-4) & Įrenginio raktas, grotuvo operacijos, turinio rengimas.\\
+\apiPriedoPoskyris{api:grotuvo-auth}{A.10.1} & Įrenginio autentifikacija & Rakto išdavimas ir keitimas.\\
+\apiPriedoPoskyris{api:versijos}{A.10.5} & Būsenos versija ir pakartotiniai pranešimai & Pakartoto pranešimo apdorojimas vieną kartą.\\
+\apiPriedoPoskyris{api:rysys}{A.10.6} & Ryšio nutrūkimas ir atkūrimas & Signalo ribos, veiksmai nutrūkus ir atsikūrus ryšiui.\\
+\apiPriedoPoskyris{api:wsclient}{A.11} & Žiniatinklio kliento WebSocket (IF-2) & Prisijungimas, prenumeratos, pranešimai.\\
+\apiPriedoPoskyris{api:klaidos}{A.12} & Klaidos & Klaidos formatas ir klaidų kodų katalogas.\\
+\apiPriedoPoskyris{api:fono}{A.13} & Fono darbai ir pranešimai & Laiškų eilė, fono darbai J-1--J-6.\\
+\apiPriedoPoskyris{api:sekos}{A.14} & Sudėtingų scenarijų sekos & Paskutinė vieta, užsiėmimo pradžia, ryšio nutrūkimas, atšaukimas.\\
+\apiPriedoPoskyris{api:seka-vieta}{A.14.1} & Paskutinės vietos rezervavimas vienu metu & PA-09, NFR-25.\\
+\apiPriedoPoskyris{api:atsekamumas}{A.15} & Atsekamumas & FR ir NFR susiejimas su operacijomis.\\
+\apiPriedoPoskyris{api:neatitikimai}{A.16} & Šaltinių neatitikimai ir priimti sprendimai & Sprendimai N-1--N-15.\\
+\apiPriedoPoskyris{api:derinimas}{A.16.1} & Derinimas su duomenų bazės projektu & Saugojimo poreikiai, kurių nėra ER modelyje.\\
+\apiPriedoPoskyris{api:priemimas}{A.17} & Priėmimo kriterijai ir patikra & Kontrakto ir automatiniai testai.\\
+\bottomrule
+\end{longtable}
+\endgroup

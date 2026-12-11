@@ -1,4 +1,4 @@
-% --- Šio skyriaus komandos ---
+% --- Šio priedo komandos ---
 \providecommand{\Sx}{\textsuperscript{[S]}}
 \providecommand{\Src}{\textsuperscript{[Š]}}
 \providecommand{\codeus}{\textunderscore\allowbreak}
@@ -14,13 +14,15 @@
 \providecommand{\oprow}[2]{\noindent\hangindent=1.2em\hangafter=1\textbf{#1:} #2\par}
 
 %======================================================================
-% API ir komponentų sąsajos. Įterpiama į main.tex: \chapter{...} \input{...}
+% API ir komponentų sąsajos -- IŠSAMUS PRIEDAS (Tomas Baublys).
+% Kompiliuojamas atskiru dokumentu: Sistemos Projektas/API/api_priedas.tex.
+% Pagrindiniame dokumente (main.tex) įterpiama tik santrauka: API/api_santrauka.tex.
 %======================================================================
-Šiame skyriuje apibrėžiamos visos sistemos programinės sąsajos tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos, realaus laiko pranešimai ir jų eiliškumas. HTTP API dalis papildomai pateikiama „OpenAPI~3.1“ formatu atskirame faile \code{openapi.yaml} (\ref{api:openapi} poskyris).
+Šis priedas yra sistemos projekto skyriaus „API ir komponentų sąsajos“ išsami dalis. Jame apibrėžiamos visos sistemos programinės sąsajos tarp žiniatinklio kliento, centrinio serverio ir vietinio grotuvo: kiekvienos operacijos įvestis, išvestis, duomenų perdavimo objektai (DTO), prieigos teisės, klaidos, realaus laiko pranešimai ir jų eiliškumas. HTTP API dalis papildomai pateikiama „OpenAPI~3.1“ formatu atskirame faile \code{openapi.yaml} (\ref{api:openapi} poskyris).
 
 \section{Paskirtis, apimtis ir šaltiniai}\label{api:paskirtis}
 
-\textbf{Baigtumo kriterijus.} Programuotojas, nerengęs šio skyriaus, pagal jį gali suskaidyti kiekvieną scenarijų į programavimo užduotis ir nustatyti laukiamą rezultatą sėkmės ir klaidų atvejais, neklausdamas autoriaus apie maršrutus, laukų pavadinimus, tipus, ribas, teises, būsenas ar klaidų kodus. Jei kuriant paaiškėja trūkstamas sprendimas, jis įrašomas į šį skyrių (\ref{api:neatitikimai} poskyris), o ne priimamas tik kode.
+\textbf{Baigtumo kriterijus.} Programuotojas, nerengęs šio priedo, pagal jį gali suskaidyti kiekvieną scenarijų į programavimo užduotis ir nustatyti laukiamą rezultatą sėkmės ir klaidų atvejais, neklausdamas autoriaus apie maršrutus, laukų pavadinimus, tipus, ribas, teises, būsenas ar klaidų kodus. Jei kuriant paaiškėja trūkstamas sprendimas, jis įrašomas į šį priedą (\ref{api:neatitikimai} poskyris), o ne priimamas tik kode.
 
 \subsection{Šaltiniai}
 Sąsajos grindžiamos ankstesniais projekto dokumentais; jų identifikatoriai ir terminai išlaikomi nepakeisti.
@@ -38,23 +40,23 @@ Sistemos projekto rengimo planas & Šios dalies turinys (sąsajos, įvestis, iš
 \subsection{Taisyklių kilmės žymėjimas}
 \begin{itemize}
 \item \Src{} -- \textbf{šaltinio taisyklė}: tiesiogiai išplaukia iš FR, NFR, PA, ER, DFD ar gyvavimo ciklų; nurodomas šaltinis.
-\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (kelias (maršrutas), lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame skyriuje \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį skyrių. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
+\item \Sx{} -- \textbf{sąsajos sprendimas}: konkreti reikšmė (kelias (maršrutas), lauko pavadinimas, laiko riba, kodas), kurios šaltiniai nenustato. Sprendimas šiame priede \emph{priimtas} ir galioja; jis keičiamas tik keičiant šį priedą. Visi esminiai sprendimai ir rasti šaltinių neatitikimai surašyti \ref{api:neatitikimai} poskyryje.
 \end{itemize}
-Šis skyrius yra sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis skyrius, o OpenAPI failas taisomas.
+Šis priedas yra sąsajų aprašas. \code{openapi.yaml} turi tiksliai jį atitikti; esant neatitikimui galioja šis priedas, o OpenAPI failas taisomas.
 
 \subsection{OpenAPI failas}\label{api:openapi}
 \begin{itemize}
 \item \textbf{Failas:} \code{openapi.yaml}, „OpenAPI~3.1.0“, \code{info.version} 2.0.0. Jis pateikiamas kartu su šiuo dokumentu kaip atskiras priedas (dėl apimties -- apie 15~000 eilučių -- į PDF neįtraukiamas) ir saugomas projekto saugykloje kelyje \code{Sistemos Projektas/\allowbreak API/\allowbreak openapi.yaml}.
 \item \textbf{Turinys:} 94 operacijos -- visos \ref{api:rest} ir \ref{api:grotuvas} poskyrių operacijos su tuo pačiu metodu ir keliu. Kiekviena operacija turi \code{operationId}, teises (\code{x-required-roles}), šaltinius (\code{x-requirement-ids}), užklausos ir atsakymo schemas bei visus klaidų kodus su pavyzdžiais. DTO schemos (\code{components.schemas}) atitinka \ref{api:dto} poskyrį, WebSocket pranešimų schemos pavadintos \code{Ws*}.
 \item \textbf{Naudojimas kitose dalyse:} atsekamumo matricos stulpelis „API operacijos“ nurodo operacijas jų \code{operationId} (pvz., \code{cancelSession} -- \code{POST /sessions/\{sessionId\}/cancel}).
-\item \textbf{Patikra:} failas tikrinamas OpenAPI validatoriumi, o jo atitiktis šiam skyriui -- kontrakto testais (\ref{api:priemimas} poskyris, 2 punktas).
+\item \textbf{Patikra:} failas tikrinamas OpenAPI validatoriumi, o jo atitiktis šiam priedui -- kontrakto testais (\ref{api:priemimas} poskyris, 2 punktas).
 \end{itemize}
 
 \subsection{Ryšys su kitomis projekto dalimis}
 \begin{itemize}
 \item \textbf{Architektūra ir komponentai:} sąsajos parengtos hibridiniam diegimui: centrinis serveris ir DB -- debesijoje, vietinis grotuvas su turinio kopija -- sporto erdvėje (\ref{api:komponentai} poskyris). Operacijų sutartys nepriklauso nuo to, ar serveris diegiamas kaip vienas monolitas, ar skaidomas į kelias tarnybas: pasikeitus architektūrai keičiasi tik adresai, o ne maršrutai, DTO ar klaidų kodai.
 \item \textbf{Duomenų modelis:} DTO nėra lentelės. DTO laukų atitiktis ER atributams nurodyta \ref{api:dto} poskyryje, o papildomi saugojimo poreikiai, kurių ER neturi, išvardyti \ref{api:derinimas} poskyryje.
-\item \textbf{Naudotojo sąsaja:} kiekvienas ekrano veiksmas kviečia šiame skyriuje aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{api:klaidos} poskyryje.
+\item \textbf{Naudotojo sąsaja:} kiekvienas ekrano veiksmas kviečia šiame priede aprašytą operaciją; naudotojui rodomi klaidų pranešimai lietuvių kalba pateikti \ref{api:klaidos} poskyryje.
 \item \textbf{Sistemos elgsena ir atsekamumas:} būsenų perėjimai \ref{api:vykdymas} poskyryje sutampa su gyvavimo ciklų diagramomis; FR ir PA susiejimas su operacijomis (\ref{api:atsekamumas} poskyris) perduodamas į bendrą atsekamumo matricą.
 \end{itemize}
 
@@ -78,7 +80,7 @@ El. pašto paslauga & Išorinis laiškų siuntimo tiekėjas, pasiekiamas per ser
 \begin{longtable}{@{}p{0.07\textwidth}p{0.25\textwidth}p{0.27\textwidth}p{0.33\textwidth}@{}}
 \toprule
 \textbf{ID} & \textbf{Tarp} & \textbf{Protokolas} & \textbf{Paskirtis, poskyris}\\\midrule
-IF-1 & Klientas $\to$ serveris & HTTPS REST, \code{/api/v1}, JWT & Visos naudotojų operacijos (\ref{api:rest} posk.).\\
+IF-1 & Klientas $\to$ serveris & HTTPS REST, \code{/api/v1}, JWT & Visos naudotojų operacijos (\ref{api:rest} posk.). Skaidoma pagal serverio modulius į IF-1.1--IF-1.8 (\ref{api-fig:komponentai} pav.).\\
 IF-2 & Serveris $\leftrightarrow$ klientas & WSS, \code{/ws/client}, JWT & Valdymo pulto būsena realiuoju laiku, perspėjimai administratoriui (\ref{api:wsclient} posk.).\\
 IF-3 & Grotuvas $\to$ serveris & HTTPS REST, \code{/api/v1/player}, įrenginio raktas & Tvarkaraštis, turinio paketai, medija, turinio parengtumas (\ref{api:grotuvas} posk.).\\
 IF-4 & Serveris $\leftrightarrow$ grotuvas & WSS, \code{/ws/player}, įrenginio raktas & Komandos, patvirtinimai, būsenos signalas kas 3~s (\ref{api:grotuvas} posk.).\\
@@ -87,6 +89,40 @@ IF-6 & Serveris $\to$ el. pašto paslauga & Tiekėjo API per adapterį & Laiška
 \bottomrule
 \end{longtable}
 Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); HTTP užklausos nukreipiamos į HTTPS (atsakymas \code{308}).
+
+\subsection{Komponentų diagrama ir sąsajų operacijos}\label{api:komponentu-diagrama}
+\ref{api-fig:komponentai} paveiksle parodyta, kuris komponentas kurią sąsają teikia ir kuris jos reikalauja.
+Naudotojų REST sąsaja IF-1 suskaidyta pagal serverio modulius: kiekvienas modulis teikia savo sąsają IF-1.$n$
+ir atsako tik už jos maršrutus. Visi moduliai veikia viename serverio procese, todėl IF-1.1--IF-1.8 klientui
+pasiekiamos tuo pačiu adresu \code{/api/v1}; skaidymas nustato, kuris modulis apdoroja operaciją ir
+kur keičiama jos logika.
+\ref{api-tab:sasajos-operacijos} lentelėje išvardytos visos kiekvienos sąsajos operacijos ir poskyris, kuriame
+aprašyta jų įvestis, išvestis, teisės ir klaidos. Ta pati operacija niekada nepriklauso dviem sąsajoms.
+
+\input{Sistemos Projektas/API/komponentu_diagrama}
+
+% Eilutės sugeneruotos iš šio failo \op{...} komandų (94 operacijos); pridėjus operaciją, papildykite ir lentelę.
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.57\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}@{}}
+\caption{Sąsajos ir jų operacijos}\label{api-tab:sasajos-operacijos}\\
+\toprule\textbf{Sąsaja} & \textbf{Teikia} & \textbf{Operacijos (maršrutai)} & \textbf{Aprašas}\\\midrule\endfirsthead
+\toprule\textbf{Sąsaja} & \textbf{Teikia} & \textbf{Operacijos (maršrutai)} & \textbf{Aprašas}\\\midrule\endhead
+IF-1.1 & Paskyros (P0) (19~op.) & \code{POST /auth/register}\newline \code{POST /auth/login}\newline \code{POST /auth/refresh}\newline \code{POST /auth/logout}\newline \code{POST /auth/password-reset}\newline \code{POST /auth/password-reset/confirm}\newline \code{GET /me}\newline \code{PATCH /me}\newline \code{PUT /me/password}\newline \code{GET /me/data-export}\newline \code{POST /me/erasure-request}\newline \code{GET /admin/users}\newline \code{POST /admin/users}\newline \code{GET /admin/users/\{userId\}}\newline \code{PATCH /admin/users/\{userId\}}\newline \code{POST /admin/users/\{userId\}/deactivate}\newline \code{POST /admin/users/\{userId\}/activate}\newline \code{POST /admin/users/\{userId\}/erase}\newline \code{GET /admin/audit-log} & \ref{api:rest-if11a}, \ref{api:rest-if11b}\\
+IF-1.2 & Erdvės ir įranga (P0) (12~op.) & \code{GET /spaces}\newline \code{POST /spaces}\newline \code{GET /spaces/\{spaceId\}}\newline \code{PATCH /spaces/\{spaceId\}}\newline \code{DELETE /spaces/\{spaceId\}}\newline \code{GET /spaces/\{spaceId\}/devices}\newline \code{POST /spaces/\{spaceId\}/devices}\newline \code{GET /devices/\{deviceId\}}\newline \code{PATCH /devices/\{deviceId\}}\newline \code{PUT /devices/\{deviceId\}/settings}\newline \code{POST /devices/\{deviceId\}/key}\newline \code{DELETE /devices/\{deviceId\}} & \ref{api:rest-if12}\\
+IF-1.3 & Turinys ir programos (P1) (20~op.) & \code{GET /media}\newline \code{POST /media}\newline \code{GET /media/\{mediaId\}}\newline \code{GET /media/\{mediaId\}/content}\newline \code{PATCH /media/\{mediaId\}}\newline \code{DELETE /media/\{mediaId\}}\newline \code{GET /exercises}\newline \code{POST /exercises}\newline \code{GET /exercises/\{exerciseId\}}\newline \code{PATCH /exercises/\{exerciseId\}}\newline \code{DELETE /exercises/\{exerciseId\}}\newline \code{GET /programs}\newline \code{POST /programs}\newline \code{GET /programs/\{programId\}}\newline \code{PATCH /programs/\{programId\}}\newline \code{POST /programs/\{programId\}/versions}\newline \code{GET /programs/\{programId\}/versions}\newline \code{GET /programs/\{programId\}/versions/\{versionNumber\}}\newline \code{POST /programs/\{programId\}/archive}\newline \code{DELETE /programs/\{programId\}} & \ref{api:rest-if13a}, \ref{api:rest-if13b}\\
+IF-1.4 & Planavimas (P2) (5~op.) & \code{GET /sessions}\newline \code{POST /sessions}\newline \code{GET /sessions/\{sessionId\}}\newline \code{PATCH /sessions/\{sessionId\}}\newline \code{POST /sessions/\{sessionId\}/cancel} & \ref{api:rest-if14}\\
+IF-1.5 & Rezervacijos ir lankomumas (P3) (12~op.) & \code{POST /sessions/\{sessionId\}/reservations}\newline \code{GET /me/reservations}\newline \code{POST /reservations/\{reservationId\}/cancel}\newline \code{GET /sessions/\{sessionId\}/participants}\newline \code{POST /sessions/\{sessionId\}/participants}\newline \code{POST /reservations/\{reservationId\}/remove}\newline \code{GET /coach/participants}\newline \code{GET /participants/\{participantId\}/card}\newline \code{GET /sessions/\{sessionId\}/attendance}\newline \code{PUT /sessions/\{sessionId\}/attendance}\newline \code{GET /me/attendance}\newline \code{GET /coach/attendance} & \ref{api:rest-if15}\\
+IF-1.6 & Asmeninės programos (P4) (13~op.) & \code{POST /participants/\{participantId\}/assessments}\newline \code{GET /participants/\{participantId\}/assessments}\newline \code{POST /personal-programs}\newline \code{GET /personal-programs}\newline \code{GET /me/personal-programs}\newline \code{GET /personal-programs/\{programId\}}\newline \code{PATCH /personal-programs/\{programId\}}\newline \code{POST /personal-programs/\{programId\}/complete}\newline \code{POST /personal-programs/\{programId\}/archive}\newline \code{POST /personal-programs/\{programId\}/home-tasks}\newline \code{PATCH /home-tasks/\{taskId\}}\newline \code{DELETE /home-tasks/\{taskId\}}\newline \code{GET /me/home-tasks} & \ref{api:rest-if16}\\
+IF-1.7 & Vykdymo variklis (P2, S1) (2~op.) & \code{GET /sessions/\{sessionId\}/execution}\newline \code{POST /sessions/\{sessionId\}/commands} & \ref{api:rest-if17}\\
+IF-2 & Vykdymo variklis, pranešimai & \code{WSS /ws/client}; kanalai \code{session:<id>}, \code{alerts} & \ref{api:wsclient}\\
+IF-1.8 & Istorija ir ataskaitos (P7) (6~op.) & \code{GET /history/sessions}\newline \code{GET /history/sessions/\{sessionId\}}\newline \code{GET /reports/attendance}\newline \code{GET /reports/occupancy}\newline \code{GET /admin/execution-logs}\newline \code{GET /admin/incidents} & \ref{api:rest-if18}\\
+IF-3 & Vykdymo variklis, grotuvo sąsaja (5~op.) & \code{GET /player/me}\newline \code{GET /player/schedule}\newline \code{GET /player/sessions/\{sessionId\}/package}\newline \code{GET /player/media/\{mediaId\}/content}\newline \code{POST /player/sessions/\{sessionId\}/content-status} & \ref{api:rest-if3}\\
+IF-4 & Vykdymo variklis, grotuvo sąsaja & \code{WSS /ws/player}; pranešimai \code{server.*} ir \code{player.*} (\ref{api-tab:ws-player} lentelė) & \ref{api:ws-player}\\
+IF-5 & Ekranas, garso įranga & HDMI, garso išvestis (ne programinė sąsaja) & \ref{api:komponentai}\\
+IF-6 & El. pašto paslauga & Tiekėjo API; serveris jį kviečia tik iš fono darbo J-4 & \ref{api:fono}\\
+\bottomrule
+\end{longtable}
+\endgroup
 
 %======================================================================
 \section{Bendrosios REST taisyklės}\label{api:bendros}
@@ -112,7 +148,7 @@ Visas ryšys su serveriu vyksta tik per TLS 1.2 ar naujesnę (NFR-37, NFR-45); H
 \item \textbf{Prisijungimas} (\code{POST /auth/login}) grąžina prieigos žetoną (JWT) ir nustato atnaujinimo slapuką.
   \begin{itemize}
   \item Prieigos žetonas\Sx: galioja 15~min; teiginiai \code{sub} (userId), \code{role}, \code{sid} (prisijungimo sesijos ID). Siunčiamas antrašte \code{Authorization: Bearer <accessToken>}.
-  \item Atnaujinimo žetonas\Sx: atsitiktinis, slapuke \code{refreshToken}; \code{HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth}. Kiekvienas \code{POST /auth/refresh} išduoda naują ir panaikina senąjį; pakartotinai pateikus panaikintą, visa sesija nutraukiama.
+  \item Atnaujinimo žetonas\Sx: atsitiktinis, slapuke \code{refreshToken}; \code{HttpOnly;}\allowbreak\ \code{Secure;}\allowbreak\ \code{SameSite=Strict;}\allowbreak\ \code{Path=/api/v1/auth}. Kiekvienas \code{POST /auth/refresh} išduoda naują ir panaikina senąjį; pakartotinai pateikus panaikintą, visa sesija nutraukiama.
   \end{itemize}
 \item \textbf{Neveiklumas:} kiekviena autentifikuota REST užklausa ar kliento WebSocket pranešimas atnaujina sesijos \code{lastActivityAt}. Jei nuo jo praėjo daugiau kaip 90~min, sesija baigiama: prieigos ir atnaujinimo žetonai atmetami kodu \code{SESSION\_EXPIRED} (NFR-02)\Src. Absoliutaus sesijos ilgio ribos nėra\Sx.
 \item \textbf{Kiekvienos užklausos patikra:} galiojantis JWT, aktyvi \code{sid}, \emph{aktyvi} paskyra ir vaidmens bei ryšio teisės (\ref{api:rbac} poskyris). Deaktyvavus paskyrą, visos jos sesijos nutraukiamos iš karto.
@@ -230,7 +266,7 @@ Lankomumas & \code{attended}: \code{true}, \code{false}, \code{null} & dalyvavo,
 \end{longtable}
 %======================================================================
 \section{Duomenų perdavimo objektai (DTO)}\label{api:dto}
-DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas. Nuorodos į asmenis istoriniuose įrašuose (rezervacijos dalyvis, \code{createdBy.userId}, \code{cancelledBy.userId}, \code{markedBy}, įvertinimo ir asmeninės programos \code{coach}, versijos \code{createdBy}, žurnalo \code{actorUserId}) gali būti \code{null}, kai įrašas anonimizuotas arba paskyra ištrinta (NFR-07, NFR-08, \ref{db:istrynimas} poskyris).
+DTO yra API objektai, ne ORM esybės. Niekada negrąžinami slaptažodžių maišos, žetonai, įrenginių raktų maišos, failų saugyklos keliai ar kredencialai. Stulpelis „Priv.“: \textbf{T} -- privalomas kuriant (įvesties DTO) arba visada pateikiamas (išvesties DTO), \textbf{N} -- neprivalomas arba gali būti \code{null}, \textbf{S} -- tik skaitomas (serveris nustato, įvestyje ignoruojamas). Skliaustuose -- ER atributas. Nuorodos į asmenis istoriniuose įrašuose (rezervacijos dalyvis, \code{createdBy.userId}, \code{cancelledBy.userId}, \code{markedBy}, įvertinimo ir asmeninės programos \code{coach}, versijos \code{createdBy}, žurnalo \code{actorUserId}) gali būti \code{null}, kai įrašas anonimizuotas arba paskyra ištrinta (NFR-07, NFR-08, sistemos projekto duomenų bazės skyriaus poskyris „Naudotojo duomenų ištrynimas“).
 
 \subsection{Paskyros}
 \textbf{UserDto} (Naudotojo paskyra)
@@ -430,7 +466,7 @@ Skaičiavimo taisyklės\Src{} (DFD 7, PA-17): \emph{užsiregistravę} = užsiėm
 Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisyklės (tikrinamos nurodyta tvarka) ir klaidos. Visoms autentifikuotoms operacijoms papildomai galimos \code{401 UNAUTHENTICATED}, \code{401 SESSION\_EXPIRED}, \code{403 FORBIDDEN}, \code{429 RATE\_LIMITED}, \code{500 INTERNAL\_ERROR}; operacijoms su ID kelyje -- \code{404 NOT\_FOUND}; operacijoms su įvestimi -- \code{400 VALIDATION\_ERROR}. Šios klaidos prie operacijų nekartojamos.
 
 %----------------------------------------------------------------------
-\subsection{Autentifikacija ir savo paskyra (P0)}
+\subsection{Autentifikacija ir savo paskyra (P0, IF-1.1)}\label{api:rest-if11a}
 
 \op{POST}{/auth/register}{vieša}{FR-01, PA-01, NFR-03}
 \oprow{Užklausa}{\code{\{ email, password, firstName, lastName, phone?, birthDate?, swimmingLevel?, goals?, notesForCoach? \}}.}
@@ -483,7 +519,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Klaidos}{\code{409 ERASURE\_ALREADY\_REQUESTED}.}
 
 %----------------------------------------------------------------------
-\subsection{Naudotojų administravimas (P0)}
+\subsection{Naudotojų administravimas (P0, IF-1.1)}\label{api:rest-if11b}
 
 \op{GET}{/admin/users}{administratorius}{FR-10, PA-02}
 \oprow{Užklausa}{Filtrai: \code{role}, \code{status}, \code{q} (el. paštas, vardas ar pavardė), \code{erasureRequested} (boolean); \code{sort}: \code{email}, \code{createdAt}, \code{lastName} (numatyta \code{lastName}).}
@@ -500,7 +536,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \op{PATCH}{/admin/users/\{userId\}}{administratorius}{FR-08, PA-02, NFR-05}
 \oprow{Užklausa}{\code{email}, \code{role}, profilio laukai (kaip \code{PATCH /me}).}
 \oprow{Atsakymas}{\code{200} -- UserDto.}
-\oprow{Taisyklės}{Keičiant vaidmenį\Sx: jei esamas vaidmuo \code{coach} ir yra R6 užsiėmimų, arba \code{participant} su aktyviomis neprasidėjusių užsiėmimų rezervacijomis $\to$ \code{409 ROLE\_CHANGE\_BLOCKED}. Kitaip naujam vaidmeniui naudojamas to vaidmens profilis: jei jo nėra, jis sukuriamas, jei yra (naudotojui grąžinamas ankstesnis vaidmuo), naudojamas esamas; abiem atvejais vardas ir pavardė perrašomi iš dabartinio profilio. Ankstesnio vaidmens profilis lieka istorijai, bet API grąžina tik dabartinį vaidmenį atitinkantį profilį. Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį (\ref{db:skirtumai}). Savo paties vaidmens administratorius keisti negali (\code{409 ROLE\_CHANGE\_BLOCKED}). Įrašas į administratoriaus žurnalą.}
+\oprow{Taisyklės}{Keičiant vaidmenį\Sx: jei esamas vaidmuo \code{coach} ir yra R6 užsiėmimų, arba \code{participant} su aktyviomis neprasidėjusių užsiėmimų rezervacijomis $\to$ \code{409 ROLE\_CHANGE\_BLOCKED}. Kitaip naujam vaidmeniui naudojamas to vaidmens profilis: jei jo nėra, jis sukuriamas, jei yra (naudotojui grąžinamas ankstesnis vaidmuo), naudojamas esamas; abiem atvejais vardas ir pavardė perrašomi iš dabartinio profilio. Ankstesnio vaidmens profilis lieka istorijai, bet API grąžina tik dabartinį vaidmenį atitinkantį profilį. Paskyra turi ne daugiau kaip vieną kiekvieno tipo profilį (sistemos projekto duomenų bazės skyriaus poskyris „Skirtumai nuo ER modelio“). Savo paties vaidmens administratorius keisti negali (\code{409 ROLE\_CHANGE\_BLOCKED}). Įrašas į administratoriaus žurnalą.}
 \oprow{Klaidos}{\code{409 EMAIL\_TAKEN}, \code{409 ROLE\_CHANGE\_BLOCKED}.}
 
 \op{POST}{/admin/users/\{userId\}/deactivate}{administratorius}{FR-09, PA-02, NFR-05}
@@ -519,7 +555,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Atsakymas}{\code{200} -- puslapis AuditLogDto.}
 
 %----------------------------------------------------------------------
-\subsection{Sporto erdvės ir įranga (P0)}
+\subsection{Sporto erdvės ir įranga (P0, IF-1.2)}\label{api:rest-if12}
 
 \op{GET}{/spaces}{treneris, administratorius}{FR-14, PA-03}
 \oprow{Atsakymas}{\code{200} -- puslapis SpaceDto; \code{sort}: \code{name}.}
@@ -570,7 +606,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Atsakymas}{\code{204}; raktas panaikinamas. Jei erdvės grotuvas pašalinamas, \code{scheduled} užsiėmimų \code{contentReady} tampa \code{false}.}
 
 %----------------------------------------------------------------------
-\subsection{Mokomoji medžiaga ir pratimai (P1)}
+\subsection{Mokomoji medžiaga ir pratimai (P1, IF-1.3)}\label{api:rest-if13a}
 
 \op{GET}{/media}{treneris, administratorius}{FR-21, PA-04}
 \oprow{Užklausa}{\code{type}, \code{q} (pavadinimas); \code{sort}: \code{title}, \code{createdAt}.}
@@ -617,7 +653,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Taisyklės}{Jei pratimas naudojamas bet kurios programos versijos etape, asmeninėje programoje ar namų užduotyje $\to$ \code{409 EXERCISE\_IN\_USE} su \code{details: \{ programIds, personalProgramIds \}}.}
 
 %----------------------------------------------------------------------
-\subsection{Užsiėmimų programos (P1)}
+\subsection{Užsiėmimų programos (P1, IF-1.3)}\label{api:rest-if13b}
 
 \op{GET}{/programs}{treneris, administratorius}{FR-29, PA-05}
 \oprow{Užklausa}{\code{archived} (numatyta \code{false}), \code{q}; \code{sort}: \code{name}, \code{updatedAt}.}
@@ -656,7 +692,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Taisyklės}{Jei bet kuri versija priskirta bet kuriam užsiėmimui -- programa archyvuojama; kitaip ištrinama kartu su versijomis.}
 
 %----------------------------------------------------------------------
-\subsection{Užsiėmimų planavimas ir tvarkaraštis (P2)}
+\subsection{Užsiėmimų planavimas ir tvarkaraštis (P2, IF-1.4)}\label{api:rest-if14}
 
 \op{GET}{/sessions}{visi prisijungę}{FR-50, PA-09, DFD 3, 4.1, NFR-19}
 \oprow{Užklausa}{\code{from}, \code{to} (numatyta šiandien--šiandien+7~d.), \code{spaceId}, \code{type}, \code{mode}, \code{coachId}, \code{status} (kartojamas), \code{mine} (treneriui: tik R2 užsiėmimai); \code{sort}: \code{startsAt} (numatyta).}
@@ -682,7 +718,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Taisyklės}{1)~\code{status} $\neq$ \code{scheduled} arba R1 tenkinama $\to$ \code{409 SESSION\_NOT\_EDITABLE}; 2)~vienoje transakcijoje: būsena \code{cancelled}, visos aktyvios rezervacijos $\to$ \code{cancelled} (\code{cancelledBy} = kviečiantysis) ir kiekvienam tų rezervacijų dalyviui į laiškų eilę įrašomas laiškas L-3; jei transakcija nepavyksta, neatliekamas nė vienas iš šių veiksmų; 3)~po transakcijos grotuvui siunčiamas \code{server.schedule\_changed}, o J-4 išsiunčia laiškus L-3 (\ref{api:fono} posk.).}
 
 %----------------------------------------------------------------------
-\subsection{Rezervacijos ir dalyviai (P3)}
+\subsection{Rezervacijos ir dalyviai (P3, IF-1.5)}\label{api:rest-if15}
 
 \op{POST}{/sessions/\{sessionId\}/reservations}{dalyvis}{FR-51, PA-09, DFD 4.2, NFR-20, NFR-25}
 \oprow{Užklausa}{Be kūno.}
@@ -734,7 +770,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Atsakymas}{\code{200} -- puslapis ReservationDto tik R2 užsiėmimų.}
 
 %----------------------------------------------------------------------
-\subsection{Asmeninės programos (P4)}
+\subsection{Asmeninės programos (P4, IF-1.6)}\label{api:rest-if16}
 
 \op{POST}{/participants/\{participantId\}/assessments}{treneris (R5)}{FR-62, PA-13, DFD 5}
 \oprow{Užklausa}{\code{\{ date, conclusions? \}}.}
@@ -790,7 +826,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Atsakymas}{\code{200} -- HomeTaskDto[] iš \code{valid} programų, rikiuota \code{dueDate}.}
 
 %----------------------------------------------------------------------
-\subsection{Užsiėmimo vykdymas (P2, S1)}
+\subsection{Užsiėmimo vykdymas (P2, S1, IF-1.7)}\label{api:rest-if17}
 
 \op{GET}{/sessions/\{sessionId\}/execution}{treneris (R2), administratorius (tik skaityti)}{FR-48, PA-15}
 \oprow{Atsakymas}{\code{200} -- ExecutionStateDto. Administratoriui \code{allowedCommands = []}. Po atidarymo klientas prenumeruoja \code{session:<id>} kanalą (\ref{api:wsclient} posk.).}
@@ -802,7 +838,7 @@ Kiekvienai operacijai nurodyta: teisės, šaltiniai, užklausa, atsakymas, taisy
 \oprow{Klaidos}{\code{409 COMMAND\_NOT\_ALLOWED}, \code{409 CONTENT\_NOT\_READY}, \code{409 START\_WINDOW\_CLOSED}, \code{409 STATE\_VERSION\_CONFLICT}, \code{409 PROGRAM\_FINISHED}, \code{400 STAGE\_NOT\_FOUND}, \code{400 DURATION\_OUT\_OF\_RANGE}, \code{503 PLAYER\_NO\_RESPONSE}.}
 
 %----------------------------------------------------------------------
-\subsection{Istorija, ataskaitos ir sutrikimai (P7)}
+\subsection{Istorija, ataskaitos ir sutrikimai (P7, IF-1.8)}\label{api:rest-if18}
 
 \op{GET}{/history/sessions}{treneris (vesti ar valdyti), administratorius}{FR-76, PA-17, DFD 7}
 \oprow{Užklausa}{\code{from}, \code{to}, \code{spaceId}, \code{mode}, \code{status} (\code{completed}, \code{not\_held}, \code{cancelled}; numatyta visi trys).}
@@ -890,7 +926,7 @@ Komandos poveikis ekranui ir ausinėms -- ne vėliau kaip per 0,5~s (NFR-14); to
 \item Grotuvas gauna tik savo erdvės užsiėmimų duomenis; kitos erdvės užsiėmimo kreipiniai -- \code{404}.
 \end{itemize}
 
-\subsection{Grotuvo REST operacijos}
+\subsection{Grotuvo REST operacijos (IF-3)}\label{api:rest-if3}
 \op{GET}{/player/me}{grotuvas}{NFR-37}
 \oprow{Atsakymas}{\code{200} -- \code{\{ device: DeviceDto, space: SpaceDto, serverTime \}}.}
 
@@ -938,7 +974,7 @@ Komandos poveikis ekranui ir ausinėms -- ne vėliau kaip per 0,5~s (NFR-14); to
 \item Be \code{contentReady} užsiėmimo pradėti negalima, jis lieka \code{scheduled} (PA-15, NFR-18).
 \end{itemize}
 
-\subsection{WebSocket ryšys \code{/ws/player}}
+\subsection{WebSocket ryšys \code{/ws/player} (IF-4)}\label{api:ws-player}
 Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrenginio jungtis: naujai prisijungus, senoji uždaroma kodu 4409. Visi pranešimai -- JSON objektai su vienodu apvalkalu:
 \begin{lstlisting}
 { "type": "player.status", "messageId": "5b1e...uuid", "sentAt": "2026-12-01T16:05:03.120Z",
@@ -987,7 +1023,7 @@ Adresas \code{wss://<serveris>/ws/player}. Vienu metu leidžiama viena įrengini
 \end{enumerate}
 
 \subsection{Virtualaus trenerio užsiėmimas}
-Virtualaus trenerio užsiėmimą pradeda bet kuris prisijungęs treneris (\code{start}); toliau grotuvas savarankiškai vykdo visus etapus pagal savo laikmatį ir pats praneša \code{player.program\_finished} (FR-49). Serveris etapų komandų nesiunčia; galioja visos kitos šio skyriaus taisyklės.
+Virtualaus trenerio užsiėmimą pradeda bet kuris prisijungęs treneris (\code{start}); toliau grotuvas savarankiškai vykdo visus etapus pagal savo laikmatį ir pats praneša \code{player.program\_finished} (FR-49). Serveris etapų komandų nesiunčia; galioja visos kitos šio priedo taisyklės.
 
 %======================================================================
 \section{Žiniatinklio kliento WebSocket (IF-2)}\label{api:wsclient}
@@ -1092,7 +1128,7 @@ Visos REST klaidos grąžinamos vienodu formatu:
 
 %======================================================================
 \section{Fono darbai ir pranešimai}\label{api:fono}
-Laiškai siunčiami per laiškų eilę (\emph{outbox}, DB lentelė \code{laisku\_eile}, \ref{db:transakcijos} poskyris). Ši taisyklė galioja visoms operacijoms ir fono darbams:
+Laiškai siunčiami per laiškų eilę (\emph{outbox}, DB lentelė \code{laisku\_eile}, sistemos projekto duomenų bazės skyriaus poskyris „Transakcijos“). Ši taisyklė galioja visoms operacijoms ir fono darbams:
 \begin{enumerate}
 \item Duomenų pakeitimas ir laiško įrašas į eilę atliekami \emph{vienoje} DB transakcijoje. Pavyzdžiui, atšaukiant užsiėmimą vienoje transakcijoje pakeičiama užsiėmimo būsena, atšaukiamos jo aktyvios rezervacijos ir į eilę įrašomi laiškai L-3.
 \item Jei transakcija atšaukiama, neatliekamas nė vienas pakeitimas ir laiškas neišsiunčiamas.
@@ -1114,9 +1150,9 @@ L-5 & Asmeninės programos pakeitimas (O2.3) & Žinia, kad treneris pakeitė pro
 J-1 & Neįvykę užsiėmimai (DFD 3) & Kas 1~min & \code{scheduled} ir \code{endsAt} $\le$ dabar $\to$ \code{not\_held}; aktyvios rezervacijos $\to$ \code{completed}.\\
 J-2 & Grotuvo ryšio stebėsena (DFD 6.6) & Kas 1~s & \ref{api:rysys} poskyris, 1 žingsnis.\\
 J-3 & Priminimai (FR-61, PA-18, NFR-23, NFR-27) & Kasdien 9:00 \code{Europe/Vilnius} & Atrenkamos rezervacijos: \code{status = active}, \code{reminderSent = false}, užsiėmimas \code{scheduled} ir jo \code{startsAt} data Vilniuje = rytojus, rezervacija sukurta iki 9:00 šiandien. Kiekvienai į eilę įrašomas L-4. Tiekėjui priėmus -- \code{reminderSent = true}. Nepavykus -- iki 3 pakartojimų per 2~val. (po 10, 40 ir 120~min), jei sąlygos vis dar tenkinamos; po paskutinio -- klaida į žurnalą (NFR-53), žyma neįrašoma.\\
-J-4 & Laiškų siuntimas & Nuolat & Siunčia tik patvirtintų transakcijų įrašytus eilės laiškus (\code{FOR UPDATE SKIP LOCKED}, \ref{db:transakcijos} poskyris); L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
+J-4 & Laiškų siuntimas & Nuolat & Siunčia tik patvirtintų transakcijų įrašytus eilės laiškus (\code{FOR UPDATE SKIP LOCKED}, sistemos projekto duomenų bazės skyriaus poskyris „Transakcijos“); L-1, L-2, L-3, L-5 nepavykus -- iki 3 pakartojimų per 2~val.\Sx.\\
 J-5 & Turinio parengtumo patikra (NFR-18) & Kas 1~min & \code{scheduled}, \code{startsAt} $-$ 10~min $\le$ dabar, \code{contentReady = false} $\to$ vieną kartą įrašyti \code{content\_not\_ready} ir išsiųsti \code{session.content}.\\
-J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; vykdymo žurnalas $>$ 3~m. nuo užsiėmimo trinamas; administratoriaus žurnalas $>$ 3~m. trinamas; išsiųsti ir nepavykę laiškai $>$ 90~d. trinami; baigtos sesijos ir panaudoti žetonai $>$ 30~d. trinami; klaidų žurnalas $>$ 90~d. trinamas (stebėsenos sistemoje). Terminai ir veiksmai -- \ref{db:salinimas} poskyris.\\
+J-6 & Duomenų saugojimas (NFR-05, NFR-07, NFR-08, NFR-42, NFR-49, NFR-53) & Kasdien 3:00 & Paskyros, deaktyvuotos $>$ 3~mėn., ištrinamos ir istorija anonimizuojama; rezervacijos ir lankomumas $>$ 3~m. nuo užsiėmimo anonimizuojami; asmeninės programos ir įvertinimai $>$ 3~mėn. po užbaigimo ar archyvavimo ištrinami; vykdymo žurnalas $>$ 3~m. nuo užsiėmimo trinamas; administratoriaus žurnalas $>$ 3~m. trinamas; išsiųsti ir nepavykę laiškai $>$ 90~d. trinami; baigtos sesijos ir panaudoti žetonai $>$ 30~d. trinami; klaidų žurnalas $>$ 90~d. trinamas (stebėsenos sistemoje). Terminai ir veiksmai -- sistemos projekto duomenų bazės skyriaus poskyris „Saugojimas, archyvavimas ir šalinimas“.\\
 \bottomrule
 \end{longtable}
 %======================================================================
@@ -1278,7 +1314,7 @@ NFR-50, NFR-54, NFR-55 & Klaidų pranešimai lietuvių kalba, paieška, \code{Eu
 N-1 & Vizija mini rinkodaros naudotoją; FR-06 apibrėžia tris vaidmenis; poreikių apraše reklama -- plėtinys 20. & Bazinėje API trys vaidmenys; rinkodaros vaidmuo ir reklama neįtraukti.\\
 N-2 & FR-75 reikalauja automatiškai prislopinti foninį garsą, kai treneris kalba; DFD nurodo, kad mikrofonas į siųstuvą patenka aplenkdamas sistemą, NFR-40 draudžia balso įrašus. & API balso neperduoda. Automatinį prislopinimą atlieka garso siųstuvas (S3) aparatūriškai; API suteikia rankinį \code{set\_volume} ir \code{mute\_instructions} (PA-15 alternatyva). Garso įrangos sąrašas -- diegimo dokumentuose (NFR-33).\\
 N-3 & FR-78: užimtumo ataskaitą generuoja administratorius ir treneris; PA-17 ir DFD 7: treneriui -- tik istorija ir lankomumas. & Treneriui leidžiama užimtumo ataskaita tik jo vestiems ar valdytiems užsiėmimams: tenkinamas FR-78 ir neatskleidžiami kitų trenerių duomenys.\\
-N-4 & FR-61 pavyzdys „likus 2 val.“; NFR-23 ir PA-18 -- dieną prieš, 9:00; naudotojo sąsajos šablone L-02 -- 12:00. & Taikoma NFR-23 (konkretesnis, patikrinamas reikalavimas). Kol reikalavimai nesuderinti, J-3 siunčia 9:00 (atsekamumo spraga G-7, \ref{sec:atsekamumas-spragos} poskyris).\\
+N-4 & FR-61 pavyzdys „likus 2 val.“; NFR-23 ir PA-18 -- dieną prieš, 9:00; naudotojo sąsajos šablone L-02 -- 12:00. & Taikoma NFR-23 (konkretesnis, patikrinamas reikalavimas). Kol reikalavimai nesuderinti, J-3 siunčia 9:00 (atsekamumo spraga G-7, sistemos projekto atsekamumo matricos skyriaus poskyris „Spragų patikra“).\\
 N-5 & Klasių diagramoje pratimo medžiaga 0..1; ER -- privaloma. & Taikoma ER: \code{mediaId} privalomas.\\
 N-6 & FR-46 sujungia praleidimą ir perėjimą prie pasirinkto etapo. & Dvi komandos: \code{skip\_stage} (kitas) ir \code{go\_to\_stage} (pasirinktas).\\
 N-7 & FR-30--FR-32 aprašo atskirus etapų veiksmus; FR-33 ir DFD 2 -- kiekvienas pakeitimas kuria versiją. & Vienas išsaugojimas (\code{POST /programs/\{id\}/versions}) = viena versija su visa etapų struktūra.\\
@@ -1295,7 +1331,7 @@ N-15 & Ankstesniame sąsajų juodraštyje: UUID, 30 dienų atnaujinimo žetonas,
 \endgroup
 
 \subsection{Derinimas su duomenų bazės projektu}\label{api:derinimas}
-Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti. Kur kiekvienas iš jų saugomas, nurodyta duomenų bazės skyriuje (\ref{db:api} poskyris).
+Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie turi būti patikslinti. Kur kiekvienas iš jų saugomas, nurodyta sistemos projekto duomenų bazės skyriaus poskyryje „Derinimas su API“.
 \begin{itemize}
 \item Įrenginys: įrenginio rakto maiša ir išdavimo laikas.
 \item Mokomoji medžiaga: šaltinis ar licencija (NFR-12), MIME tipas, dydis, plotis, aukštis, \code{sha256}.
@@ -1312,7 +1348,7 @@ Sąsajai reikalingi šie saugomi duomenys, kurių ER diagramoje nėra arba kurie
 Sąsaja laikoma įgyvendinta, kai:
 \begin{enumerate}
 \item Kiekviena \ref{api:rest} poskyrio operacija veikia su nurodytais teisių, taisyklių ir klaidų atvejais; kiekvienai klaidai iš operacijos aprašo yra bent vienas automatinis testas (NFR-22).
-\item \code{openapi.yaml} turi kiekvieną šio skyriaus operaciją su metodu, keliu, teisėmis (\code{x-required-roles}), šaltiniais (\code{x-requirement-ids}), parametrais, užklausos schema, sėkmės atsakymo schema ir statusu bei klaidų atsakymais; schemos atitinka \ref{api:dto} skyrių. Tikrinama OpenAPI validatoriumi ir kontrakto testais.
+\item \code{openapi.yaml} turi kiekvieną šio priedo operaciją su metodu, keliu, teisėmis (\code{x-required-roles}), šaltiniais (\code{x-requirement-ids}), parametrais, užklausos schema, sėkmės atsakymo schema ir statusu bei klaidų atsakymais; schemos atitinka \ref{api:dto} skyrių. Tikrinama OpenAPI validatoriumi ir kontrakto testais.
 \item Lygiagretus testas: 50 vienalaikių rezervacijų į užsiėmimą su 10 vietų sukuria lygiai 10 aktyvių rezervacijų, kiti gauna \code{409 NO\_FREE\_SEATS} (NFR-25).
 \item Atjungus grotuvą vykdymo metu: etapas užbaigiamas, naujas nepradedamas, per $\le$ 20~s nuo paskutinio signalo atsiranda žurnalo įrašas ir \code{alert.connection\_lost}; atkūrus ryšį užsiėmimas laukia \code{resume} (NFR-17).
 \item Trenerio komanda pasiekia ekraną ir garsą per $\le$ 0,5~s (NFR-14); neprisijungus grotuvui grąžinama \code{503} per $\le$ 3,5~s.
