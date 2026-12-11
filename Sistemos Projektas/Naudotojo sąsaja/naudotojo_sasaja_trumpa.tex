@@ -150,13 +150,13 @@ K-01.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{tikzpicture}[x=1.2cm,y=1cm]
   \draw[nsmeniu] (2.5,0.7) rectangle (5.5,-6.7);
   \node[nsivyk] at (4,0.95) {meniu (apatinė juosta)};
-  \node[nspradzia] (i) at (-2.4,-1.5) {};
-  \nsEkranas{e02}{0,0}{E-02}{Registracija}
-  \nsEkranas{e01}{0,-1.5}{E-01}{Prisijungimas}
-  \nsEkranas{e03}{0,-3}{E-03}{Slaptažodžio atkūrimas}
+  \node[nspradzia] (i) at (-2,0) {};
+  \nsEkranas{e02}{0,1.6}{E-02}{Registracija}
+  \nsEkranas{e01}{0,0}{E-01}{Prisijungimas}
+  \nsEkranas{e03}{0,-1.6}{E-03}{Slaptažodžio atkūrimas}
   \nsEkranas{e10}{4,0}{E-10}{Tvarkaraštis}
   \nsEkranas{e12}{4,-1.5}{E-12}{Mano rezervacijos}
   \nsEkranas{e14}{4,-3}{E-14}{Mano programos}
@@ -164,20 +164,20 @@ K-01.
   \nsEkranas{e04}{4,-6}{E-04}{Mano profilis}
   \nsEkranas{e11}{8,0}{E-11}{Užsiėmimo informacija}
   \nsEkranas{e15}{8,-3}{E-15}{Asmeninė programa}
-  \node[nspabaiga] (f) at (7,-6) {};
+  \node[nspabaiga] (f) at (7.5,-6) {};
   \draw[nsrod] (i) -- (e01);
   \draw[nsrod] ([xshift=-4mm]e01.north) -- node[nsivyk, left] {registruotis} ([xshift=-4mm]e02.south);
   \draw[nsrod] ([xshift=4mm]e02.south) -- node[nsivyk, right] {paskyra sukurta} ([xshift=4mm]e01.north);
   \draw[nsrod] ([xshift=-4mm]e01.south) -- node[nsivyk, left] {pamiršau} ([xshift=-4mm]e03.north);
   \draw[nsrod] ([xshift=4mm]e03.north) -- node[nsivyk, right] {pakeistas} ([xshift=4mm]e01.south);
-  \draw[nsrod] (e01.east) -- node[nsivyk, above, sloped] {prisijungti} node[nsivyk, below, sloped] {[dalyvis]} (e10.west);
-  \draw[nsrod] (e10) -- node[nsivyk, above] {atidaro} (e11);
+  \draw[nsrod] (e01) -- node[nsivyk, above, pos=0.36] {prisijungti} node[nsivyk, below, pos=0.36] {[dalyvis]} (e10);
+  \draw[nsrod] (e10) -- node[nsivyk, above, pos=0.55] {atidaro} (e11);
   \draw[nsrod] ([xshift=4mm]e11.north) -- ++(0,0.35) -| ([xshift=-4mm]e11.north);
-  \node[nsivyk, right, align=left] at ([xshift=6mm,yshift=3mm]e11.north) {rezervuoti [yra laisvų vietų] /\\patvirtinimas};
-  \draw[nsrod] ([xshift=4mm]e12.south) -- ++(0,-0.3) -| ([xshift=-4mm]e12.south);
-  \node[nsivyk, right, align=left] at ([xshift=4mm,yshift=-2.5mm]e12.south) {atšaukti [užsiėmimas neprasidėjo]};
-  \draw[nsrod] (e14) -- node[nsivyk, above] {atidaro} (e15);
-  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+  \node[nsivyk, above, align=center] at ([yshift=3.5mm]e11.north) {rezervuoti [yra laisvų vietų] /\\patvirtinimas};
+  \draw[nsrod] ([yshift=1.5mm]e12.east) -- ++(1.5,0) |- ([yshift=-1.5mm]e12.east);
+  \node[nsivyk, right, align=left] at ([xshift=19mm]e12.east) {atšaukti\\{}[užsiėmimas neprasidėjo]};
+  \draw[nsrod] (e14) -- node[nsivyk, above, pos=0.55] {atidaro} (e15);
+  \draw[nsrod] (e04) -- node[nsivyk, above, pos=0.6] {atsijungti} (f);
 \end{tikzpicture}
 \caption{Dalyvio ekranų navigacija}\label{fig:ns-dalyvis}
 \end{figure}
@@ -191,9 +191,9 @@ rezervacija atsiranda sąraše „Mano rezervacijos“, kuriame ją galima atša
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-  \draw[nsmeniu] (-1.5,0.7) rectangle (1.5,-8.2);
+  \draw[nsmeniu] (-1.42,0.7) rectangle (1.42,-8.2);
   \node[nsivyk] at (0,0.95) {meniu (šoninis)};
-  \node[nspradzia] (i) at (-2.4,0) {};
+  \node[nspradzia] (i) at (-2.2,0) {};
   \nsEkranas{e30}{0,0}{E-30}{Pradžia}
   \nsEkranas{e20}{0,-1.5}{E-20}{Tvarkaraštis}
   \nsEkranas{e37}{0,-3}{E-37}{Asmeninės programos}
@@ -208,22 +208,22 @@ rezervacija atsiranda sąraše „Mano rezervacijos“, kuriame ją galima atša
   \nsEkranas{e23}{8,-1.5}{E-23}{Dalyviai ir lankomumas}
   \nsEkranas{e35}{8,-4.5}{E-35}{Pratimo parinkimas}
   \nsEkranas{e36}{12,-1.5}{E-36}{Dalyvio kortelė}
-  \nsEkranas{e38}{12,-3}{E-38}{Asmeninės programos redaktorius}
+  \nsEkranas{e38}{12,-3.3}{E-38}{Asmeninės programos redaktorius}
   \node[nspabaiga] (f) at (3,-7.5) {};
   \draw[nsrod] (i) -- (e30);
-  \draw[nsrod] (e30) -- node[nsivyk, above] {atidaro} (e22);
-  \draw[nsrod] (e20) -- node[nsivyk, above] {naujas} (e21);
+  \draw[nsrod] (e30) -- node[nsivyk, above, pos=0.62] {atidaro} (e22);
+  \draw[nsrod] (e20) -- node[nsivyk, above, pos=0.62] {naujas} (e21);
   \draw[nsrod] (e22) -- node[nsivyk, left] {keisti [neprasidėjo]} (e21);
   \draw[nsrod] (e22) -- node[nsivyk, above] {pradėti\\{}[turinys\\parengtas]} (e31);
   \draw[nsrod] (e22.south east) -- node[nsivyk, above, sloped] {dalyviai} (e23.north west);
   \draw[nsrod] (e23) -- node[nsivyk, above] {dalyvis} (e36);
-  \draw[nsrod] (e36) -- node[nsivyk, right] {sudaryti programą} (e38);
-  \draw[nsrod] (e37) -- node[nsivyk, above, pos=0.3] {atidaro} (e38);
-  \draw[nsrod] (e38.south west) -- node[nsivyk, below, sloped] {pridėti pratimą} (e35.north east);
-  \draw[nsrod] (e32) -- node[nsivyk, above] {atidaro} (e33);
+  \draw[nsrod] (e36) -- node[nsivyk, left] {sudaryti programą} (e38);
+  \draw[nsrod] (e37.east) -- node[nsivyk, above, pos=0.3] {atidaro} (e37.east -| e38.west);
+  \draw[nsrod] (e38.south) |- node[nsivyk, above, pos=0.75] {pridėti pratimą} (e35.east);
+  \draw[nsrod] (e32) -- node[nsivyk, above, pos=0.62] {atidaro} (e33);
   \draw[nsrod] (e33) -- node[nsivyk, above] {pridėti} node[nsivyk, below] {pratimą} (e35);
   \draw[nsrod] (e33) -- node[nsivyk, right] {versijos} (e34);
-  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+  \draw[nsrod] (e04) -- node[nsivyk, above, pos=0.6] {atsijungti} (f);
 \end{tikzpicture}
 \caption{Trenerio ekranų navigacija}\label{fig:ns-treneris}
 \end{figure}
@@ -238,10 +238,10 @@ redaktorių, iš kurio jis atidarytas (\ref{fig:ns-treneris}~pav.).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \draw[nsmeniu] (-1.5,0.7) rectangle (1.5,-11.2);
+\begin{tikzpicture}[x=1.2cm,y=1cm]
+  \draw[nsmeniu] (-1.17,0.7) rectangle (1.17,-11.2);
   \node[nsivyk] at (0,0.95) {meniu (šoninis)};
-  \node[nspradzia] (i) at (-2.4,0) {};
+  \node[nspradzia] (i) at (-2,0) {};
   \nsEkranas{e40}{0,0}{E-40}{Pradžia}
   \nsEkranas{e41}{0,-1.5}{E-41}{Naudotojai}
   \nsEkranas{e43}{0,-3}{E-43}{Sporto erdvės}
@@ -261,18 +261,18 @@ redaktorių, iš kurio jis atidarytas (\ref{fig:ns-treneris}~pav.).
   \nsEkranas{e23}{8,-7.5}{E-23}{Dalyviai}
   \node[nspabaiga] (f) at (3,-10.5) {};
   \draw[nsrod] (i) -- (e40);
-  \draw[nsrod] (e40) -- node[nsivyk, above] {sutrikimas} (e49);
+  \draw[nsrod] (e40) -- node[nsivyk, above, pos=0.5] {sutrikimas} (e49);
   \draw[nsrod] (k01) -- node[nsivyk, above] {peržiūrėti} (e49);
-  \draw[nsrod] (e41) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar naujas} (e42);
-  \draw[nsrod] (e43) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar nauja} (e44);
+  \draw[nsrod] (e41) -- node[nsivyk, above, pos=0.62] {atidaro} node[nsivyk, below, pos=0.62] {ar naujas} (e42);
+  \draw[nsrod] (e43) -- node[nsivyk, above, pos=0.62] {atidaro} node[nsivyk, below, pos=0.62] {ar nauja} (e44);
   \draw[nsrod] (e44) -- node[nsivyk, above] {įrenginys} (e45);
-  \draw[nsrod] (e47) -- node[nsivyk, above] {atidaro} node[nsivyk, below] {ar naujas} (e48);
-  \draw[nsrod] (e48.north west) -- node[nsivyk, above, sloped] {parinkti mediją} (e46.east);
-  \draw[nsrod] (e20) -- node[nsivyk, above] {atidaro} (e22);
-  \draw[nsrod] (e20.south east) -- node[nsivyk, below, sloped] {naujas} (e21.north west);
+  \draw[nsrod] (e47) -- node[nsivyk, above, pos=0.62] {atidaro} node[nsivyk, below, pos=0.62] {ar naujas} (e48);
+  \draw[nsrod] (e48.north) |- node[nsivyk, above, pos=0.75] {parinkti mediją} (e46.east);
+  \draw[nsrod] (e20) -- node[nsivyk, above, pos=0.62] {atidaro} (e22);
+  \draw[nsrod] (e20.south east) -- node[nsivyk, below, sloped, pos=0.65] {naujas} (e21.north west);
   \draw[nsrod] (e22) -- node[nsivyk, right] {keisti [neprasidėjo]} (e21);
   \draw[nsrod] (e22) -- node[nsivyk, above] {dalyviai} (e23);
-  \draw[nsrod] (e04) -- node[nsivyk, above] {atsijungti} (f);
+  \draw[nsrod] (e04) -- node[nsivyk, above, pos=0.6] {atsijungti} (f);
 \end{tikzpicture}
 \caption{Administratoriaus ekranų navigacija}\label{fig:ns-admin}
 \end{figure}
@@ -285,13 +285,13 @@ grįžtama į formą (\ref{fig:ns-admin}~pav.).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \node[nspradzia] (i) at (-3,0) {};
+\begin{tikzpicture}[x=1.35cm,y=1cm]
+  \node[nspradzia] (i) at (-2.3,0) {};
   \nsEkranas{e50}{0,0}{E-50}{Laukimas}
   \nsEkranas{e51}{4,0}{E-51}{Vykdomas etapas}
   \nsEkranas{e54}{8,0}{E-54}{Užsiėmimas baigtas}
-  \nsEkranas{e52}{4,-2.4}{E-52}{Pristabdyta}
-  \nsEkranas{e53}{8,-2.4}{E-53}{Nėra ryšio}
+  \nsEkranas{e52}{4,-2.8}{E-52}{Pristabdyta}
+  \nsEkranas{e53}{8,-2.8}{E-53}{Nėra ryšio}
   \node[nspabaiga] (f) at (8,1.4) {};
   \draw[nsrod] (i) -- node[nsivyk, above] {turinys} node[nsivyk, below] {atsisiųstas} (e50);
   \draw[nsrod] (e50) -- node[nsivyk, above] {pradėti} (e51);
@@ -299,8 +299,8 @@ grįžtama į formą (\ref{fig:ns-admin}~pav.).
   \draw[nsrod] (e54) -- (f);
   \draw[nsrod] ([xshift=-4mm]e51.south) -- node[nsivyk, left] {pauzė} ([xshift=-4mm]e52.north);
   \draw[nsrod] ([xshift=4mm]e52.north) -- node[nsivyk, right] {tęsti} ([xshift=4mm]e51.south);
-  \draw[nsrod] (e51.south east) -- node[nsivyk, above, sloped] {ryšys nutrūko} (e53.north west);
-  \draw[nsrod] ([xshift=6mm]e53.north west) -- node[nsivyk, below, sloped] {tęsti [ryšys atkurtas]} ([xshift=6mm]e51.south east);
+  \draw[nsrod] (e51.south east) to[bend right=25] node[nsivyk, pos=0.5, anchor=north east] {ryšys nutrūko} (e53.north west);
+  \draw[nsrod] (e53.north west) to[bend right=25] node[nsivyk, pos=0.4, anchor=south west, align=left] {tęsti\\{}[ryšys atkurtas]} (e51.south east);
   \draw[nsrod] (e52) -- node[nsivyk, below] {ryšys nutrūko} (e53);
   \draw[nsrod] (e53) -- node[nsivyk, right] {užbaigti} (e54);
   \draw[nsrod] (e52.south) -- ++(0,-0.6) -| node[nsivyk, below, pos=0.25] {užbaigti} ([xshift=7mm]e54.east) -- (e54.east);
