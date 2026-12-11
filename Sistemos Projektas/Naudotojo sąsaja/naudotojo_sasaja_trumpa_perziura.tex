@@ -7,7 +7,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage[T1]{fontenc}
-\usepackage[provide=*]{babel}
+\IfFileExists{lithuanian.ldf}{\usepackage[lithuanian]{babel}}{\usepackage[provide=*,lithuanian]{babel}}
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -15,12 +15,12 @@
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[hidelinks]{hyperref}
 % babel lt: „1 lentelė“, „1 pav.“; lentelės pavadinimas virš lentelės, paveikslo – po paveikslu
 \captionsetup[table]{labelsep=period}
 \captionsetup[figure]{labelsep=space}
 
-\babelprovide[main, import]{lithuanian}
 
 \begin{document}
 
