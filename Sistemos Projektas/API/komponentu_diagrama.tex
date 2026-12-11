@@ -1,0 +1,165 @@
+% Komponentų diagrama su API sąsajomis (Tomas Baublys).
+% Teikiama sąsaja -- „lizdas“ (apskritimas), reikalaujama -- „kištukas“ (pusapskritimis).
+% Prie kiekvieno serverio modulio nurodyti jo sąsajos maršrutų (endpointų) prefiksai;
+% visas operacijų sąrašas pagal sąsajas -- lentelėje „Sąsajos ir operacijos“.
+% Reikalingi paketai: tikz (bibliotekos įkeliamos čia).
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\tikzset{
+  kdmod/.style={draw, thick, fill=white, rounded corners=1pt, align=left, anchor=north,
+    text width=6.1cm, minimum height=1.05cm, inner sep=3pt, font=\scriptsize},
+  kdext/.style={draw, thick, fill=white, rounded corners=1pt, align=center,
+    text width=3.0cm, inner sep=4pt, font=\scriptsize},
+  kddb/.style={draw, thick, fill=white, cylinder, shape border rotate=90, aspect=0.25,
+    align=center, text width=2.2cm, minimum height=1.2cm, font=\scriptsize},
+  kdlink/.style={semithick},
+  kddep/.style={semithick, dashed, -{Stealth[length=2mm]}},
+  kdif/.style={font=\scriptsize\bfseries, inner sep=1pt},
+}
+% Komponento ženklelis viršutiniame dešiniajame kampe: \kdikona{mazgas}
+\newcommand{\kdikona}[1]{%
+  \draw[fill=white] ($(#1.north east)+(-0.42,-0.12)$) rectangle ++(0.28,-0.32);
+  \draw[fill=white] ($(#1.north east)+(-0.48,-0.18)$) rectangle ++(0.12,-0.06);
+  \draw[fill=white] ($(#1.north east)+(-0.48,-0.30)$) rectangle ++(0.12,-0.06);}
+% Teikiama sąsaja: \kdlizdas{taškas ant komponento}{apskritimo centras}{pavadinimas}{etiketės vieta}
+\newcommand{\kdlizdas}[4]{%
+  \draw[kdlink] (#1) -- (#2);
+  \draw[kdlink, fill=white] (#2) circle (0.13);
+  \node[kdif, #4] at (#2) {#3};}
+% Reikalaujama sąsaja, prijungta prie teikiamos (kištukas kairėje / dešinėje / apačioje)
+\newcommand{\kdkistukasK}[2]{% {iš taško}{apskritimo centras}
+  \draw[kdlink] (#1) -- ($(#2)+(-0.24,0)$);
+  \draw[kdlink] ($(#2)+(0,0.24)$) arc (90:270:0.24);}
+\newcommand{\kdkistukasD}[2]{%
+  \draw[kdlink] (#1) -- ($(#2)+(0.24,0)$);
+  \draw[kdlink] ($(#2)+(0,-0.24)$) arc (-90:90:0.24);}
+\newcommand{\kdkistukasA}[2]{% kištukas iš apačios
+  \draw[kdlink] (#1) -- ($(#2)+(0,-0.24)$);
+  \draw[kdlink] ($(#2)+(-0.24,0)$) arc (180:360:0.24);}
+% Uosto kvadratėlis ant serverio ribos
+\newcommand{\kduostas}[1]{\draw[fill=white] ($(#1)+(-0.08,-0.08)$) rectangle ++(0.16,0.16);}
+
+\begin{figure}[p]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.22cm]
+% ---------------- Serverio moduliai ----------------
+\node[kdmod] (m1) at (0,0) {\textbf{Paskyros (P0)}\\
+  \code{/auth/*}, \code{/me}, \code{/me/password}, \code{/me/data-export},
+  \code{/me/erasure-request}, \code{/admin/users/*}, \code{/admin/audit-log}};
+\node[kdmod, below=of m1] (m2) {\textbf{Erdvės ir įranga (P0)}\\
+  \code{/spaces/*}, \code{/devices/*}};
+\node[kdmod, below=of m2] (m3) {\textbf{Turinys ir programos (P1)}\\
+  \code{/media/*}, \code{/exercises/*}, \code{/programs/*}};
+\node[kdmod, below=of m3] (m4) {\textbf{Planavimas (P2)}\\
+  \code{/sessions}, \code{/sessions/\{id\}}, \code{/sessions/\{id\}/cancel}};
+\node[kdmod, below=of m4] (m5) {\textbf{Rezervacijos ir lankomumas (P3)}\\
+  \code{/sessions/\{id\}/reservations}, \code{.../participants}, \code{.../attendance},
+  \code{/reservations/*}, \code{/me/reservations}, \code{/me/attendance},
+  \code{/coach/*}, \code{/participants/\{id\}/card}};
+\node[kdmod, below=of m5] (m6) {\textbf{Asmeninės programos (P4)}\\
+  \code{/participants/\{id\}/assessments}, \code{/personal-programs/*},
+  \code{/home-tasks/*}, \code{/me/personal-programs}, \code{/me/home-tasks}};
+\node[kdmod, below=of m6, minimum height=1.9cm] (m7) {\textbf{Vykdymo variklis (P2, S1)}\\
+  IF-1.7: \code{/sessions/\{id\}/execution}, \code{/sessions/\{id\}/commands}\\
+  IF-2: \code{/ws/client}\\
+  IF-3: \code{/player/*}\quad IF-4: \code{/ws/player}};
+\node[kdmod, below=of m7] (m8) {\textbf{Istorija ir ataskaitos (P7)}\\
+  \code{/history/*}, \code{/reports/*}, \code{/admin/execution-logs},
+  \code{/admin/incidents}};
+\node[kdmod, below=of m8] (m9) {\textbf{Pranešimai ir fono darbai (S4)}\\
+  Fono darbai J-1--J-6, laiškų eilė (\emph{outbox}); savo REST sąsajos neturi};
+\foreach \m in {m1,m2,m3,m4,m5,m6,m7,m8,m9} {\kdikona{\m}}
+
+% Serverio riba
+\node[draw, very thick, rounded corners=3pt, inner xsep=0.45cm, inner ysep=0.3cm,
+  fit=(m1)(m9), label={[font=\small, anchor=south, yshift=0.05cm]north:%
+  \guillemotleft komponentas\guillemotright{} \textbf{Centrinis serveris} („NestJS“), \code{https://<serveris>/api/v1}}]
+  (srv) {};
+
+% ---------------- Žiniatinklio klientas ----------------
+\coordinate (kxL) at ($(srv.west)+(-4.3,0)$);
+\coordinate (kxR) at ($(srv.west)+(-1.55,0)$);
+\node[draw, thick, fill=white, rounded corners=1pt, fit=($(m1.north -| kxL)$)($(m8.south -| kxR)$),
+  inner sep=0pt] (web) {};
+\node[font=\scriptsize, align=center, text width=2.5cm] at (web.center)
+  {\guillemotleft komponentas\guillemotright\\\textbf{Žiniatinklio klientas}\\(„React“, naršyklė)\\[2pt]
+   dalyvio, trenerio ir administratoriaus ekranai, valdymo pultas};
+\kdikona{web}
+
+% IF-1.1--IF-1.8 ir IF-2: serverio teikiamos, kliento reikalaujamos sąsajos
+\foreach \m/\lab in {m1/IF-1.1,m2/IF-1.2,m3/IF-1.3,m4/IF-1.4,m5/IF-1.5,m6/IF-1.6,m8/IF-1.8} {
+  \coordinate (p) at (\m.west -| srv.west);
+  \coordinate (c) at ($(p)+(-0.7,0)$);
+  \draw[kdlink] (\m.west) -- (p);
+  \kduostas{p}
+  \kdlizdas{p}{c}{\lab}{above=0.3cm}
+  \kdkistukasK{$(c -| web.east)$}{c}
+}
+\foreach \dy/\lab/\pos in {0.5/IF-1.7/above,-0.35/IF-2/below} {
+  \coordinate (p) at ($(m7.west -| srv.west)+(0,\dy)$);
+  \coordinate (c) at ($(p)+(-0.7,0)$);
+  \draw[kdlink] ($(m7.west)+(0,\dy)$) -- (p);
+  \kduostas{p}
+  \kdlizdas{p}{c}{\lab}{\pos=0.3cm}
+  \kdkistukasK{$(c -| web.east)$}{c}
+}
+
+% ---------------- Vietinis grotuvas (IF-3, IF-4) ----------------
+\node[kdext, minimum height=2.3cm, anchor=west] (pl) at ($(m7.east -| srv.east)+(1.75,0.07)$)
+  {\guillemotleft komponentas\guillemotright\\\textbf{Vietinis grotuvas}\\\textbf{(S2)}\\(„Android“, sporto erdvėje)\\[2pt]
+   turinio kopija D10, įrenginio raktas};
+\kdikona{pl}
+\foreach \dy/\lab/\pos in {0.5/IF-3/above,-0.35/IF-4/below} {
+  \coordinate (p) at ($(m7.east -| srv.east)+(0,\dy)$);
+  \coordinate (c) at ($(p)+(0.7,0)$);
+  \draw[kdlink] ($(m7.east)+(0,\dy)$) -- (p);
+  \kduostas{p}
+  \kdlizdas{p}{c}{\lab}{\pos=0.3cm}
+  \kdkistukasD{$(c -| pl.west)$}{c}
+}
+
+% Ekranas ir garso įranga (IF-5) -- virš grotuvo
+\node[kdext, anchor=south] (av) at ($(pl.north)+(0,1.25)$)
+  {\textbf{Ekranas, garso}\\\textbf{įranga (S3)}\\HDMI, garso išvestis};
+\coordinate (c5) at ($(av.south)+(0,-0.6)$);
+\kdlizdas{av.south}{c5}{IF-5}{right=0.32cm}
+\kdkistukasA{pl.north}{c5}% grotuvas reikalauja IF-5
+
+% ---------------- El. pašto paslauga (IF-6) ----------------
+\node[kdext, anchor=west] (mail) at ($(m9.east -| srv.east)+(1.75,0)$)
+  {\guillemotleft išorinė\guillemotright\\\textbf{El. pašto paslauga}};
+\coordinate (c6) at ($(mail.west)+(-0.7,0)$);
+\kdlizdas{mail.west}{c6}{IF-6}{above=0.3cm}
+\coordinate (p6) at (m9.east -| srv.east);
+\draw[kdlink] (m9.east) -- (p6);
+\kduostas{p6}
+\kdkistukasK{p6}{c6}
+
+% ---------------- Duomenų saugyklos ----------------
+\node[kddb, anchor=west] (pg) at ($(m2.east -| srv.east)+(1.95,0.3)$)
+  {\textbf{„PostgreSQL“}\\D1--D9};
+\node[kddb, anchor=west] (rd) at ($(m4.east -| srv.east)+(1.95,0)$)
+  {\textbf{„Redis“}\\sesijos, signalai};
+\draw[kddep] (pg.west -| srv.east) -- node[above, font=\scriptsize]{SQL} (pg.west);
+\draw[kddep] (rd.west -| srv.east) -- node[above, font=\scriptsize]{TCP} (rd.west);
+\end{tikzpicture}}
+
+\medskip
+{\footnotesize
+\begin{tikzpicture}[baseline=-0.5ex]
+  \draw[semithick] (0,0) -- (0.4,0); \draw[semithick, fill=white] (0.53,0) circle (0.13);
+\end{tikzpicture}~teikiama sąsaja\qquad
+\begin{tikzpicture}[baseline=-0.5ex]
+  \draw[semithick] (0,0) -- (0.3,0); \draw[semithick] (0.54,0.24) arc (90:270:0.24);
+\end{tikzpicture}~reikalaujama sąsaja\qquad
+\begin{tikzpicture}[baseline=-0.5ex]
+  \draw[semithick, fill=white] (0,-0.08) rectangle (0.16,0.08);
+\end{tikzpicture}~serverio prievadas\qquad
+\begin{tikzpicture}[baseline=-0.5ex]
+  \draw[semithick, dashed, -{Stealth[length=2mm]}] (0,0) -- (0.7,0);
+\end{tikzpicture}~priklausomybė\par}
+\caption{Komponentų diagrama su API sąsajomis. Prie kiekvieno modulio nurodyti jo
+teikiamos sąsajos maršrutai (be \code{/api/v1} prefikso); visos 94 operacijos
+pagal sąsajas -- lentelėje \ref{api-tab:sasajos-operacijos}}
+\label{api-fig:komponentai}
+\end{figure}

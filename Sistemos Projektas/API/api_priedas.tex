@@ -1,0 +1,62 @@
+% Atskiras dokumentas: „API ir komponentų sąsajos“ IŠSAMUS PRIEDAS (Tomas Baublys).
+% Kompiliuoti pdfLaTeX iš saugyklos šaknies, kaip ir kitus dokumentus (žr. README):
+%   pdflatex -jobname="Priedas A. API ir komponentų sąsajos" "Sistemos Projektas/API/api_priedas.tex"
+% Overleaf: Menu -> Main document -> šis failas.
+% Pagrindiniame sistemos projekto dokumente lieka tik santrauka (api_santrauka.tex) su
+% nuorodomis į šio priedo poskyrius. Pakeitus poskyrių tvarką, atnaujinkite numerius
+% api_santrauka.tex lentelėje „Priedo turinys“.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\IfFileExists{lithuanian.ldf}{\usepackage[lithuanian]{babel}}{\usepackage[provide=*,lithuanian]{babel}}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,literate=
+{ą}{{\k{a}}}1 {č}{{\v{c}}}1 {ę}{{\k{e}}}1 {ė}{{\.{e}}}1 {į}{{\k{i}}}1 {š}{{\v{s}}}1 {ų}{{\k{u}}}1 {ū}{{\={u}}}1 {ž}{{\v{z}}}1 {Ą}{{\k{A}}}1 {Č}{{\v{C}}}1 {Ę}{{\k{E}}}1 {Ė}{{\.{E}}}1 {Į}{{\k{I}}}1 {Š}{{\v{S}}}1 {Ų}{{\k{U}}}1 {Ū}{{\={U}}}1 {Ž}{{\v{Z}}}1
+}
+% babel lt: „1 lentelė“, „1 pav.“; lentelės pavadinimas virš lentelės, paveikslo – po paveikslu
+\captionsetup[table]{labelsep=period}
+\captionsetup[figure]{labelsep=space}
+% Priedo numeracija: A.1, A.1.1, A.1 lentelė, A.1 pav.
+\renewcommand{\thesection}{A.\arabic{section}}
+\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large \textbf{Vilniaus Universitetas}}\\[0.2cm]
+    {\small Matematikos ir informatikos fakultetas}\\[0.1cm]
+    {\small Informatikos katedra}\\[4cm]
+    {\huge \textbf{Sistemos projektas}}\\[0.4cm]
+    {\Large Priedas A. API ir komponentų sąsajos}\\[4cm]
+    \begin{raggedleft}
+    \begin{minipage}{0.55\textwidth}
+        \textbf{Atliko:}\\
+        Tomas Baublys\\[0.8cm]
+    \end{minipage}
+    \end{raggedleft}
+    \vfill
+    Vilnius \\ \the\year
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\begingroup\setlength{\emergencystretch}{3em}
+\input{Sistemos Projektas/API/api_and_component_interfaces}
+\par\endgroup
+
+\end{document}
