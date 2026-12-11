@@ -25,10 +25,10 @@ visų ekranų laukai, taisyklės ir būsenos sutraukti į lenteles.
     \textit{lauką}.“; ribos -- „Įveskite nuo \textit{a} iki \textit{b}.“;
     ilgis -- „Tekstas per ilgas: daugiausia \textit{N} simbolių.“; data --
     „Data negali būti praeityje / ateityje.“
-  \item Serveris visas taisykles tikrina iš naujo. Serverio klaidai rodomas jos
-    lietuviškas pranešimas iš API klaidų katalogo: lauko klaidos -- po laukais,
-    kitos -- raudona juosta virš formos arba dialogo lange; įvesti duomenys
-    išlieka. Sėkmė rodoma tik gavus serverio patvirtinimą.
+  \item Jei veiksmo atlikti nepavyko, naudotojas mato priežastį savo kalba:
+    prie lauko -- po juo, kitais atvejais -- raudona juosta virš formos arba
+    dialogo lange; įvesti duomenys išlieka. Pranešimas „Išsaugota“ ar „Vieta
+    rezervuota“ rodomas tik tada, kai veiksmas tikrai atliktas.
   \item Negrįžtami veiksmai (atšaukimas, šalinimas, deaktyvavimas, užbaigimas)
     visada patvirtinami dialogo lange, kuriame nurodoma, kas nutiks
     (pvz., kiek rezervacijų bus atšaukta).
@@ -100,7 +100,7 @@ E-01 Prisijungimas & El. paštas* (formatas); slaptažodis*. Po 5 nesėkmių iš
 E-02 Registracija & Vardas*, pavardė* (1--50 simbolių: raidės, tarpas, brūkšnelis); el. paštas* (formatas, unikalus); telefonas (+370 ir 8 skaitmenys); slaptažodis* (bent 8 simboliai, ne dažnas, NFR-03) ir jo pakartojimas* (sutampa); sutikimas su privatumo politika* (NFR-06). Registruojasi tik dalyvis. \\
 E-03 Slaptažodžio atkūrimas & El. paštas*; atsakymas visada tas pats, kad nebūtų atskleista, ar paskyra yra. Naujas slaptažodis* -- kaip E-02. Nuoroda galioja 1~val. ir tik kartą (NFR-04). \\
 E-04 Mano profilis & Vardas, pavardė, telefonas -- kaip E-02; el. paštas ir vaidmuo tik rodomi. Dalyviui: gimimo data (ne ateityje), plaukimo lygis (sąrašas), tikslai ir pastabos treneriui (iki 500 simbolių; mato tik dalyvis, jo treneris ir administratorius, NFR-09). Treneriui: aprašymas (iki 1000). Slaptažodžio keitimas: dabartinis*, naujas* (NFR-03), pakartojimas*. \\
-E-21 Užsiėmimo forma & Treneris* (tik administratoriui: treneriai ir „Virtualus treneris“); pavadinimas* (1--100); tipas* (grupinis ar individualus); vietų skaičius* (nuo 1 iki erdvės vietų; individualiam -- visada 1; keičiant -- ne mažiau nei aktyvių rezervacijų); data* ir pradžia* (ateityje, 15~min žingsniu); trukmė* (15--180~min); erdvė*; programa* (neužarchyvuota); vaizdo ir garso nustatymai (numatytieji -- iš erdvės). Serveris tikrina, kad nesikirstų trenerio ir erdvės užsiėmimai. \\
+E-21 Užsiėmimo forma & Treneris* (tik administratoriui: treneriai ir „Virtualus treneris“); pavadinimas* (1--100); tipas* (grupinis ar individualus); vietų skaičius* (nuo 1 iki erdvės vietų; individualiam -- visada 1; keičiant -- ne mažiau nei aktyvių rezervacijų); data* ir pradžia* (ateityje, 15~min žingsniu); trukmė* (15--180~min); erdvė*; programa* (neužarchyvuota); vaizdo ir garso nustatymai (numatytieji -- iš erdvės). Sistema tikrina, kad nesikirstų trenerio ir erdvės užsiėmimai. \\
 E-23 Priskirti dalyvį & Dalyvio el. paštas* (formatas). \\
 E-24 Ataskaitos & Nuo*, iki* (nuo ne vėliau už iki, ne ilgiau nei 12~mėn.); erdvė; treneris (tik administratoriui). \\
 E-31 Valdymo pultas & Etapo laikas $\pm$1~min (likęs laikas ne mažiau kaip 1~s); garsumas 0--100~\%. \\
@@ -158,11 +158,10 @@ E-49 Sutrikimai & „Sutrikimų nebuvo.“ & Sutrikimo uždaryti nereikia: atkū
 \subsection{Sudėtingi atvejai}\label{sec:ns-tr-sudetingi}
 
 \paragraph{Paskutinė vieta.} Kai du dalyviai vienu metu rezervuoja paskutinę
-vietą, serveris vietų patikrą ir rezervacijos įrašymą atlieka vienu nedalomu
-veiksmu (NFR-25). Pirmas dalyvis mato „Vieta rezervuota.“, antras -- „Laisvų
-vietų nebėra. Paskutinę vietą ką tik užėmė kitas dalyvis.“ ir neaktyvų mygtuką
-(\ref{fig:ns-tr-dalyvis}~pav.). Sąsaja sėkmę rodo tik gavusi serverio atsakymą,
-todėl klaidingo patvirtinimo niekas negauna.
+vietą, vietą gauna tik vienas iš jų (NFR-25). Pirmas dalyvis mato „Vieta
+rezervuota.“, antras -- „Laisvų vietų nebėra. Paskutinę vietą ką tik užėmė
+kitas dalyvis.“ ir neaktyvų mygtuką (\ref{fig:ns-tr-dalyvis}~pav.). Klaidingo
+patvirtinimo niekas negauna.
 
 \begingroup\small
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}
@@ -220,49 +219,3 @@ L-05 Programa & Išsaugojus asmeninę programą E-38 & Treneris, programa, nuoro
 \bottomrule
 \end{longtable}
 \endgroup
-
-% =====================================================================
-\section{Veiksmai pagal vaidmenis}\label{sec:ns-vaidmenys}
-
-„+“ -- gali; „sav.“ -- tik savo įrašus (treneriui -- savo vedamus ir
-virtualaus trenerio užsiėmimus); „skait.“ -- tik peržiūra; „--“ -- negali.
-Teises visada tikrina ir serveris (FR-06, NFR-24).
-
-\begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
-\caption{Veiksmai pagal vaidmenis}\label{tab:ns-vaidmenys}\\
-\toprule
-\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Administr.} & \textbf{Ekranas} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Administr.} & \textbf{Ekranas} \\
-\midrule
-\endhead
-Registruotis; atsisiųsti savo duomenis, prašyti ištrinti & + & -- & -- & E-02, E-04 \\
-Prisijungti, keisti savo profilį & + & + & + & E-01--E-04 \\
-Tvarkyti paskyras ir vaidmenis & -- & -- & + & E-41, E-42 \\
-Tvarkyti erdves, įrangą, medžiagą, pratimus & -- & -- & + & E-43--E-48 \\
-Kurti ir keisti užsiėmimų programas & -- & + & -- & E-32--E-35 \\
-Peržiūrėti tvarkaraštį & + & + & + & E-10, E-20 \\
-Planuoti, keisti, atšaukti užsiėmimą & -- & sav.\textsuperscript{c} & + & E-21, E-22 \\
-Planuoti virtualaus trenerio užsiėmimą & -- & -- & + & E-21 \\
-Pradėti ir valdyti užsiėmimą & -- & sav.\textsuperscript{a} & skait. & E-30, E-31 \\
-Rezervuoti ir atšaukti savo rezervaciją & + & -- & -- & E-11, E-12 \\
-Priskirti ir pašalinti dalyvį & -- & sav. & + & E-23 \\
-Žymėti lankomumą & -- & sav. & -- & E-23 \\
-Peržiūrėti savo lankomumą ir asmeninę programą & + & -- & -- & E-13--E-15 \\
-Įvertinimai ir asmeninės programos & -- & sav.\textsuperscript{c} & -- & E-36--E-38 \\
-Istorija, lankomumo ataskaita & -- & sav. & + & E-24 \\
-Erdvių užimtumo ataskaita & -- & sav.\textsuperscript{b} & + & E-24 \\
-Sutrikimai ir vykdymo žurnalas & -- & -- & + & E-40, E-49 \\
-\bottomrule
-\end{longtable}
-\endgroup
-
-\noindent{\small\textsuperscript{a} Virtualaus trenerio užsiėmimą -- bet kuris treneris.
-\textsuperscript{b} Tik savo vestų ar valdytų užsiėmimų duomenys (FR-78, API sprendimas N-3).
-\textsuperscript{c} Tik paties vedami užsiėmimai ir jų dalyviai, be virtualaus trenerio užsiėmimų.\par}
-
-% =====================================================================
-\input{Sistemos Projektas/Naudotojo sąsaja/api_rysiai}

@@ -1,0 +1,76 @@
+% Naudotojo sąsajos TECHNINIS PRIEDAS: prieigos teisės, tikrinimas serveryje ir ryšys su API.
+% Iškelta iš skyriaus „Naudotojo sąsaja“ pagal dėstytojo pastabas (skyriuje paliekama tai,
+% ką naudotojas mato ir gali atlikti). Vieta dokumente derinama su architektūros autoriumi.
+% Įterpiama, pvz.: \chapter{Naudotojo sąsajos techninė dalis}
+%                  \input{Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_techninis}
+
+\label{sec:ns-technine}
+Šiame priede pateikiama tai, kas naudotojui nematoma, bet būtina sąsajai
+įgyvendinti: vaidmenų teisės, kurios taisyklės tikrinamos kliente ir kurios
+serveryje, ir kurias API operacijas kviečia kiekvienas ekranas. Ekranai,
+jų turinys ir pranešimai aprašyti skyriuje „Naudotojo sąsaja“ (\ref{sec:ns}).
+
+% =====================================================================
+\section{Prieigos teisės sąsajoje}\label{sec:ns-teises}
+
+„+“ -- gali; „sav.“ -- tik savo įrašus (treneriui -- savo vedamus ir
+virtualaus trenerio užsiėmimus); „skait.“ -- tik peržiūra; „--“ -- negali.
+Sąsaja rodo tik tuos meniu punktus ir mygtukus, kurie leidžiami naudotojo
+vaidmeniui, tačiau tai nėra apsauga: kiekvienos operacijos teises tikrina
+serveris (FR-06, NFR-24), o be teisės atidarytas adresas rodo „Puslapis
+nerastas arba neturite teisės jo matyti.“
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\caption{Veiksmai pagal vaidmenis}\label{tab:ns-vaidmenys}\\
+\toprule
+\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Administr.} & \textbf{Ekranas} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Veiksmas} & \textbf{Dalyvis} & \textbf{Treneris} & \textbf{Administr.} & \textbf{Ekranas} \\
+\midrule
+\endhead
+Registruotis; atsisiųsti savo duomenis, prašyti ištrinti & + & -- & -- & E-02, E-04 \\
+Prisijungti, keisti savo profilį & + & + & + & E-01--E-04 \\
+Tvarkyti paskyras ir vaidmenis & -- & -- & + & E-41, E-42 \\
+Tvarkyti erdves, įrangą, medžiagą, pratimus & -- & -- & + & E-43--E-48 \\
+Kurti ir keisti užsiėmimų programas & -- & + & -- & E-32--E-35 \\
+Peržiūrėti tvarkaraštį & + & + & + & E-10, E-20 \\
+Planuoti, keisti, atšaukti užsiėmimą & -- & sav.\textsuperscript{c} & + & E-21, E-22 \\
+Planuoti virtualaus trenerio užsiėmimą & -- & -- & + & E-21 \\
+Pradėti ir valdyti užsiėmimą & -- & sav.\textsuperscript{a} & skait. & E-30, E-31 \\
+Rezervuoti ir atšaukti savo rezervaciją & + & -- & -- & E-11, E-12 \\
+Priskirti ir pašalinti dalyvį & -- & sav. & + & E-23 \\
+Žymėti lankomumą & -- & sav. & -- & E-23 \\
+Peržiūrėti savo lankomumą ir asmeninę programą & + & -- & -- & E-13--E-15 \\
+Įvertinimai ir asmeninės programos & -- & sav.\textsuperscript{c} & -- & E-36--E-38 \\
+Istorija, lankomumo ataskaita & -- & sav. & + & E-24 \\
+Erdvių užimtumo ataskaita & -- & sav.\textsuperscript{b} & + & E-24 \\
+Sutrikimai ir vykdymo žurnalas & -- & -- & + & E-40, E-49 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\noindent{\small\textsuperscript{a} Virtualaus trenerio užsiėmimą -- bet kuris treneris.
+\textsuperscript{b} Tik savo vestų ar valdytų užsiėmimų duomenys (FR-78, API sprendimas N-3).
+\textsuperscript{c} Tik paties vedami užsiėmimai ir jų dalyviai, be virtualaus trenerio užsiėmimų.\par}
+
+% =====================================================================
+\section{Tikrinimas kliente ir serveryje}\label{sec:ns-tikrinimas}
+
+\begin{itemize}
+  \item Sąsaja laukus tikrina iškart (palikus lauką ir siunčiant formą) pagal
+    \ref{tab:ns-tr-laukai}~lentelę, kad naudotojas klaidą pamatytų nelaukdamas.
+    Serveris visas taisykles tikrina iš naujo, todėl kliento patikra yra tik
+    patogumas, o ne apsauga.
+  \item Serverio klaidai rodomas jos lietuviškas pranešimas iš API klaidų
+    katalogo (\ref{api:klaidos}~poskyris); techniniai klaidų kodai naudotojui
+    nerodomi. Sėkmė rodoma tik gavus serverio patvirtinimą.
+  \item Paskutinės vietos rezervacija: vietų patikrą ir rezervacijos įrašymą
+    serveris atlieka vienoje transakcijoje (NFR-25), todėl vienu metu
+    rezervuojant vietą gauna tik vienas dalyvis.
+\end{itemize}
+
+% =====================================================================
+\input{Sistemos Projektas/Naudotojo sąsaja/api_rysiai}

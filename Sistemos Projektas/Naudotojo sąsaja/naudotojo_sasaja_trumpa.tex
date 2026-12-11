@@ -22,13 +22,50 @@
 
 \label{sec:ns}% skyriaus pavadinimas -- main.tex: \chapter{Naudotojo sąsaja}
 
-Šiame skyriuje aprašoma sistemos naudotojo sąsaja: kokie ekranai yra, kas jais
-naudojasi, kaip tarp jų pereinama ir kuriuos panaudojimo atvejus (PA-01--PA-18)
-bei funkcinius reikalavimus (FR-01--FR-78) kiekvienas ekranas įgyvendina.
-Identifikatoriai ir terminai paimti iš Reikalavimų specifikacijos ir Analizės
-modelio. Sąsaja yra adaptyvi žiniatinklio sąsaja (NFR-30): ji veikia nuo 360~px
-pločio ekrano, tačiau kiekvienam ekranui nurodomas pagrindinis įrenginys, kuriam
-jis projektuojamas. Visi tekstai pateikiami lietuvių kalba (NFR-50, NFR-54).
+Šiame skyriuje aprašoma, ką sistemoje mato ir gali atlikti kiekvienas
+naudotojas: kokie ekranai yra, kas juose rodoma, kaip tarp jų pereinama, kokius
+laukus reikia užpildyti ir kokius pranešimus naudotojas gauna. Kiekvienam
+ekranui nurodyta, kuriuos panaudojimo atvejus (PA-01--PA-18) ir funkcinius
+reikalavimus (FR-01--FR-78) jis įgyvendina. Sąsaja veikia naršyklėje telefone,
+planšetėje ir kompiuteryje (nuo 360~px pločio ekrano, NFR-30), visi tekstai --
+lietuvių kalba (NFR-50, NFR-54).
+
+Kaip sąsaja kreipiasi į serverį, kur tikrinamos prieigos teisės ir kurias API
+operacijas kviečia kiekvienas ekranas, šiame skyriuje neaprašoma: tai pateikta
+techniniame priede „Naudotojo sąsajos techninė dalis“.
+
+\section{Ką naudotojai mato ir gali atlikti}\label{sec:ns-naudotojai}
+
+\begin{description}
+  \item[Dalyvis] Naudojasi telefonu. Užsiregistruoja ir prisijungia, mato
+    užsiėmimų tvarkaraštį su laisvų vietų skaičiumi, rezervuoja vietą ir iki
+    užsiėmimo pradžios gali ją atšaukti. Mato savo rezervacijas, lankomumą,
+    trenerio sudarytas asmenines programas su pratimų vaizdo įrašais ir namų
+    užduotis. Gauna el. laiškus: priminimą, žinią apie užsiėmimo pakeitimą ar
+    atšaukimą ir apie naują programą. Profilyje tvarko savo duomenis, gali juos
+    atsisiųsti arba paprašyti ištrinti paskyrą (E-01--E-04, E-10--E-15).
+  \item[Treneris] Dirba kompiuteriu, prie baseino -- telefonu, užsiėmimą valdo
+    planšete. Mato savo ir virtualaus trenerio užsiėmimų tvarkaraštį, planuoja,
+    keičia ir atšaukia savo užsiėmimus, kuria užsiėmimų programas iš etapų ir
+    pratimų. Pradeda užsiėmimą ir valdymo pulte stabdo, tęsia, praleidžia
+    etapus, keičia jų trukmę ir garsumą. Mato užsiėmimo dalyvius, priskiria
+    juos ir žymi lankomumą. Savo dalyviams įrašo įvertinimus ir sudaro
+    asmenines programas. Mato savo užsiėmimų istoriją ir ataskaitas
+    (E-20--E-24, E-30--E-38).
+  \item[Administratorius] Dirba kompiuteriu. Tvarko naudotojų paskyras, sporto
+    erdves, įrangą, mokomąją medžiagą ir pratimų katalogą; planuoja visų
+    trenerių ir virtualaus trenerio užsiėmimus. Pradžios ekrane mato šiandienos
+    užsiėmimus, o nutrūkus grotuvo ryšiui -- įspėjimo juostą bet kuriame ekrane;
+    vykstantį užsiėmimą gali stebėti, bet nevaldo. Mato visas ataskaitas ir
+    sutrikimų žurnalą (E-20--E-24, E-40--E-49, K-01).
+  \item[Dalyviai sporto erdvėje] Televizoriaus ar baseino ekrane mato laukimo
+    ekraną prieš užsiėmimą, vykdomo etapo vaizdą, instrukciją ir didelį
+    laikmatį, pauzę, pertrauką nutrūkus ryšiui ir pabaigą (E-50--E-54).
+\end{description}
+
+Ko naudotojas daryti negali, to sąsaja jam ir nerodo: meniu punktai ir mygtukai
+priklauso nuo vaidmens (\ref{tab:ns-meniu}~lentelė), o neleidžiamas veiksmas
+rodomas neaktyvus su priežastimi (pvz., „Pradėti bus galima nuo 9:45.“).
 
 \section{Ekranų žemėlapis}\label{sec:ns-zemelapis}
 
@@ -417,7 +454,7 @@ projektuojama taip:
   \item \textbf{Trenerio ataskaitos.} Treneris mato tik savo vestų ar valdytų
     užsiėmimų istoriją, lankomumo ir užimtumo ataskaitas; administratorius mato
     visų užsiėmimų ir erdvių ataskaitas. Taip tenkinamas FR-78 ir neatskleidžiami
-    kitų trenerių duomenys (API sprendimas N-3).
+    kitų trenerių duomenys.
   \item \textbf{Grotuvo ekranas.} Tai, ką rodo televizorius ar baseino ekranas
     (E-50--E-54), yra naudotojo sąsajos dalis. Grotuvo ryšys su kitais
     komponentais aprašomas architektūros skyriuje.
@@ -430,8 +467,7 @@ projektuojama taip:
     kompiuterį, valdymo pultas skirtas planšetei. Treneris dirba kompiuteriu, o
     telefone turi ekranus E-20, E-22, E-23 ir E-30 (\ref{tab:ns-grupes}~lentelė).
   \item \textbf{Priminimo laikas.} Priminimas (L-02) siunčiamas vieną kartą,
-    dieną prieš užsiėmimą, 9:00 Lietuvos laiku (NFR-23, FR-61). Vienas priminimas
-    atitinka PA-18 ir duomenų modelį (viena žyma „priminimas išsiųstas“).
+    dieną prieš užsiėmimą, 9:00 Lietuvos laiku (NFR-23, FR-61, PA-18).
 \end{itemize}
 
 % =====================================================================
