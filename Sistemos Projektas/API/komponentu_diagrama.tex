@@ -1,4 +1,5 @@
 % Komponentų diagrama su API sąsajomis (Tomas Baublys).
+% Įterpiama ir į pagrindinį dokumentą (api_santrauka.tex), ir į priedą (api_and_component_interfaces.tex).
 % Teikiama sąsaja -- „lizdas“ (apskritimas), reikalaujama -- „kištukas“ (pusapskritimis).
 % Prie kiekvieno serverio modulio nurodyti jo sąsajos maršrutų (endpointų) prefiksai;
 % visas operacijų sąrašas pagal sąsajas -- lentelėje „Sąsajos ir operacijos“.
@@ -158,8 +159,17 @@
 \begin{tikzpicture}[baseline=-0.5ex]
   \draw[semithick, dashed, -{Stealth[length=2mm]}] (0,0) -- (0.7,0);
 \end{tikzpicture}~priklausomybė\par}
+% Tas pats paveikslas įterpiamas ir į pagrindinį dokumentą (api_santrauka.tex), ir į priedą.
+% Pagrindiniame dokumente lentelės A.4 nėra, todėl nuoroda į ją rašoma tekstu.
+\ifdefined\apiPriedoPoskyris
+\caption{Komponentų diagrama su API sąsajomis. Prie kiekvieno modulio nurodyti jo
+teikiamos sąsajos maršrutai (be \code{/api/v1} prefikso); visos 94 operacijos
+pagal sąsajas -- priedo A.4 lentelėje}
+\label{api-fig:komponentai-santrauka}
+\else
 \caption{Komponentų diagrama su API sąsajomis. Prie kiekvieno modulio nurodyti jo
 teikiamos sąsajos maršrutai (be \code{/api/v1} prefikso); visos 94 operacijos
 pagal sąsajas -- lentelėje \ref{api-tab:sasajos-operacijos}}
 \label{api-fig:komponentai}
+\fi
 \end{figure}
