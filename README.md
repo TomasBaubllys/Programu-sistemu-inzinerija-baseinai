@@ -13,6 +13,11 @@ Kiekvienas dokumentas turi vieną pagrindinį `.tex` failą. Kompiliuojamas tik 
 | 3 | Projekto planas | 1 | `project-plan/src/main.tex` |
 | 4 | Reikalavimų specifikacija | 2 | `Reikalavimų specifikacija/src/main.tex` |
 | 5 | Analizės modelis | 2 | `analizes_modelis.tex` |
+| 6 | Sistemos projektas | 4 | `Sistemos Projektas/main.tex` |
+| A | API ir komponentų sąsajos | 4 | `Sistemos Projektas/API/api_priedas.tex` |
+| B | Duomenų bazės techninė dalis | 4 | `Sistemos Projektas/Duomenų bazė/duomenu_baze_priedas.tex` |
+| C | Naudotojo sąsajos techninė dalis | 4 | `Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_techninis_perziura.tex` |
+| D | Sistemos elgsenos detalės | 4 | `Sistemos Projektas/SystemBehaviour/elgsena_priedas.tex` |
 
 - **Projekto planas** pats įterpia visus `project-plan/src/` skyrius, WBS paveikslą `wbs.drawio.png` ir A priedą (funkcinių taškų skaičiavimą). `wbs.tex` yra tas pats WBS skyrius atskirame dokumente, plane jo nereikia.
 - **Analizės modelis** įterpia dalis iš `Struktūrinė analizė/`, `OOA analizė/` ir `Atsekamumas/`. Kiekvienos dalies kelias nurodytas `analizes_modelis.tex` eilutėse `\dalis{...}`. Kol dalies failo nėra, jos vietoje rodomas tuščias poskyris su atsakingo žmogaus vardu, todėl nebaigtas dokumentas irgi kompiliuojasi.
@@ -71,6 +76,8 @@ ER diagramą imkite iš `Struktūrinė analizė/ER diagrama/`. `project-plan/src
 - `Pradinis užsakovo poreikių dokumentas.docx` – pradinis užsakovo dokumentas. Jo punktai F1–F19 ir išplėtimai X1–X15 susieti su mūsų poreikių aprašu Projekto plano atsekamumo skyriuje.
 - `Sistemos Projektas/API/api_priedas.tex` – Sistemos projekto priedas A „API ir komponentų sąsajos“ (komponentų diagrama su sąsajomis, visos operacijos, DTO, klaidos). Kompiliuojamas atskirai iš saugyklos šaknies; pagrindiniame dokumente lieka tik santrauka (`API/api_santrauka.tex`).
 - `Sistemos Projektas/Duomenų bazė/duomenu_baze_priedas.tex` – Sistemos projekto priedas B „Duomenų bazės techninė dalis“ (visi stulpeliai, indeksai, klaidų atitiktis ir SQL tekstas). Kompiliuojamas atskirai iš saugyklos šaknies. Pagrindiniame dokumente lieka skyrius `Duomenų bazė/duomenu_baze.tex`. SQL tekstas yra failuose `schema.sql` ir `transakcijos.sql` tame pačiame aplanke.
+- `Sistemos Projektas/Naudotojo sąsaja/naudotojo_sasaja_techninis_perziura.tex` – Sistemos projekto priedas C „Naudotojo sąsajos techninė dalis“. Kompiliuojamas atskirai iš saugyklos šaknies.
 - `Sistemos Projektas/SystemBehaviour/elgsena_priedas.tex` – Sistemos projekto priedas D „Sistemos elgsenos detalės“ (visos verslo taisyklės VT-01–VT-81 ir visos būsenų perėjimų lentelės). Kompiliuojamas atskirai iš saugyklos šaknies. Pagrindiniame dokumente lieka santraukos (`verslo_taisykles_santrauka.tex`, `busenu_perejimai_santrauka.tex`) ir sekų diagramos.
+- Sistemos projekto iteracinių pakeitimų žurnalas pateiktas faile Sistemos Projektas/iteraciniai_pakeitimai.md.
 - `SE-Teamwork_assignments_DUK-1.tex` – laboratorinių darbų užduotys ir DUK.
 - `OOA analizė/Panaudojimo atvejų analizė/tadas_2_2_perziura.tex` – atskira 2.2 poskyrio peržiūra (XeLaTeX, kompiliuojama iš to katalogo). Bendram dokumentui jos nereikia.

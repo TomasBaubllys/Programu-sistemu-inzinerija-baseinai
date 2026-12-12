@@ -16,20 +16,25 @@ P0--P7 ir S1--S4 identifikatoriai. Objektiniu projektavimu (OOD) analizės
 objektams priskiriamos įgyvendinimo atsakomybės, o sąsajų ir saugojimo
 modeliai detalizuojami atitinkamuose projekto skyriuose.
 
-\begin{description}
-  \item[Loginis vaizdas] Duomenų modelis, verslo taisyklės ir būsenos.
-  \item[Kūrimo vaizdas] Programiniai komponentai, sluoksniai ir modulių
-    priklausomybės (skyriai \ref{arch:sluoksniai} ir \ref{arch:komponentai}).
-  \item[Procesų vaizdas] Komandų, būsenų ir duomenų seka vykdymo metu,
-    aprašyta sistemos elgsenos ir API skyriuose.
-  \item[Fizinis vaizdas] Diegimo mazgai, tinklo ribos ir vietinė įranga
-    (skyrius \ref{arch:diegimas}).
-  \item[Panaudojimo atvejai (+1)] Ankstesni PA susieja vaizdus su
-    ekranais, sąsajomis, duomenimis ir priėmimo patikromis.
-\end{description}
+4+1 modelis naudojamas projekto turiniui susieti. Lentelėje nurodyta, kur
+aprašomas kiekvienas architektūros vaizdas.
 
-4+1 vaizdai naudojami kaip dokumento struktūra. Sudėtingų scenarijų
-sekose atskiriamos sąsajos, valdymo ir domeno atsakomybės pagal ICONIX
-principą. Baigtumas vertinamas praktiškai: programuotojas, remdamasis
-projekto skyriais, gali suplanuoti įgyvendinimą ir nustatyti laukiamą
-rezultatą sėkmės bei klaidų atvejais.
+\begin{longtable}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
+\toprule
+\textbf{Vaizdas} & \textbf{Turinys ir vieta dokumente}\\
+\midrule
+Loginis & Duomenų modelis (sk. \ref{proj:db}), verslo taisyklės ir būsenų
+perėjimai (sk. \ref{proj:elgsena}, priedas D).\\
+Kūrimo & Serverio sluoksniai (posk. \ref{arch:sluoksniai}), komponentai
+(sk. \ref{arch:komponentai}) ir jų sąsajos (sk. \ref{proj:api}, priedas A).\\
+Procesų & Vykdymo sekos (posk. \ref{sec:sekos}) ir fono darbai (priedas A).\\
+Fizinis & Diegimo mazgai, tinklo ribos ir vietinė įranga (posk. \ref{arch:diegimas}).\\
+Panaudojimo atvejai (+1) & Naudotojo srautai (sk. \ref{sec:ns}), scenarijų
+sekos (posk. \ref{sec:sekos}) ir atsekamumo matrica (sk. \ref{proj:atsekamumas}).\\
+\bottomrule
+\end{longtable}
+
+Sudėtingų scenarijų sekose atskiriamos sąsajos, valdymo ir domeno
+atsakomybės pagal ICONIX principą. Baigtumas vertinamas praktiškai:
+programuotojas, remdamasis projekto skyriais, gali suplanuoti įgyvendinimą
+ir nustatyti laukiamą rezultatą sėkmės bei klaidų atvejais.

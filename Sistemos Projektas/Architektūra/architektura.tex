@@ -42,6 +42,27 @@ Vidaus moduliai turi aiškias atsakomybes ir bendrą reliacinę DB.
 Taip rezervavimą, užsiėmimo atšaukimą ir jų susijusius pakeitimus
 galima vykdyti vienoje transakcijoje.
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  sluoksnis/.style={draw, rounded corners=2pt, align=center, text width=8cm,
+    minimum height=0.85cm, inner sep=4pt, font=\small},
+  kryptis/.style={-{Stealth[length=2mm]}, semithick}
+]
+\node[sluoksnis] (ui) at (0,0) {\textbf{Pateikimas}\\„React“ žiniatinklio klientas};
+\node[sluoksnis] (transportas) at (0,-1.65) {\textbf{Transportas}\\„NestJS“ REST valdikliai ir WebSocket vartai};
+\node[sluoksnis] (logika) at (0,-3.15) {\textbf{Verslo logika}\\Taikomosios paslaugos ir domeno taisyklės};
+\node[sluoksnis] (prieiga) at (0,-4.65) {\textbf{Duomenų prieiga ir infrastruktūra}\\Saugyklų realizacijos ir išoriniai adapteriai};
+\node[sluoksnis] (saugyklos) at (0,-6.15) {\textbf{Saugyklos ir paslaugos}\\„PostgreSQL“, „Redis“, medijos saugykla, el.~paštas};
+\draw[kryptis] (ui) -- node[right, font=\scriptsize] {REST / WebSocket} (transportas);
+\draw[kryptis] (transportas) -- (logika);
+\draw[kryptis] (logika) -- (prieiga);
+\draw[kryptis] (prieiga) -- (saugyklos);
+\end{tikzpicture}
+\caption{Sistemos sluoksniai ir kreipinių kryptys}
+\label{fig:arch-sluoksniai}
+\end{figure}
+
 \begin{longtable}{@{}p{0.25\linewidth}p{0.68\linewidth}@{}}
 \toprule
 \textbf{Sluoksnis} & \textbf{Atsakomybė} \\
@@ -104,7 +125,7 @@ el.~pašto tiekėjo. Raktai bei slaptažodžiai pateikiami per diegimo
 paslapčių saugyklą. Atskira nedidelė „PostgreSQL“ duomenų bazė
 \texttt{privatumo\_registras} saugo įvykdytų duomenų ištrynimų registrą.
 Ji turi atskirą prieigą ir neatkuriama kartu su pagrindine DB
-(\ref{db:atkurimas}). \\
+(žr. priedo B poskyrį „Ištrynimo pakartojimas atkūrus kopiją“). \\
 Baseinas ir salė & Po vieną registruotą „Android“ grotuvą su vietine
 failų saugykla. Išeinantis HTTPS/WSS ryšys per laidinį tinklą arba
 „Wi-Fi“. Grotuvas su ekranu jungiamas per HDMI, su garso įranga --
