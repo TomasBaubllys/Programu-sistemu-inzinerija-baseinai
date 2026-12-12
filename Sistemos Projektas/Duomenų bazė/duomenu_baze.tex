@@ -10,10 +10,23 @@ P0.1--P4.1. Kitos penkios lentelės saugo prisijungimo sesijas, žetonus,
 administratoriaus veiksmų žurnalą ir laiškų eilę. Jų reikia programinei
 sąsajai (\ref{api:derinimas}).
 
-Visa schema pateikta faile \code{schema.sql} (\ref{db:sql} poskyris). Šį
-failą paleidome „PostgreSQL~16“ serveryje. Juo patikrinome apribojimus,
-duomenų ištrynimą ir lygiagretų paskutinės vietos rezervavimą
-(\ref{db:patikra} poskyris).
+Skyriuje aprašyti duomenų bazės sprendimai ir jų priežastys. SQL tekstas
+ir išsamios lentelės pateikti atskiruose techniniuose failuose. Jie yra
+aplanke \code{Sistemos Projektas/\allowbreak Duomenų bazė}.
+\begin{itemize}
+\item Failas \code{schema.sql} sukuria visą duomenų bazę. Jame yra
+  lentelės, apribojimai, indeksai ir naudotojo ištrynimo procedūra.
+\item Failas \code{transakcijos.sql} pateikia pagrindinių transakcijų
+  T-1--T-10 SQL tekstą. Jame taip pat yra saugojimo darbo J-6 ir ištrynimo
+  pakartojimo atkūrus kopiją SQL.
+\item Atskirame dokumente \textbf{„Priedas B. Duomenų bazės techninė
+  dalis“} yra visų stulpelių sąrašas, indeksų paskirtis ir duomenų bazės
+  klaidų atitiktis API klaidoms. Jame taip pat išspausdinti abu SQL
+  failai. Priedas kompiliuojamas iš failo \code{duomenu\_baze\_priedas.tex}.
+\end{itemize}
+Abu SQL failus paleidome „PostgreSQL~16“ serveryje. Jais patikrinome
+apribojimus, transakcijas, duomenų ištrynimą ir lygiagretų paskutinės
+vietos rezervavimą (\ref{db:patikra} poskyris).
 
 \section{Pagrindiniai sprendimai}\label{db:sprendimai}
 \begin{itemize}
@@ -79,302 +92,29 @@ ir ER modelyje. Lankomumas „nepažymėta“ reiškia, kad rezervacija neturi
 lankomumo įrašo.
 
 \section{Fizinė schema}\label{db:schema}
-Lentelėje \ref{db-tab:zodynas} pateiktos visos lentelės, sugrupuotos pagal
-funkcinių taškų įrašų tipus. Kiekvienos lentelės aprašas prasideda eilute
-su jos pavadinimu, ER esybe ir svarbiausiais apribojimais. Po ja išvardyti
-visi lentelės stulpeliai su tipu, privalomumu ir raktu.
-
-Stulpelyje „Raktas“ nurodyta, ar stulpelis yra pirminis raktas, ar jo
-reikšmė unikali, ir į kurią lentelę jis nurodo. Žodžiai „ištrinama kartu“
-reiškia, kad ištrynus susijusią eilutę ištrinama ir ši
-(\code{ON DELETE CASCADE}). Žodis „išvaloma“ reiškia, kad nuoroda tampa
-tuščia (\code{ON DELETE SET NULL}). Kitais atvejais susijusios eilutės
-ištrinti negalima, kol į ją yra nuorodų. Tikslūs apribojimų apibrėžimai
-yra faile \code{schema.sql}.
+Lentelėje \ref{db-tab:lenteles} pateiktos visos lentelės, sugrupuotos pagal
+funkcinių taškų įrašų tipus. Lentelių pavadinimai sutampa su ER esybių
+pavadinimais, todėl atitiktis matoma iš pavadinimo. Visi stulpeliai su
+tipais, privalomumu ir raktais pateikti priedo B.1 lentelėje. Tikslūs
+apribojimų apibrėžimai yra faile \code{schema.sql}.
 
 \begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash\leftskip=1em}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
-\caption{Duomenų bazės lentelės ir stulpeliai}\label{db-tab:zodynas}\\
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\caption{Duomenų bazės lentelės}\label{db-tab:lenteles}\\
 \toprule
-\multicolumn{1}{@{}l}{\textbf{Stulpelis}} & \textbf{Tipas} & \textbf{Privalomas} & \textbf{Raktas}\\\midrule
+\textbf{Įrašų tipas} & \textbf{Lentelės}\\\midrule
 \endfirsthead
 \toprule
-\multicolumn{1}{@{}l}{\textbf{Stulpelis}} & \textbf{Tipas} & \textbf{Privalomas} & \textbf{Raktas}\\\midrule
+\textbf{Įrašų tipas} & \textbf{Lentelės}\\\midrule
 \endhead
+P0.1 Naudotojo paskyra ir prieiga & \code{naudotojas}, \code{dalyvio\_profilis}, \code{trenerio\_profilis}, \code{prisijungimo\_sesija}, \code{atnaujinimo\_zetonas}, \code{slaptazodzio\_atkurimas}, \code{administratoriaus\_zurnalas}\\
+P0.2 Sporto erdvė ir P0.3 Įranga & \code{sporto\_erdve}, \code{erdves\_profilis}, \code{irenginys}, \code{vaizdo\_irenginio\_nustatymai}, \code{garso\_irenginio\_nustatymai}\\
+P1 Turinys ir programos & \code{mokomoji\_medziaga}, \code{pratimas}, \code{uzsiemimo\_programa}, \code{programos\_versija}, \code{programos\_etapas}, \code{etapo\_pratimas}\\
+P2 Užsiėmimai ir vykdymas & \code{uzsiemimas}, \code{uzsiemimo\_nustatymai}, \code{vykdymo\_zurnalas}\\
+P3 Rezervacijos ir lankomumas & \code{rezervacija}, \code{lankomumo\_irasas}\\
+P4 Asmeninės programos & \code{ivertinimas}, \code{asmenine\_programa}, \code{programos\_pratimas}, \code{pasiruosimo\_rekomendacija}, \code{namu\_uzduotis}\\
+Pranešimai & \code{laisku\_eile}\\
 \bottomrule
-\endlastfoot
-\multicolumn{4}{@{}l}{\textbf{P0.1 Naudotojo paskyra ir prieiga}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{naudotojas}}. ER esybė „Naudotojo paskyra“. Unikalus \code{el\_pastas}, saugomas mažosiomis raidėmis. Sąrašai \code{vaidmuo} ir \code{busena}. \code{deaktyvuota} užpildyta tada ir tik tada, kai paskyra neaktyvi.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{el\_pastas} & varchar(254) & taip & Unikalus\\
-\code{slaptazodzio\_hash} & varchar(255) & taip & \\
-\code{vaidmuo} & varchar(20) & taip & \\
-\code{busena} & varchar(10) & taip & \\
-\code{sukurta} & timestamptz & taip & \\
-\code{deaktyvuota} & timestamptz & ne & \\
-\code{nesekmingi\_bandymai} & smallint & taip & \\
-\code{uzrakinta\_iki} & timestamptz & ne & \\
-\code{istrynimo\_prasymas} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{dalyvio\_profilis}}. ER esybė „Dalyvio profilis“. Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra. Telefono formato patikra.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu; unikalus\\
-\code{vardas} & varchar(100) & taip & \\
-\code{pavarde} & varchar(100) & taip & \\
-\code{telefonas} & varchar(20) & ne & \\
-\code{gimimo\_data} & date & ne & \\
-\code{plaukimo\_lygis} & varchar(100) & ne & \\
-\code{tikslai} & varchar(2000) & ne & \\
-\code{pastabos\_treneriui} & varchar(2000) & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{trenerio\_profilis}}. ER esybė „Trenerio profilis“. Išorinis raktas į paskyrą, unikalus, šalinamas kartu su paskyra.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu; unikalus\\*
-\code{vardas} & varchar(100) & taip & \\*
-\code{pavarde} & varchar(100) & taip & \\*
-\code{aprasymas} & varchar(2000) & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{prisijungimo\_sesija}}. Nauja lentelė (\ref{api:auth}). Pirminis raktas yra UUID, nes jis įrašomas į prieigos žetoną. Baigta sesija turi pabaigos priežastį.}\\*[2pt]
-\code{id} & uuid & taip & Pirminis raktas\\*
-\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\*
-\code{sukurta} & timestamptz & taip & \\*
-\code{baigta} & timestamptz & ne & \\*
-\code{priezastis} & varchar(30) & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{atnaujinimo\_zetonas}}. Nauja lentelė (\ref{api:auth}). Unikali 32 baitų žetono maiša. Šalinamas kartu su sesija.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{sesija\_id} & uuid & taip & Nuoroda į \code{prisijungimo\_sesija}; ištrinama kartu\\*
-\code{zetono\_maisa} & bytea & taip & Unikalus\\*
-\code{isduotas} & timestamptz & taip & \\*
-\code{panaudotas} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{slaptazodzio\_atkurimas}}. Nauja lentelė (NFR-04). Unikali 32 baitų žetono maiša. Galioja lygiai 1 valandą.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\*
-\code{zetono\_maisa} & bytea & taip & Unikalus\\*
-\code{sukurta} & timestamptz & taip & \\*
-\code{galioja\_iki} & timestamptz & taip & \\*
-\code{panaudota} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{administratoriaus\_zurnalas}}. Nauja lentelė (NFR-05). Nuorodos į paskyras tampa tuščios ištrynus paskyrą. Veiksmų sąrašas sutampa su API.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{ivyko} & timestamptz & taip & \\*
-\code{atliko\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\*
-\code{veiksmas} & varchar(30) & taip & \\*
-\code{paveiktas\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\*
-\code{detales} & jsonb & ne & \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{P0.2 Sporto erdvė ir P0.3 Įranga}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{sporto\_erdve}}. ER esybė „Sporto erdvė“. Unikalus pavadinimas. Vietų skaičius nuo 1 iki 500.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{pavadinimas} & varchar(100) & taip & Unikalus\\*
-\code{adresas} & varchar(200) & taip & \\*
-\code{vietu\_skaicius} & integer & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{erdves\_profilis}}. ER esybė „Erdvės vaizdo ir garso profilis“. Santykis su erdve vienas su vienu (unikalus \code{erdve\_id}). Raiškų sąrašai.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}; ištrinama kartu; unikalus\\*
-\code{vaizdo\_raiska} & varchar(10) & taip & \\*
-\code{garso\_raiska} & varchar(10) & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{irenginys}}. ER esybė „Įrenginys“. Erdvėje ne daugiau kaip vienas naudojamas grotuvas (dalinis unikalus indeksas). Rakto maiša yra tik grotuvo ir yra unikali.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}\\
-\code{tipas} & varchar(20) & taip & \\
-\code{pavadinimas} & varchar(100) & taip & \\
-\code{busena} & varchar(12) & taip & \\
-\code{programines\_irangos\_versija} & varchar(50) & ne & \\
-\code{ip\_adresas} & inet & ne & \\
-\code{rakto\_maisa} & bytea & ne & Unikalus\\
-\code{raktas\_isduotas} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{vaizdo\_irenginio\_nustatymai}}. ER esybė „Vaizdo įrenginio nustatymai“. Vienas įrašas įrenginiui. Ryškumas nuo 0 iki 100.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{irenginys\_id} & bigint & taip & Nuoroda į \code{irenginys}; ištrinama kartu; unikalus\\*
-\code{raiska} & varchar(10) & taip & \\*
-\code{ryskumas} & smallint & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{garso\_irenginio\_nustatymai}}. ER esybė „Garso įrenginio nustatymai“. Vienas įrašas įrenginiui. Garsumas nuo 0 iki 100, išėjimų sąrašas.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{irenginys\_id} & bigint & taip & Nuoroda į \code{irenginys}; ištrinama kartu; unikalus\\*
-\code{garsumas} & smallint & taip & \\*
-\code{isejimas} & varchar(10) & taip & \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{P1 Turinys ir programos}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{mokomoji\_medziaga}}. ER esybė „Mokomoji medžiaga“. Unikali failo nuoroda. MIME tipas atitinka medžiagos tipą. Vaizdas ne didesnis kaip 1920 x 1080, failas ne didesnis kaip 2 GiB.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{pavadinimas} & varchar(150) & taip & \\
-\code{tipas} & varchar(10) & taip & \\
-\code{failo\_nuoroda} & varchar(300) & taip & Unikalus\\
-\code{saltinis} & varchar(300) & taip & \\
-\code{mime\_tipas} & varchar(50) & taip & \\
-\code{trukme\_s} & integer & taip & \\
-\code{plotis} & integer & ne & \\
-\code{aukstis} & integer & ne & \\
-\code{dydis\_baitais} & bigint & taip & \\
-\code{sha256} & bytea & taip & \\
-\code{sukurta} & timestamptz & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{pratimas}}. ER esybė „Pratimas“. Privaloma demonstracinė medžiaga. Naudojamos medžiagos ištrinti negalima.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{medziaga\_id} & bigint & taip & Nuoroda į \code{mokomoji\_medziaga}\\*
-\code{pavadinimas} & varchar(150) & taip & \\*
-\code{aprasymas} & varchar(4000) & taip & \\*
-\code{raumenu\_grupe} & varchar(100) & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimo\_programa}}. ER esybė „Užsiėmimo programa“. Archyvavimo žyma.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{pavadinimas} & varchar(150) & taip & \\*
-\code{aprasymas} & varchar(4000) & ne & \\*
-\code{archyvuota} & boolean & taip & \\*
-\code{sukurta} & timestamptz & taip & \\*
-\code{atnaujinta} & timestamptz & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_versija}}. ER esybė „Programos versija“. Unikalus versijos numeris programoje. Lygiai viena aktuali versija (dalinis unikalus indeksas). Ištrynus trenerio paskyrą autorius tampa tuščias.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{programa\_id} & bigint & taip & Nuoroda į \code{uzsiemimo\_programa}\\*
-\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
-\code{versijos\_nr} & integer & taip & \\*
-\code{sukurta} & timestamptz & taip & \\*
-\code{busena} & varchar(10) & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_etapas}}. ER esybė „Programos etapas“. Unikalus eilės numeris versijoje. Trukmė nuo 1 iki 7200 s.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{versija\_id} & bigint & taip & Nuoroda į \code{programos\_versija}; ištrinama kartu\\*
-\code{garso\_instrukcija\_id} & bigint & ne & Nuoroda į \code{mokomoji\_medziaga}\\*
-\code{eiles\_nr} & integer & taip & \\*
-\code{trukme\_s} & integer & taip & \\*
-\code{instrukcija} & varchar(2000) & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{etapo\_pratimas}}. ER esybė „Etapo pratimas“. Unikalus eilės numeris etape. Naudojamo pratimo ištrinti negalima.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{etapas\_id} & bigint & taip & Nuoroda į \code{programos\_etapas}; ištrinama kartu\\*
-\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
-\code{eiles\_nr} & integer & taip & \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{P2 Užsiėmimai ir vykdymas}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimas}}. ER esybė „Užsiėmimas“. Būsenų, tipų ir režimų sąrašai. Individualus užsiėmimas turi 1 vietą. Pabaiga lygi pradžiai ir trukmei. Erdvės ir trenerio laikai nepersidengia (išimties apribojimai). \code{rysys\_atkurtas} galimas tik būsenoje \code{vykdomas\_be\_rysio}.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{versija\_id} & bigint & taip & Nuoroda į \code{programos\_versija}\\
-\code{erdve\_id} & bigint & taip & Nuoroda į \code{sporto\_erdve}\\
-\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
-\code{pavadinimas} & varchar(150) & taip & \\
-\code{tipas} & varchar(12) & taip & \\
-\code{rezimas} & varchar(12) & taip & \\
-\code{vietu\_skaicius} & integer & taip & \\
-\code{pradzia} & timestamptz & taip & \\
-\code{trukme\_min} & integer & taip & \\
-\code{pabaiga} & timestamptz & taip & \\
-\code{turinys\_parengtas} & boolean & taip & \\
-\code{rysys\_atkurtas} & boolean & taip & \\
-\code{busena} & varchar(20) & taip & \\
-\code{busenos\_versija} & integer & taip & \\
-\code{garsumas} & smallint & taip & \\
-\code{instrukcijos\_nutildytos} & boolean & taip & \\
-\code{paketo\_maisa} & bytea & ne & \\
-\code{faktine\_pradzia} & timestamptz & ne & \\
-\code{faktine\_pabaiga} & timestamptz & ne & \\
-\code{sukurta} & timestamptz & taip & \\
-\code{atnaujinta} & timestamptz & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{uzsiemimo\_nustatymai}}. ER esybė „Užsiėmimo nustatymai“. Vienas įrašas užsiėmimui. Abi raiškos privalomos.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}; ištrinama kartu; unikalus\\*
-\code{vaizdo\_nustatymai} & varchar(10) & taip & \\*
-\code{garso\_nustatymai} & varchar(10) & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{vykdymo\_zurnalas}}. ER esybė „Vykdymo žurnalas“. Įvykių sąrašas sutampa su API. Treneris nurodomas tik komandų įvykiuose. Unikalus grotuvo pranešimo ID.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}\\
-\code{laikas} & timestamptz & taip & \\
-\code{ivykis} & varchar(30) & taip & \\
-\code{etapas\_id} & bigint & ne & Nuoroda į \code{programos\_etapas}\\
-\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
-\code{detales} & jsonb & ne & \\
-\code{pranesimo\_id} & uuid & ne & Unikalus\\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{P3 Rezervacijos ir lankomumas}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{rezervacija}}. ER esybė „Rezervacija“. Viena aktyvi dalyvio rezervacija užsiėmime (dalinis unikalus indeksas). Atšaukimo laikas ir atšaukusiojo vaidmuo yra tada ir tik tada, kai rezervacija atšaukta ar pašalinta. Vaidmenys saugomi veiksmo metu. Tuščias dalyvis galimas tik anonimizuotame įraše.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{uzsiemimas\_id} & bigint & taip & Nuoroda į \code{uzsiemimas}\\
-\code{dalyvis\_id} & bigint & ne & Nuoroda į \code{dalyvio\_profilis}\\
-\code{uzregistravo\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\
-\code{atsauke\_id} & bigint & ne & Nuoroda į \code{naudotojas}; išvaloma\\
-\code{uzregistravo\_vaidmuo} & varchar(20) & taip & \\
-\code{atsauke\_vaidmuo} & varchar(20) & ne & \\
-\code{sukurta} & timestamptz & taip & \\
-\code{atsaukta} & timestamptz & ne & \\
-\code{priminimas\_issiustas} & boolean & taip & \\
-\code{busena} & varchar(10) & taip & \\
-\code{anonimizuota} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{lankomumo\_irasas}}. ER esybė „Lankomumo įrašas“. Vienas įrašas rezervacijai. Pataisymo laikas ne ankstesnis už žymėjimo laiką.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{rezervacija\_id} & bigint & taip & Nuoroda į \code{rezervacija}; unikalus\\*
-\code{dalyvavo} & boolean & taip & \\*
-\code{pazymejo\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
-\code{pazymeta} & timestamptz & taip & \\*
-\code{pataisyta} & timestamptz & ne & \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{P4 Asmeninės programos}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{ivertinimas}}. ER esybė „Įvertinimas“. Šalinamas kartu su dalyvio profiliu.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{dalyvis\_id} & bigint & taip & Nuoroda į \code{dalyvio\_profilis}; ištrinama kartu\\*
-\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\*
-\code{data} & date & taip & \\*
-\code{isvados} & varchar(4000) & ne & \\*
-\code{sukurta} & timestamptz & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{asmenine\_programa}}. ER esybė „Asmeninė programa“. Įvertinimas yra vienos programos pagrindas (unikalus \code{ivertinimas\_id}). \code{uzdaryta} užpildyta tada ir tik tada, kai programa nebegalioja.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{dalyvis\_id} & bigint & taip & Nuoroda į \code{dalyvio\_profilis}; ištrinama kartu\\
-\code{treneris\_id} & bigint & ne & Nuoroda į \code{trenerio\_profilis}; išvaloma\\
-\code{ivertinimas\_id} & bigint & taip & Nuoroda į \code{ivertinimas}; unikalus\\
-\code{pavadinimas} & varchar(150) & taip & \\
-\code{aprasymas} & varchar(4000) & ne & \\
-\code{busena} & varchar(12) & taip & \\
-\code{sukurta} & timestamptz & taip & \\
-\code{atnaujinta} & timestamptz & taip & \\
-\code{uzdaryta} & timestamptz & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{programos\_pratimas}}. ER esybė „Programos pratimas“. Unikalus eilės numeris programoje. Serijos nuo 1 iki 100, pakartojimai nuo 1 iki 1000.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
-\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
-\code{eiles\_nr} & integer & taip & \\*
-\code{serijos} & smallint & ne & \\*
-\code{pakartojimai} & smallint & ne & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{pasiruosimo\_rekomendacija}}. ER esybė „Pasiruošimo rekomendacija“. Šalinama kartu su programa.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
-\code{tekstas} & varchar(2000) & taip & \\
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{namu\_uzduotis}}. ER esybė „Namų užduotis“. Šalinama kartu su programa.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\*
-\code{asm\_programa\_id} & bigint & taip & Nuoroda į \code{asmenine\_programa}; ištrinama kartu\\*
-\code{pratimas\_id} & bigint & taip & Nuoroda į \code{pratimas}\\*
-\code{terminas} & date & taip & \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{Pranešimai}}\\*
-\addlinespace[5pt]
-\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.97\textwidth}@{}}{\textbf{\code{laisku\_eile}}. Nauja lentelė (\ref{api:fono}). Unikalus laiško raktas, todėl to paties įvykio laiškas nesukuriamas du kartus. Ne daugiau kaip 4 bandymai.}\\*[2pt]
-\code{id} & bigint & taip & Pirminis raktas\\
-\code{unikalumo\_raktas} & varchar(200) & taip & Unikalus\\
-\code{laiskas} & varchar(3) & taip & \\
-\code{naudotojas\_id} & bigint & taip & Nuoroda į \code{naudotojas}; ištrinama kartu\\
-\code{duomenys} & jsonb & taip & \\
-\code{busena} & varchar(10) & taip & \\
-\code{bandymai} & smallint & taip & \\
-\code{kitas\_bandymas} & timestamptz & taip & \\
-\code{sukurta} & timestamptz & taip & \\
-\code{issiusta} & timestamptz & ne & \\
 \end{longtable}
 \endgroup
 
@@ -435,38 +175,16 @@ keičiami duomenys.
 „PostgreSQL“ pats sukuria indeksus pirminiams raktams ir unikalumo
 apribojimams. Išoriniams raktams indeksų jis nekuria. Todėl juos sukūrėme
 ten, kur pagal raktą ieškoma arba tikrinama, ar įrašas dar naudojamas.
-Lentelėje \ref{db-tab:indeksai} pateikti indeksai, kurių paskirtį reikia
-paaiškinti. Kitų išorinių raktų indeksai pateikti faile \code{schema.sql}.
 
-\begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
-\caption{Indeksai ir jų paskirtis}\label{db-tab:indeksai}\\
-\toprule
-\textbf{Indeksas} & \textbf{Stulpeliai ir sąlyga} & \textbf{Paskirtis}\\\midrule
-\endfirsthead
-\toprule
-\textbf{Indeksas} & \textbf{Stulpeliai ir sąlyga} & \textbf{Paskirtis}\\\midrule
-\endhead
-\code{rezervacija\_aktyvi\_uk} (unikalus) & \code{uzsiemimas\_id}, \code{dalyvis\_id}, kai \code{busena = 'aktyvi'} & Dalyvis neturi dviejų aktyvių to paties užsiėmimo rezervacijų (PA-09). Tas pats indeksas greitai suskaičiuoja aktyvias rezervacijas (DFD 4.1).\\
-\code{rezervacija\_uzsiemimas\_ix} & \code{uzsiemimas\_id}, \code{busena} & Dalyvių sąrašas, lankomumas ir ataskaitos (FR-56, FR-59, FR-77).\\
-\code{rezervacija\_dalyvis\_ix} & \code{dalyvis\_id}, \code{sukurta} & Dalyvio rezervacijos ir trenerio ryšio su dalyviu patikra (FR-53, NFR-09).\\
-\code{uzsiemimas\_erdve\_laikas\_ex} (išimties apribojimas) & \code{erdve\_id}, laiko intervalas, kai užsiėmimas neatšauktas ir įvyko ar vyks & Erdvėje vienu metu vyksta vienas užsiėmimas (API N-8). Grotuvo tvarkaraštis (DFD 6.1).\\
-\code{uzsiemimas\_treneris\_laikas\_ex} (išimties apribojimas) & \code{treneris\_id}, laiko intervalas, ta pati sąlyga & Treneris vienu metu veda vieną užsiėmimą. Trenerio būsimi užsiėmimai (FR-09).\\
-\code{uzsiemimas\_pradzia\_ix} & \code{pradzia} & Savaitės tvarkaraštis ir ataskaitų laikotarpis (NFR-19, NFR-41).\\
-\code{uzsiemimas\_suplanuoti\_ix} & \code{pabaiga}, kai \code{busena = 'suplanuotas'} & Fono darbai J-1 ir J-5.\\
-\code{uzsiemimas\_vykdomi\_ix} & \code{erdve\_id}, kai užsiėmimas vykdomas, pristabdytas ar be ryšio & Grotuvo ryšio stebėsena J-2 (NFR-17).\\
-\code{vykdymo\_zurnalas\_uzsiemimas\_ix} & \code{uzsiemimas\_id}, \code{laikas} & Užsiėmimo eigos istorija (FR-76).\\
-\code{vykdymo\_zurnalas\_sutrikimai\_ix} & \code{laikas}, kai \code{ivykis = 'connection\_lost'} & Ryšio sutrikimų sąrašas (PA-16).\\
-\code{vykdymo\_zurnalas\_pranesimas\_uk} (unikalus) & \code{pranesimo\_id} & Pakartotas grotuvo pranešimas apdorojamas vieną kartą (\ref{api:versijos}).\\
-\code{irenginys\_vienas\_grotuvas\_uk} (unikalus) & \code{erdve\_id}, kai \code{tipas = 'grotuvas'} ir \code{busena = 'naudojamas'} & Erdvėje vienas naudojamas grotuvas (NFR-10). Taisomą ar grąžintą grotuvą galima pakeisti nauju.\\
-\code{programos\_versija\_aktuali\_uk} (unikalus) & \code{programa\_id}, kai \code{busena = 'aktuali'} & Programa turi lygiai vieną aktualią versiją (FR-33).\\
-\code{irenginys\_raktas\_uk}, \code{atnaujinimo\_zetonas\_maisa\_uk}, \code{slaptazodzio\_atkurimas\_maisa\_uk} (unikalūs) & Rakto arba žetono maiša & Grotuvas ir naudotojas autentifikuojami pagal maišą viena paieška (NFR-04, NFR-37).\\
-\code{laisku\_eile\_laukia\_ix} & \code{kitas\_bandymas}, kai \code{busena = 'laukia'} & Laiškų siuntimo darbas J-4.\\
-\code{pratimas\_medziaga\_ix}, \code{etapo\_pratimas\_pratimas\_ix} ir kiti išorinių raktų indeksai & Išorinis raktas & Greita patikra, ar medžiaga ar pratimas naudojami (\code{MEDIA\_IN\_USE}, \code{EXERCISE\_IN\_USE}).\\
-\code{asmenine\_programa\_uzdaryta\_ix} & \code{uzdaryta}, kai ji užpildyta & Saugojimo darbas J-6.\\
-\bottomrule
-\end{longtable}
-\endgroup
+Keli indeksai įgyvendina verslo taisykles. Dalinis unikalus indeksas
+\code{rezervacija\_aktyvi\_uk} neleidžia dalyviui turėti dviejų aktyvių to
+paties užsiėmimo rezervacijų. Išimties apribojimai neleidžia, kad erdvėje
+ar treneriui užsiėmimai persidengtų laiku. Kiti daliniai unikalūs indeksai
+užtikrina, kad erdvėje būtų vienas naudojamas grotuvas, o programa turėtų
+vieną aktualią versiją. Daliniai indeksai pagal būseną pagreitina fono
+darbus, nes jie skaito tik suplanuotus ar vykdomus užsiėmimus. Indeksai,
+kurių paskirtį reikia paaiškinti, pateikti priedo B.2 lentelėje. Visi 82
+indeksai yra faile \code{schema.sql}.
 
 Paieška pagal pavadinimą ar pavardę naudoja \code{ILIKE}. Kai įrašų yra
 iki 1000 (NFR-21), visos lentelės peržiūra užtrunka milisekundes, todėl
@@ -504,7 +222,7 @@ transakcijos (\ref{arch:saugojimas}).
 \endhead
 T-1 & Rezervavimas ir dalyvio priskyrimas (PA-09, PA-11, NFR-25) & Užsiėmimo eilutės užraktas ir \code{rezervacija\_aktyvi\_uk} & Patikros S1--S4 ir nauja rezervacija (\ref{db:paskutine-vieta} poskyris).\\
 T-2 & Rezervacijos atšaukimas ir dalyvio pašalinimas (PA-10, PA-11) & Užsiėmimo eilutės užraktas & Rezervacijos būsena, \code{atsaukta} ir \code{atsauke\_id}.\\
-T-3 & Užsiėmimo kūrimas ir keitimas (PA-06--PA-08) & Išimties apribojimai, keičiant ir užsiėmimo eilutės užraktas & Užsiėmimas ir jo nustatymai. Pakeitus \code{turinys\_parengtas = false}. Laiškai L-2 į eilę.\\
+T-3 & Užsiėmimo kūrimas ir keitimas (PA-06--PA-08) & Išimties apribojimai ir bendras erdvės eilutės užraktas. Keičiant ir užsiėmimo eilutės užraktas. & Užsiėmimas ir jo nustatymai. Pakeitus \code{turinys\_parengtas = false}. Laiškai L-2 į eilę.\\
 T-4 & Užsiėmimo atšaukimas (FR-41) & Užsiėmimo eilutės užraktas & Užsiėmimas tampa \code{atsauktas}, visos aktyvios rezervacijos tampa \code{atsaukta}. Laiškai L-3 į eilę.\\
 T-5 & Trenerio komanda (PA-15, \ref{api:komandos-apdorojimas}) & Sąlyginis \code{UPDATE \ldots{} WHERE busenos\_versija = :bazine} & Būsena, \code{busenos\_versija + 1}, faktinė pradžia ar pabaiga ir žurnalo įrašas. Užbaigus aktyvios rezervacijos tampa \code{uzbaigta}. Jei atnaujinta 0 eilučių, grąžinama \code{STATE\_VERSION\_CONFLICT}.\\
 T-6 & Grotuvo įvykis (\ref{api:versijos}) & \code{INSERT \ldots{} ON CONFLICT (pranesimo\_id) DO NOTHING} & Žurnalo įrašas. Jei įrašas sukurtas, pritaikomas įvykio poveikis, pavyzdžiui, programos pabaiga užbaigia užsiėmimą.\\
@@ -554,24 +272,10 @@ skyriuje (\ref{api:seka-vieta}).
 \caption{Dvi vienalaikės paskutinės vietos rezervacijos}\label{db-fig:paskutine-vieta}
 \end{figure}
 
-Transakcija T-1 vykdoma taip. Paskyros aktyvumą (S1) serveris patikrina
-prieš užrakindamas užsiėmimą.
-\begin{lstlisting}[basicstyle=\ttfamily\small, columns=fullflexible]
-BEGIN;  -- READ COMMITTED
-SELECT busena, pradzia, vietu_skaicius
-  FROM uzsiemimas WHERE id = :uzsiemimas FOR UPDATE;
--- S2: busena = 'suplanuotas' ir pradzia > now(), kitaip 409
-SELECT id FROM rezervacija
- WHERE uzsiemimas_id = :uzsiemimas AND dalyvis_id = :dalyvis
-   AND busena = 'aktyvi';
--- S3: jei rasta, COMMIT ir 200 su esama rezervacija
-SELECT count(*) FROM rezervacija
- WHERE uzsiemimas_id = :uzsiemimas AND busena = 'aktyvi';
--- S4: jei count >= vietu_skaicius, ROLLBACK ir 409 NO_FREE_SEATS
-INSERT INTO rezervacija (uzsiemimas_id, dalyvis_id, uzregistravo_id)
-VALUES (:uzsiemimas, :dalyvis, :naudotojas) RETURNING id;
-COMMIT;
-\end{lstlisting}
+Transakcijos T-1 SQL tekstas yra faile \code{transakcijos.sql}. Paskyros
+aktyvumą (S1) serveris patikrina prieš užrakindamas užsiėmimą. Po užrakto
+jis patikrina užsiėmimo būseną, esamą rezervaciją ir laisvas vietas. Tik
+tada įrašoma nauja rezervacija.
 
 Kodėl pasirinktas eilutės užraktas:
 \begin{itemize}
@@ -596,31 +300,10 @@ atšaukiama rezervacija ir kai keičiamas užsiėmimo vietų skaičius. Todėl
 Serveris taisykles tikrina pirmas ir grąžina išsamią klaidą, pavyzdžiui,
 su naudojančių pratimų sąrašu. Duomenų bazės apribojimas yra paskutinė
 apsauga, kai du pakeitimai įvyksta vienu metu. Tada serveris pagal
-apribojimo pavadinimą grąžina lentelėje \ref{db-tab:klaidos} nurodytą API
-klaidą.
-
-\begingroup\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}@{}}
-\caption{Apribojimų pažeidimai ir API klaidos}\label{db-tab:klaidos}\\
-\toprule
-\textbf{Kodas} & \textbf{Apribojimas} & \textbf{API atsakymas}\\\midrule
-\endfirsthead
-\toprule
-\textbf{Kodas} & \textbf{Apribojimas} & \textbf{API atsakymas}\\\midrule
-\endhead
-\code{23505} & \code{rezervacija\_aktyvi\_uk} & Dalyviui \code{200} su esama rezervacija. Treneriui \code{409 ALREADY\_REGISTERED}.\\
-\code{23505} & \code{naudotojas\_el\_pastas\_uk} & \code{409 EMAIL\_TAKEN}\\
-\code{23505} & \code{sporto\_erdve\_pavadinimas\_uk} & \code{409 NAME\_TAKEN}\\
-\code{23505} & \code{irenginys\_vienas\_grotuvas\_uk} & \code{409 PLAYER\_ALREADY\_ASSIGNED}\\
-\code{23505} & \code{asmenine\_programa\_ivertinimas\_uk} & \code{409 ASSESSMENT\_ALREADY\_USED}\\
-\code{23P01} & \code{uzsiemimas\_erdve\_laikas\_ex} & \code{409 SPACE\_TIME\_CONFLICT}\\
-\code{23P01} & \code{uzsiemimas\_treneris\_laikas\_ex} & \code{409 COACH\_TIME\_CONFLICT}\\
-\code{23503} & Išorinis raktas į \code{mokomoji\_medziaga}, \code{pratimas} arba \code{sporto\_erdve} & \code{409 MEDIA\_IN\_USE}, \code{409 EXERCISE\_IN\_USE} arba \code{409 SPACE\_HAS\_DEPENDENCIES}\\
-\code{23514} & \code{uzsiemimas\_treneris\_ck}, kai ištrinama trenerio paskyra & \code{409 COACH\_HAS\_FUTURE\_SESSIONS}\\
-\code{23514} & Bet kuris kitas CHECK apribojimas & \code{500}. Serveris turėjo atmesti tokią reikšmę anksčiau, todėl tai yra programos klaida.\\
-\bottomrule
-\end{longtable}
-\endgroup
+apribojimo pavadinimą grąžina atitinkamą API klaidą. Pavyzdžiui, išimties
+apribojimo \code{uzsiemimas\_erdve\_laikas\_ex} pažeidimas tampa klaida
+\code{409 SPACE\_TIME\_CONFLICT}. Visa atitiktis pateikta priedo B.3
+lentelėje.
 
 \section{Saugojimas, archyvavimas ir šalinimas}\label{db:salinimas}
 Duomenys saugomi tik tiek, kiek nustato NFR-07. Pasibaigus terminui juos
@@ -653,16 +336,10 @@ Atsarginės kopijos & 90 dienų & Šalinamos. & NFR-49\\
 \end{longtable}
 \endgroup
 
-J-6 vykdo kiekvieną žingsnį atskira transakcija. Rezervacijos
-anonimizuojamos taip:
-\begin{lstlisting}[basicstyle=\ttfamily\small, columns=fullflexible]
-UPDATE rezervacija r
-   SET dalyvis_id = NULL, uzregistravo_id = NULL, atsauke_id = NULL,
-       anonimizuota = now()
-  FROM uzsiemimas u
- WHERE r.uzsiemimas_id = u.id AND r.anonimizuota IS NULL
-   AND u.pradzia < now() - interval '3 years';
-\end{lstlisting}
+J-6 vykdo kiekvieną žingsnį atskira transakcija. Visų žingsnių SQL tekstas
+yra faile \code{transakcijos.sql}. Rezervacijose išvaloma nuoroda į dalyvį
+ir į tuos, kurie rezervaciją užregistravo ar atšaukė, ir užpildoma žyma
+\code{anonimizuota}.
 Tą pačią dieną lankomumo įrašuose išvaloma nuoroda į žymėjusį trenerį.
 Asmeninė programa ir jos įvertinimas ištrinami vienu sakiniu, todėl
 įvertinimas neužsilieka be programos.
@@ -699,12 +376,7 @@ ištrinti. Todėl įvykdyti ištrynimai įrašomi į atskirą duomenų bazę
 \code{privatumo\_registras}, kuri neatkuriama kartu su pagrindine
 (\ref{arch:diegimas}). Joje yra viena lentelė su naudotojo ID ir
 ištrynimo laiku. Asmens duomenų registre nėra.
-\begin{lstlisting}[basicstyle=\ttfamily\small, columns=fullflexible]
-CREATE TABLE istrynimo_registras (
-    naudotojas_id bigint PRIMARY KEY,
-    ivykdyta      timestamptz NOT NULL DEFAULT now()
-);
-\end{lstlisting}
+Registro lentelė ir pakartojimo SQL yra faile \code{transakcijos.sql}.
 \begin{itemize}
 \item Įrašas registre sukuriamas prieš pagrindinę transakciją. Jei ji
   nepavyktų, kitas paleidimas tiesiog ištrintų paskyrą, kurią ir taip
@@ -890,6 +562,8 @@ Duomenų bazės dalis laikoma įgyvendinta, kai:
 \item \code{schema.sql} be klaidų sukuria visas lenteles tuščioje
   „PostgreSQL~16“ duomenų bazėje su lokale \code{lt-LT}. Tai yra pirmoji
   migracija, kuri taikoma diegiant (\ref{arch:diegimas}).
+\item Kiekviena \code{transakcijos.sql} transakcija veikia su šia schema
+  ir duoda lentelėje \ref{db-tab:transakcijos} aprašytą rezultatą.
 \item Kiekvienam CHECK, unikalumo ir išimties apribojimui yra automatinis
   testas, kuriame netinkamas įrašas atmetamas.
 \item Lygiagretus testas tenkina NFR-25 (lentelė \ref{db-tab:atsekamumas}).
@@ -920,13 +594,8 @@ Dalyvio ištrynimas & Prieš ir po ištrynimo užsiėmime buvo 12 rezervacijų i
 Trenerio su būsimu užsiėmimu ištrynimas & Atmestas.\\
 J-6 užklausos & Senesnė nei 3 metų rezervacija anonimizuota, žurnalo įrašas ištrintas. Prieš 3 mėnesius uždaryta programa ištrinta kartu su įvertinimu.\\
 Lietuviškos raidės & Paieška be raidžių dydžio rado pavardes su Ą ir Ž. Pavardės surikiuotos taip: Ąžuolienė, Zabiela, Žukauskaitė.\\
+Transakcijos iš \code{transakcijos.sql} (2026 m. gruodžio 12 d.) & Visos 18 transakcijų įvykdytos su bandomaisiais duomenimis ir davė laukiamą rezultatą. Persidengiantis užsiėmimas atmestas. Komanda su pasenusia būsenos versija būsenos nepakeitė ir žurnalo įrašo nesukūrė. Pakartotas grotuvo pranešimas nieko nepakeitė. Nepavykęs laiškas kartotas po 10, 40 ir 120~min, o po ketvirto bandymo pažymėtas nepavykusiu.\\
 Trejų metų apimtis & Duomenų bazė užėmė 343~MB. Ilgiausia užklausa, visų trejų metų ataskaita, truko 236~ms (lentelė \ref{db-tab:matavimai}).\\
 \bottomrule
 \end{longtable}
 \endgroup
-
-\section{Schemos SQL tekstas}\label{db:sql}
-Žemiau pateiktas visas \code{schema.sql} failas. Jis yra šio skyriaus
-dalis ir saugomas tame pačiame aplanke.
-
-\lstinputlisting[basicstyle=\ttfamily\scriptsize, columns=fullflexible]{\detokenize{Sistemos Projektas/Duomenų bazė/schema.sql}}
