@@ -70,5 +70,6 @@ ER diagramą imkite iš `Struktūrinė analizė/ER diagrama/`. `project-plan/src
 
 - `Pradinis užsakovo poreikių dokumentas.docx` – pradinis užsakovo dokumentas. Jo punktai F1–F19 ir išplėtimai X1–X15 susieti su mūsų poreikių aprašu Projekto plano atsekamumo skyriuje.
 - `Sistemos Projektas/API/api_priedas.tex` – Sistemos projekto priedas A „API ir komponentų sąsajos“ (komponentų diagrama su sąsajomis, visos operacijos, DTO, klaidos). Kompiliuojamas atskirai iš saugyklos šaknies; pagrindiniame dokumente lieka tik santrauka (`API/api_santrauka.tex`).
+- `Sistemos Projektas/Duomenų bazė/duomenu_baze_priedas.tex` – Sistemos projekto priedas B „Duomenų bazės techninė dalis“ (visi stulpeliai, indeksai, klaidų atitiktis ir SQL tekstas). Kompiliuojamas atskirai iš saugyklos šaknies. Pagrindiniame dokumente lieka skyrius `Duomenų bazė/duomenu_baze.tex`. SQL tekstas yra failuose `schema.sql` ir `transakcijos.sql` tame pačiame aplanke.
 - `SE-Teamwork_assignments_DUK-1.tex` – laboratorinių darbų užduotys ir DUK.
 - `OOA analizė/Panaudojimo atvejų analizė/tadas_2_2_perziura.tex` – atskira 2.2 poskyrio peržiūra (XeLaTeX, kompiliuojama iš to katalogo). Bendram dokumentui jos nereikia.
