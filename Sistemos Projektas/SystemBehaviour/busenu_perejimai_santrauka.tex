@@ -1,0 +1,228 @@
+% =====================================================================
+% Būsenų perėjimų SANTRAUKA pagrindiniam dokumentui (Ugnė Skučaitė).
+% Visos perėjimų lentelės (sąlygos, poveikis, klaidos) -- atskirame PDF
+% „Priedas D. Sistemos elgsenos detalės“ (elgsena_priedas.tex, failas Busenu_perejimai.tex).
+% Diagramos tos pačios kaip priede. Lentelių numeriai D.n nurodyti ranka.
+% =====================================================================
+
+\providecommand{\vtus}{\textunderscore\allowbreak}
+\providecommand{\vtk}[1]{{\ttfamily\let\_\vtus #1}}
+
+\tikzset{
+  pbs/.style={draw, thick, rounded corners=6pt, align=center, font=\scriptsize,
+    minimum width=2.3cm, minimum height=0.75cm, fill=white},
+  pbi/.style={circle, fill=black, minimum size=7pt, inner sep=0pt},
+  pbf/.style={circle, draw, thick, minimum size=11pt, inner sep=0pt,
+    path picture={\fill (path picture bounding box.center) circle (2.8pt);}},
+  pbp/.style={-{Stealth[length=2mm]}, semithick},
+  pbl/.style={font=\scriptsize\bfseries, inner sep=1.5pt, fill=white, fill opacity=0.85, text opacity=1},
+}
+
+\section{Būsenų perėjimai}\label{sec:busenu-perejimai}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Šiame poskyryje parodyta, kaip keičiasi esybių būsenos. Būsenos ir jų
+pavadinimai sutampa su esybių gyvavimo ciklais (struktūrinės analizės
+poskyris „Esybių gyvavimo ciklai“) ir API reikšmių sąrašais. Kiekvienas
+perėjimas turi žymą (pvz., U-4), kuri naudojama diagramose, sekose ir
+atsekamumo matricoje. Perėjimas, kurio nėra, yra draudžiamas: sistema jį
+atmeta ir būsenos nekeičia.
+
+Čia pateiktos būsenų suvestinė, užsiėmimo ir rezervacijos diagramos bei
+perėjimų žymų reikšmės. Kiekvieno perėjimo sąlyga, poveikis ir klaidų kodai
+pateikti \textbf{„Priedas D. Sistemos elgsenos detalės“} D.2 poskyryje
+(D.13--D.21 lentelės).
+
+Būsenas turi aštuonios esybės (\ref{tab:bp-suvestine}~lentelė). Sporto erdvė,
+pratimas, mokomoji medžiaga ir įvertinimas tarpinių būsenų neturi. Užsiėmimo
+būsena „Laukiama tęsinio“ duomenų bazėje saugoma kaip „Vykdomas be ryšio“
+(\vtk{offline}) su požymiu \vtk{connectionRestored = true}; ji aprašoma
+atskirai, nes joje užsiėmimą galima tęsti (U-13).
+\par\endgroup
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\caption{Esybių būsenos}\label{tab:bp-suvestine}\\
+\toprule \textbf{Esybė} & \textbf{Būsenos (API reikšmė)} & \textbf{Pradinė} & \textbf{Galutinės} \\ \midrule \endfirsthead
+\toprule \textbf{Esybė} & \textbf{Būsenos (API reikšmė)} & \textbf{Pradinė} & \textbf{Galutinės} \\ \midrule \endhead
+Užsiėmimas & Suplanuotas (\vtk{scheduled}), Vykdomas (\vtk{running}), Pristabdytas (\vtk{paused}), Vykdomas be ryšio (\vtk{offline}), Laukiama tęsinio (\vtk{offline} + \vtk{connectionRestored}), Užbaigtas (\vtk{completed}), Atšauktas (\vtk{cancelled}), Neįvykęs (\vtk{not\_held}) & Suplanuotas & Užbaigtas, Atšauktas, Neįvykęs \\ \addlinespace[3pt]
+Rezervacija & Aktyvi (\vtk{active}), Atšaukta (\vtk{cancelled}), Pašalinta (\vtk{removed}), Užbaigta (\vtk{completed}) & Aktyvi & Atšaukta, Pašalinta, Užbaigta \\ \addlinespace[3pt]
+Lankomumo įrašas & Nepažymėta (\vtk{null}), Dalyvavo (\vtk{true}), Nedalyvavo (\vtk{false}) & Nepažymėta & -- \\ \addlinespace[3pt]
+Užsiėmimo programa & Aktyvi, Archyvuota (\vtk{archyvuota}) & Aktyvi & Archyvuota, pašalinta \\ \addlinespace[3pt]
+Programos versija & Aktuali (\vtk{current}), Ankstesnė (\vtk{previous}) & Aktuali & Pašalinta kartu su programa \\ \addlinespace[3pt]
+Asmeninė programa & Galiojanti (\vtk{valid}), Užbaigta (\vtk{completed}), Archyvuota (\vtk{archived}) & Galiojanti & Užbaigta, Archyvuota \\ \addlinespace[3pt]
+Naudotojo paskyra & Aktyvi (\vtk{active}), Neaktyvi (\vtk{inactive}) & Aktyvi & Ištrinta \\ \addlinespace[3pt]
+Įrenginys & Naudojamas (\vtk{in\_use}), Taisomas (\vtk{in\_repair}), Grąžintas (\vtk{returned}) & Naudojamas & Registracija pašalinta \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+%---------------------------------------------------------------------
+\subsection{Užsiėmimo būsenų perėjimai}\label{sec:bp-uzsiemimas}
+
+Užsiėmimo būseną keičia tik serveris: grotuvas praneša apie faktus (pvz.,
+pasibaigė paskutinis etapas), o serveris pagal juos keičia būseną. Vieno
+užsiėmimo komandos apdorojamos nuosekliai, todėl dvi vienu metu gautos
+komandos nesukelia dviejų perėjimų (VT-64).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[pbi] (i) at (-6.4,3.9) {};
+  \node[pbs] (sup) at (-3.6,2.2) {Suplanuotas};
+  \node[pbs] (nei) at (-3.6,5.2) {Neįvykęs};
+  \node[pbf] (f3) at (-5.9,5.2) {};
+  \node[pbs] (ats) at (-3.6,-0.8) {Atšauktas};
+  \node[pbf] (f2) at (-5.9,-0.8) {};
+  \node[pbs] (vyk) at (1.2,2.2) {Vykdomas};
+  \node[pbs] (pri) at (6.2,2.2) {Pristabdytas};
+  \node[pbs] (lau) at (1.2,-1.4) {Laukiama tęsinio};
+  \node[pbs] (nut) at (6.2,-1.4) {Vykdomas be ryšio};
+  \node[pbs] (uzb) at (3.7,-4.4) {Užbaigtas};
+  \node[pbf] (f1) at (3.7,-5.6) {};
+  \draw[pbp] (i) -- node[pbl, above, sloped, pos=0.45] {U-1} (sup.north west);
+  \draw[pbp] (sup.160) .. controls +(-1.0,0.7) and +(-1.0,-0.7) .. node[pbl, left] {U-2} (sup.200);
+  \draw[pbp] (sup) -- node[pbl] {U-5} (nei);
+  \draw[pbp] (nei) -- (f3);
+  \draw[pbp] (sup) -- node[pbl] {U-3} (ats);
+  \draw[pbp] (ats) -- (f2);
+  \draw[pbp] (sup) -- node[pbl, above] {U-4} (vyk);
+  \draw[pbp] ([yshift=2mm]vyk.east) -- node[pbl, above] {U-6} ([yshift=2mm]pri.west);
+  \draw[pbp] ([yshift=-2mm]pri.west) -- node[pbl, below] {U-7} ([yshift=-2mm]vyk.east);
+  \draw[pbp] (vyk.south east) -- node[pbl, pos=0.5] {U-10} ([xshift=-10mm]nut.north);
+  \draw[pbp] (pri.south) -- node[pbl] {U-10} (nut.north);
+  \draw[pbp] ([yshift=2mm]nut.west) -- node[pbl, above] {U-11} ([yshift=2mm]lau.east);
+  \draw[pbp] ([yshift=-2mm]lau.east) -- node[pbl, below] {U-12} ([yshift=-2mm]nut.west);
+  \draw[pbp] (lau.north) -- node[pbl] {U-13} (vyk.south);
+  \draw[pbp] ([yshift=-4mm]vyk.west) -- ++(-0.6,0) |- node[pbl, pos=0.75] {U-8} (uzb.west);
+  \draw[pbp] (pri.east) -- ++(0.6,0) |- node[pbl, pos=0.75] {U-9} (uzb.east);
+  \draw[pbp] ([xshift=6mm]lau.south) -- node[pbl] {U-14} ([xshift=-6mm]uzb.north);
+  \draw[pbp] ([xshift=-6mm]nut.south) -- node[pbl] {U-14} ([xshift=6mm]uzb.north);
+  \draw[pbp] (uzb) -- (f1);
+\end{tikzpicture}
+\caption{Užsiėmimo būsenų perėjimai (žymos -- \ref{tab:bp-u-zymos}~lentelėje, išsamiai -- priedo D.14 lentelėje)}\label{fig:bp-uzsiemimas}
+\end{figure}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{7.0cm}@{}}
+\caption{Užsiėmimo perėjimų žymos}\label{tab:bp-u-zymos}\\
+\toprule \textbf{Žyma} & \textbf{Įvykis (kas)} & \textbf{Perėjimas} \\ \midrule \endfirsthead
+\toprule \textbf{Žyma} & \textbf{Įvykis (kas)} & \textbf{Perėjimas} \\ \midrule \endhead
+U-1 & Planuoti (treneris arba administratorius) & -- $\to$ Suplanuotas \\
+U-2 & Keisti (treneris arba administratorius) & Suplanuotas $\to$ Suplanuotas \\
+U-3 & Atšaukti (treneris arba administratorius) & Suplanuotas $\to$ Atšauktas \\
+U-4 & Pradėti (treneris) & Suplanuotas $\to$ Vykdomas \\
+U-5 & Praėjo suplanuota pabaiga (fono darbas J-1) & Suplanuotas $\to$ Neįvykęs \\
+U-6, U-7 & Pristabdyti, tęsti (treneris) & Vykdomas $\leftrightarrow$ Pristabdytas \\
+U-8, U-9 & Užbaigti (treneris) arba baigėsi paskutinis etapas & Vykdomas, Pristabdytas $\to$ Užbaigtas \\
+U-10 & Dingo grotuvo signalas (fono darbas J-2) & Vykdomas, Pristabdytas $\to$ Vykdomas be ryšio \\
+U-11, U-12 & Ryšys atkurtas; vėl dingo & Vykdomas be ryšio $\leftrightarrow$ Laukiama tęsinio \\
+U-13 & Tęsti (treneris) & Laukiama tęsinio $\to$ Vykdomas \\
+U-14 & Užbaigti (treneris, ryšys nebūtinas) & Vykdomas be ryšio, Laukiama tęsinio $\to$ Užbaigtas \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup\setlength{\emergencystretch}{3em}
+\textbf{Draudžiami perėjimai.} Vykdomo užsiėmimo atšaukti negalima, jį galima
+tik užbaigti (VT-39). „Užbaigtas“, „Atšauktas“ ir „Neįvykęs“ yra galutinės
+būsenos. Pristabdyti galima tik vykdomą užsiėmimą; atkūrus ryšį užsiėmimas
+visada tęsiamas į „Vykdomas“.
+\par\endgroup
+
+%---------------------------------------------------------------------
+\subsection{Rezervacijos perėjimai}\label{sec:bp-rezervacija}
+
+Rezervaciją sukuria dalyvis (R-1) arba treneris ir administratorius (R-2);
+abiem atvejais laisvų vietų patikra ir įrašymas yra vienas nedalomas veiksmas
+su užsiėmimo užraktu (VT-47, \ref{fig:seka-vieta}~pav.).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[pbi] (i) at (0,4.6) {};
+  \node[pbs] (akt) at (0,2.2) {Aktyvi};
+  \node[pbs] (ats) at (-3.2,-0.6) {Atšaukta};
+  \node[pbs] (pas) at (0,-0.6) {Pašalinta};
+  \node[pbs] (uzr) at (3.2,-0.6) {Užbaigta};
+  \node[pbf] (f1) at (-3.2,-2.0) {};
+  \node[pbf] (f2) at (0,-2.0) {};
+  \node[pbf] (f3) at (3.2,-2.0) {};
+  \draw[pbp] (i) -- node[pbl] {R-1, R-2} (akt);
+  \draw[pbp] (akt.10) .. controls +(1.3,0.6) and +(1.3,-0.6) .. node[pbl, right] {R-8} (akt.-10);
+  \draw[pbp] (akt) -- node[pbl, pos=0.55] {R-3, R-4, R-5} (ats);
+  \draw[pbp] (akt) -- node[pbl, pos=0.55] {R-6} (pas);
+  \draw[pbp] (akt) -- node[pbl, pos=0.55] {R-7} (uzr);
+  \draw[pbp] (ats) -- (f1);
+  \draw[pbp] (pas) -- (f2);
+  \draw[pbp] (uzr) -- (f3);
+\end{tikzpicture}
+\caption{Rezervacijos būsenų perėjimai (žymos -- \ref{tab:bp-r-zymos}~lentelėje, išsamiai -- priedo D.15 lentelėje)}\label{fig:bp-rezervacija}
+\end{figure}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{9.1cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\caption{Rezervacijos perėjimų žymos}\label{tab:bp-r-zymos}\\
+\toprule \textbf{Žyma} & \textbf{Įvykis (kas)} & \textbf{Perėjimas} \\ \midrule \endfirsthead
+\toprule \textbf{Žyma} & \textbf{Įvykis (kas)} & \textbf{Perėjimas} \\ \midrule \endhead
+R-1, R-2 & Rezervuoti (dalyvis); priskirti (treneris, administratorius) & -- $\to$ Aktyvi \\
+R-3 & Atšaukti (dalyvis, iki pradžios) & Aktyvi $\to$ Atšaukta \\
+R-4 & Užsiėmimas atšauktas (U-3) & Aktyvi $\to$ Atšaukta \\
+R-5 & Dalyvio paskyra deaktyvuota (C-3) & Aktyvi $\to$ Atšaukta \\
+R-6 & Pašalinti (treneris, administratorius) & Aktyvi $\to$ Pašalinta \\
+R-7 & Užsiėmimas užbaigtas arba neįvyko & Aktyvi $\to$ Užbaigta \\
+R-8 & Išsiųstas priminimas (kasdien 9:00), būsena nekinta & Aktyvi $\to$ Aktyvi \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+„Atšaukta“, „Pašalinta“ ir „Užbaigta“ yra galutinės būsenos: atšaukęs dalyvis
+gali rezervuoti iš naujo, tada sukuriama nauja rezervacija. Būsena „Užbaigta“
+nereiškia, kad dalyvis dalyvavo (VT-52).
+
+%---------------------------------------------------------------------
+\subsection{Kitų esybių perėjimai}\label{sec:bp-kitos}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Kitų esybių perėjimai paprastesni; jų diagramos yra struktūrinės analizės
+esybių gyvavimo ciklų poskyryje, o lentelės -- priede:
+\begin{itemize}
+  \item \textbf{Lankomumo įrašas} (L-1--L-4, priedo D.16 lentelė): treneris pažymi
+    „dalyvavo“ arba „nedalyvavo“ ir gali žymą pataisyti; grąžinti į
+    „nepažymėta“ negalima.
+  \item \textbf{Užsiėmimo programa ir versija} (P-1--P-5, V-1--V-3, D.17 lentelė):
+    kiekvienas pakeitimas sukuria naują aktualią versiją; naudota programa
+    archyvuojama, nenaudota -- šalinama kartu su versijomis.
+  \item \textbf{Asmeninė programa} (A-1--A-4, D.18 lentelė): galiojanti programa
+    keičiama, užbaigta ar archyvuota -- nebe.
+  \item \textbf{Naudotojo paskyra} (C-1--C-5, D.19 lentelė): aktyvi $\leftrightarrow$
+    neaktyvi; neaktyvi po 3~mėn. ar pagal prašymą ištrinama.
+  \item \textbf{Įrenginys} (I-1--I-6, D.20 lentelė): naudojamas $\leftrightarrow$
+    taisomas, naudojamas $\leftrightarrow$ grąžintas; tiesiogiai tarp
+    „taisomas“ ir „grąžintas“ pereiti negalima.
+\end{itemize}
+\par\endgroup
+
+%---------------------------------------------------------------------
+\subsection{Susiję perėjimai tarp esybių}\label{sec:bp-susije}
+
+Kai kurie perėjimai automatiškai sukelia kitos esybės perėjimus. Jie vykdomi
+toje pačioje duomenų bazės transakcijoje kaip pirminis perėjimas, o
+pranešimai ir laiškai siunčiami po transakcijos.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\caption{Perėjimų pasekmės kitoms esybėms}\label{tab:bp-susije}\\
+\toprule \textbf{Pirminis perėjimas} & \textbf{Sukelia} & \textbf{Pastaba} \\ \midrule \endfirsthead
+\toprule \textbf{Pirminis perėjimas} & \textbf{Sukelia} & \textbf{Pastaba} \\ \midrule \endhead
+U-3 (užsiėmimas atšauktas) & R-4: visos aktyvios rezervacijos tampa atšauktos & Dalyviams siunčiami pranešimai (VT-42). \\ \addlinespace[3pt]
+U-5 (užsiėmimas neįvyko) & R-7: aktyvios rezervacijos tampa užbaigtos & Lankomumą vis tiek galima pažymėti (VT-55). \\ \addlinespace[3pt]
+U-8, U-9, U-14 (užsiėmimas užbaigtas) & R-7: aktyvios rezervacijos tampa užbaigtos & Vykdymo žurnale lieka faktinė eiga (VT-67). \\ \addlinespace[3pt]
+U-2 (užsiėmimas pakeistas) & Turinio grotuvo rengimas iš naujo & Būsenos nekeičia (VT-41). \\ \addlinespace[3pt]
+U-10, U-12 (dingo ryšys) & Pranešimas budinčiam darbuotojui & Būsenos nekeičia kitoms esybėms (VT-65). \\ \addlinespace[3pt]
+P-2 (programa pakeista) & V-2: ankstesnė versija tampa „ankstesnė“; suplanuotiems užsiėmimams priskiriama naujoji versija & Pradėto užsiėmimo versija nekeičiama (VT-33). \\ \addlinespace[3pt]
+C-3 (dalyvio paskyra deaktyvuota) & R-5: neprasidėjusių užsiėmimų aktyvios rezervacijos tampa atšauktos & Deaktyvavimo dialoge parodoma, kiek rezervacijų bus atšaukta (VT-13). \\ \addlinespace[3pt]
+R-3, R-6 (rezervacija atšaukta ar pašalinta) & Vieta atlaisvinama & Laisvų vietų skaičius skaičiuojamas kiekvienos užklausos metu (VT-48). \\
+\bottomrule
+\end{longtable}
+\endgroup
