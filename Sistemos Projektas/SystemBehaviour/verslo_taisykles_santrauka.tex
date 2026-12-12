@@ -1,0 +1,85 @@
+% =====================================================================
+% Verslo taisyklių SANTRAUKA pagrindiniam dokumentui (Ugnė Skučaitė).
+% Visos taisyklės (VT-01--VT-81) -- atskirame PDF „Priedas D. Sistemos elgsenos detalės“
+% (Sistemos Projektas/SystemBehaviour/elgsena_priedas.tex, failas verslo_taisykles.tex).
+% Lentelių numeriai D.n nurodyti ranka: pakeitus priedo tvarką, atnaujinkite.
+% =====================================================================
+
+\providecommand{\vtus}{\textunderscore\allowbreak}
+\providecommand{\vtk}[1]{{\ttfamily\let\_\vtus #1}}
+
+\section{Verslo taisyklės}\label{sec:verslo-taisykles}
+
+\begingroup\setlength{\emergencystretch}{3em}
+Verslo taisyklės nusako, ką sistema leidžia ir ko neleidžia. Jų yra 81
+(\textbf{VT-01}--\textbf{VT-81}); kiekviena suformuluota kaip patikrinama
+sąlyga ir rezultatas, todėl pagal ją galima parašyti kodą ir testą. Visas
+taisykles serveris tikrina iš naujo, net jei jas jau patikrino naršyklė.
+
+Šiame poskyryje pateikta taisyklių santrauka pagal sritis. Visas taisyklių
+sąrašas su šaltiniais (FR, NFR, PA, DFD), ekranais (E-xx), klaidų kodais ir
+naudotojui rodomais pranešimais pateiktas atskirame dokumente
+\textbf{„Priedas D. Sistemos elgsenos detalės“} (D.1 poskyris, D.1--D.12
+lentelės; šaltinis \vtk{Sistemos Projektas/\allowbreak SystemBehaviour/\allowbreak elgsena\_priedas.tex}).
+Sekų diagramos, būsenų perėjimai ir atsekamumo matrica nurodo taisykles jų
+žymomis VT-xx.
+\par\endgroup
+
+\subsection{Sąvokos}
+
+\begin{itemize}
+  \item \textbf{Užsiėmimas prasidėjo} -- atėjo suplanuotas užsiėmimo pradžios laikas arba treneris pradėjo užsiėmimą.
+  \item \textbf{Aktyvi rezervacija} -- rezervacija, kurios būsena „aktyvi“;
+        tik ji užima vietą užsiėmime.
+  \item \textbf{Treneris valdo užsiėmimą} -- jį veda treneris arba tai virtualaus trenerio užsiėmimas (jį valdo bet kuris prisijungęs treneris).
+  \item \textbf{Būsimas trenerio užsiėmimas} -- trenerio užsiėmimas, kurio būsena „suplanuotas“, „vykdomas“, „pristabdytas“ arba „vykdomas be ryšio“.
+  \item \textbf{Užsiregistravęs dalyvis} -- dalyvis, turintis aktyvią arba užbaigtą šio užsiėmimo rezervaciją (taip pat gali būti priskirtas prasidėjus užsiėmimui).
+\end{itemize}
+
+\subsection{Taisyklių santrauka}
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{10.6cm}>{\raggedright\arraybackslash}p{1.2cm}@{}}
+\caption{Verslo taisyklių santrauka pagal sritis}\label{tab:vt-santrauka}\\
+\toprule \textbf{Sritis} & \textbf{Svarbiausios taisyklės} & \textbf{Priede} \\ \midrule \endfirsthead
+\toprule \textbf{Sritis} & \textbf{Svarbiausios taisyklės} & \textbf{Priede} \\ \midrule \endhead
+Paskyros ir prieiga (VT-01--VT-11) & Savarankiškai registruojasi tik dalyvis; trenerio ir administratoriaus paskyras kuria administratorius. El.~paštas unikalus, slaptažodis bent 8 simbolių. Po 5 nesėkmingų prisijungimų paskyra užrakinama 15~min, sesija baigiasi po 90~min neveiklumo. Neleistas veiksmas atmetamas serveryje (\vtk{403}). Treneris mato tik savo užsiėmimų dalyvius, jautrius duomenis -- tik esant aktyviai rezervacijai. & D.1 \\ \addlinespace[3pt]
+Deaktyvavimas ir duomenų saugojimas (VT-12--VT-19) & Administratorius negali deaktyvuoti savo paskyros. Deaktyvuojant dalyvį atšaukiamos jo neprasidėjusių užsiėmimų rezervacijos; trenerį galima deaktyvuoti tik neturintį būsimų užsiėmimų. Paskyra ištrinama po 3~mėn. arba per 14~d. pagal prašymą; rezervacijų ir lankomumo įrašai anonimizuojami, ataskaitų skaičiai nesikeičia. & D.2 \\ \addlinespace[3pt]
+Sporto erdvės ir įranga (VT-20--VT-24) & Erdvė šalinama tik neturinti užsiėmimų ir įrangos; joje 1--200 vietų ir ne daugiau kaip vienas grotuvas. Įrenginio būsena keičiama tik leidžiamais perėjimais, prie serverio jungiasi tik „naudojamas“ grotuvas. & D.3 \\ \addlinespace[3pt]
+Turinys ir programos (VT-25--VT-33) & Mokomąją medžiagą įkelia tik administratorius: iki Full HD, MP4/MP3/M4A iki 2~GB, su šaltiniu ar licencija. Naudojamos medžiagos ir pratimų šalinti negalima. Kiekvienas programos išsaugojimas sukuria naują versiją; ji priskiriama visiems suplanuotiems užsiėmimams, pradėtiems -- ne. Naudota programa ne ištrinama, o archyvuojama. & D.4 \\ \addlinespace[3pt]
+Užsiėmimų planavimas (VT-34--VT-43) & Virtualaus trenerio užsiėmimus planuoja tik administratorius. Pradžia ateityje, trukmė 15--180~min, vietų ne daugiau nei erdvėje; trenerio ir erdvės laikas negali persidengti. Keisti ar atšaukti galima tik „suplanuotą“ ir neprasidėjusį užsiėmimą; pakeitus ar atšaukus dalyviams siunčiamas laiškas. Nepradėtas iki pabaigos užsiėmimas tampa „neįvykęs“. & D.5 \\ \addlinespace[3pt]
+Rezervacijos (VT-44--VT-53) & Rezervuoja tik aktyvus dalyvis, tik suplanuotą neprasidėjusį užsiėmimą ir ne daugiau kaip vieną kartą. Aktyvių rezervacijų niekada nebūna daugiau nei vietų: patikra ir įrašymas -- vienas nedalomas veiksmas. Atšaukti galima iki pradžios. Treneris ir administratorius dalyvius priskiria ir šalina. Priminimas siunčiamas dieną prieš, 9:00 Lietuvos laiku. & D.6 \\ \addlinespace[3pt]
+Lankomumas (VT-54--VT-59) & Žymi ir taiso tik užsiėmimą valdantis treneris, tik prasidėjusiam ir neatšauktam užsiėmimui. „Nepažymėta“ nereiškia „nedalyvavo“. Saugoma, kas ir kada pažymėjo ar pataisė. & D.7 \\ \addlinespace[3pt]
+Užsiėmimo vykdymas (VT-60--VT-68) & Pradėti galima, kai turinys grotuve, grotuvas prisijungęs ir likę ne daugiau kaip 15~min iki pradžios. Komandos leidžiamos pagal būseną (\ref{tab:vt-komandos}~lentelė), grotuvas jas patvirtina per 3~s, iš dviejų vienu metu gautų vykdoma pirmoji. Po 15~s be signalo užsiėmimas tampa „vykdomas be ryšio“, budintis darbuotojas gauna pranešimą; atkūrus ryšį laukiama komandos „Tęsti“. & D.8 \\ \addlinespace[3pt]
+Asmeninės programos (VT-69--VT-74) & Sudaro tik treneris, kurio užsiėmime dalyvis turi ar turėjo rezervaciją; iš vieno įvertinimo -- viena programa. Keičia tik ją sudaręs treneris, kol programa „galiojanti“; dalyvis mato tik savo programas. & D.10 \\ \addlinespace[3pt]
+Istorija ir ataskaitos (VT-75--VT-78) & Treneris mato tik savo užsiėmimų istoriją ir ataskaitas, administratorius -- visų. Lankomumas = dalyvavę / užsiregistravę $\times$ 100. Laikotarpis ne ilgesnis kaip 12~mėn., ataskaita sudaroma per 10~s. & D.11 \\ \addlinespace[3pt]
+Bendrosios (VT-79--VT-81) & Laikas skaičiuojamas Lietuvos laiko juosta. Pranešimai lietuvių kalba, be techninių kodų, sėkmė rodoma tik gavus serverio patvirtinimą. Negrįžtami veiksmai patvirtinami dialogu. & D.12 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Komandos pagal užsiėmimo būseną}
+
+Užsiėmimo vykdymo komandos leidžiamos tik tam tikrose būsenose (VT-62).
+Kitoje būsenoje komanda atmetama \vtk{409 COMMAND\_NOT\_ALLOWED}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Komandos, leidžiamos kiekvienoje užsiėmimo būsenoje}\label{tab:vt-komandos}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}*{5}{>{\centering\arraybackslash}p{1.95cm}}@{}}
+\toprule
+\textbf{Komanda} & \scriptsize\textbf{Suplanuotas} & \scriptsize\textbf{Vykdomas} & \scriptsize\textbf{Pristabdytas} & \scriptsize\textbf{Vykdomas be ryšio} & \scriptsize\textbf{Laukiama tęsinio} \\
+\midrule
+Pradėti (VT-61) & taip & -- & -- & -- & -- \\
+Pristabdyti & -- & taip & -- & -- & -- \\
+Tęsti & -- & -- & taip & -- & taip \\
+Praleisti etapą, pereiti prie etapo, keisti etapo trukmę & -- & taip & -- & -- & -- \\
+Keisti garsumą, nutildyti ar įjungti instrukcijas & -- & taip & taip & -- & -- \\
+Užbaigti & -- & taip & taip & taip & taip \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize Šaltiniai: DFD 6.2, gyvavimo ciklų būsenų diagrama, API skyrius. Be ryšio (nutrūkus signalui) leidžiama tik užbaigti.}
+\end{table}
